@@ -802,7 +802,7 @@ const WARG = {
   fr: ["L'Europe veut choisir ses technologies.", 'Être trop dépendant, c’est un risque.', 'Mistral est une alternative européenne.', 'Mais Mistral a besoin de puces américaines.', "Être indépendant, ça ne veut pas dire travailler seul."] },
  W6: { q: ['Erkläre, was die DSGVO schützt.', 'Nenne ein Beispiel für ein Datenproblem bei US-Firmen.', 'Warum ist auch Mistral nicht ganz ohne Risiko?', 'Worauf achtest du selbst bei deinen Daten?'],
   de: ['Die DSGVO schützt persönliche Daten in der EU.', 'Bei US-Firmen können US-Behörden unter Umständen Daten verlangen.', 'Mistral speichert die Daten von Vibe standardmäßig in Europa.', 'Aber auch Mistral nutzt teilweise internationale Dienste.', 'Ich gebe einer KI keine privaten Daten.'],
-  fr: ['Le RGPD protège nos données.', 'Les États-Unis peuvent parfois demander les données.', 'Mistral garde les données en Europe.', 'Mais il faut quand même faire attention.', "Je ne donne pas d'informations privées à l'IA."] },
+  fr: ['Le RGPD protège nos données.', 'Les États-Unis peuvent parfois demander les données.', 'Par défaut, Mistral garde les données de Vibe en Europe.', 'Mais il faut quand même faire attention.', "Je ne donne pas d'informations privées à l'IA."] },
  W7: { q: ['Erkläre, warum KI ein Umweltthema ist.', 'Nenne ein Beispiel für den Verbrauch.', 'Was relativiert das Problem in Frankreich – und was nicht?', 'Wie bewertest du das?'],
   de: ['KI braucht große Rechenzentren mit viel Strom und Wasser.', 'Der Stromverbrauch der Rechenzentren wird sich bis 2030 etwa verdoppeln.', 'Eine einzelne Antwort braucht wenig, aber Milliarden Antworten viel.', 'Frankreich hat viel Atomstrom mit wenig CO₂, aber Atomkraft hat eigene Probleme.', 'Man sollte KI sinnvoll nutzen und nicht für jede Kleinigkeit.'],
   fr: ["L'IA consomme beaucoup d'électricité et d'eau.", 'La consommation va beaucoup augmenter.', 'Une réponse, ce n’est pas grave, mais des milliards, si.', 'En France, il y a le nucléaire, mais ce n’est pas parfait.', "Il faut utiliser l'IA de façon raisonnable."] },
@@ -817,9 +817,9 @@ const WARG = {
   fr: ['Les États-Unis et la Chine sont en avance.', 'Mistral est la start-up la plus importante en Europe.', "Par exemple, Aleph Alpha n'est plus indépendant.", "L'Europe a moins d'argent.", "L'Europe a une chance si elle travaille ensemble."] },
  W11: { q: ['Erkläre, wie KI in der Schule genutzt werden darf.', 'Nenne ein Beispiel für sinnvolle Nutzung.', 'Wo liegt die Grenze?', 'Wie verändert KI die Berufswelt – deine Meinung?'],
   de: ['KI darf beim Lernen helfen, aber Noten gibt die Lehrkraft.', 'Wer KI in einer Prüfung ohne Erlaubnis nutzt, täuscht.', 'Zum Beispiel kann KI eine schwierige Aufgabe erklären.', 'Fast kein Beruf verschwindet ganz, aber viele Tätigkeiten ändern sich.', 'Man muss lernen, KI gut zu nutzen, statt alles von ihr machen zu lassen.'],
-  fr: ["À l'école, l'IA peut aider à apprendre.", "Utiliser l'IA pendant un examen, c'est tricher.", 'Par exemple, elle explique un exercice.', "L'IA va changer beaucoup de métiers.", "Il faut apprendre à bien utiliser l'IA."] },
+  fr: ["À l'école, l'IA peut aider à apprendre.", "Utiliser l'IA pendant un examen sans autorisation, c'est tricher.", 'Par exemple, elle explique un exercice.', "L'IA va changer beaucoup de métiers.", "Il faut apprendre à bien utiliser l'IA."] },
  W12: { q: ['Erkläre, was einen fairen Vergleich ausmacht.', 'Nenne ein Beispiel für eine Testfrage.', 'Warum ist dein Test keine Studie?', 'Was war dein Ergebnis oder deine Erwartung?'],
-  de: ['Ein fairer Test braucht gleiche Bedingungen für beide Chatbots.', 'Dieselben Fragen, dieselbe Version, am selben Tag.', 'Zum Beispiel eine Übersetzung und eine Faktenfrage.', 'Ein kleiner Test zeigt nur einen Eindruck.', 'Beide waren gut, aber bei Fakten musste ich nachprüfen.'],
+  de: ['Ein fairer Test braucht gleiche Bedingungen für beide Chatbots.', 'Dieselben Fragen, dieselbe Version, am selben Tag.', 'Zum Beispiel eine Übersetzung und eine Faktenfrage.', 'Ein kleiner Test zeigt nur einen Eindruck.', 'Beispiel – nur sagen, wenn es zu deinem eigenen Test passt: Beide waren gut, aber bei Fakten musste ich nachprüfen.'],
   fr: ["J'ai posé les mêmes questions aux deux chatbots.", "J'ai utilisé les versions gratuites le même jour.", "Par exemple, j'ai demandé une traduction.", "Mon test est petit, ce n'est pas une étude.", 'Les deux étaient bons, mais il fallait vérifier.'] },
  W13: { q: ['Erkläre, warum KI Vorurteile haben kann.', 'Nenne ein Beispiel für Falschinformation mit KI.', 'Was hilft dagegen – und was nicht?', 'Was ist deine Regel im Umgang damit?'],
   de: ['KI lernt aus Texten von Menschen, und die enthalten Vorurteile.', 'Mit KI kann man leicht gefälschte Bilder und Videos machen.', 'Zum Beispiel ein falsches Video von einem Politiker.', 'Kennzeichnungspflichten (seit August 2026) helfen, ersetzen aber nicht das eigene Prüfen.', 'Ich teile nichts, bevor ich die Quelle geprüft habe.'],
@@ -1813,7 +1813,11 @@ function stopSpeak() { try { speechSynthesis.cancel(); } catch (e) {} if (ttsCap
 const spkBtns = fr => `<button class="btn ghost ico" data-say="${esc(fr)}" aria-label="Vorsprechen">${ICON.spk}</button><button class="btn ghost ico" data-say="${esc(fr)}" data-slow="1" aria-label="Langsam vorsprechen">${ICON.slow}</button>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say, !!b.dataset.slow); });
 // Lautschrift nur als Einstiegshilfe (Gesamtprüfung 3.4): sobald die Karte mehrmals sicher gesprochen wurde, erst auf Antippen
-const pron = x => { if (ST.set.noPron || !x.pr) return ''; const e = (ST.p || {})[x.id], b = e && e.speak ? e.speak.b : 0; return b >= 3 ? `<details class="pron" style="opacity:.7"><summary class="small">Aussprachehilfe</summary>${esc(x.pr)}</details>` : `<div class="pron">${esc(x.pr)}</div>`; };
+// Kopieren: Erfolg erst melden, wenn die Zwischenablage es bestätigt (Analyse VIII, 16.3)
+function copyTxt(t, okMsg) { const fail = () => toast('Kopieren nicht möglich – bitte den Text markieren und selbst kopieren.'); try { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(okMsg), fail); } catch (e) { fail(); } }
+// kurze Lauthinweise, damit die deutsche Umschrift keine falschen Laute festigt (Analyse VIII, 7)
+const pronHint = x => { const p = x.pr || '', f = noAcc(String(x.fr || '')).toLowerCase(), h = []; if (/ng\b|ng-|ng /.test(p) && /[aeiou][nm]/.test(f)) h.push('ng = Nasal: durch die Nase, ohne g'); if (/sh/.test(p) && /\bj|g[eiy]/.test(f)) h.push('sh = weich und stimmhaft wie in „Garage“'); return h.length ? `<div class="small" style="opacity:.75">${h.join(' · ')} – das Hörbeispiel ist das Vorbild.</div>` : ''; };
+const pron = x => { if (ST.set.noPron || !x.pr) return ''; const e = (ST.p || {})[x.id], b = e && e.speak ? e.speak.b : 0; return b >= 3 ? `<details class="pron" style="opacity:.7"><summary class="small">Aussprachehilfe</summary>${esc(x.pr)}</details>` : `<div class="pron">${esc(x.pr)}</div>${pronHint(x)}`; };
 
 function toast(msg) { let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink,#1a2340);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:99;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.25)'; document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 4500); }
 const alertBox = toast;
@@ -2123,7 +2127,7 @@ function gradeSk(id, sk, g, src = 'a') {
   { const k = id + '|' + sk, n = Date.now(); if (GLAST.k === k && n - GLAST.t < 1500 && !window.__TEST) return; GLAST.k = k; GLAST.t = n; }
   // Spracherkennung nicht eindeutig: Lernstand und Nachweise bleiben unverändert, die Karte kommt gleich noch einmal (Gesamtprüfung 5.2)
   // Beim zweiten Mal hintereinander gilt die Karte als nicht bestätigt (wie „fast richtig“)
-  if (src === 'u') { const e = ST.p[id]; const r = e && e[sk]; if (!r || !(r.un >= 1)) { if (r) r.un = 1; SAYHOW = null; save(); return; } g = 1; src = 'a'; }
+  if (src === 'u') { const e = ST.p[id]; const r = e && e[sk]; if (!r || !(r.un >= 1)) { if (e) (e[sk] = e[sk] || { b: 0, d: Date.now(), l: Date.now(), n: 0 }).un = 1; SAYHOW = null; save(); return; } g = 1; src = 'a'; } /* erster unklarer Versuch wird auch bei neuer Fertigkeit gemerkt (Analyse VIII, 6.3) */
   { const e0 = ST.p[id]; if (e0 && e0[sk]) e0[sk].un = 0; }
   // getippte oder korrigierte Antwort im Sprechfeld ist kein mündlicher Nachweis (Gesamtprüfung 4) – zählt wie eine nicht automatisch belegte Antwort
   let typed = false; if (sk === 'speak' && typeof typedNow === 'function') { if (src === 'a' && typedNow()) { typed = true; src = 's'; } SAYHOW = null; }
@@ -2262,7 +2266,7 @@ function plan() {
     if ((ST.set.newMode || 'auto') !== 'auto') quota = +ST.set.newMode;
     else { const LL = ST.log[t] = ST.log[t] || {}; if (LL.qa === undefined) { const allDue = dueTasks(DATA.filter(x => seen(x.id)), true).length; const free = dayBudget(t, mins) - allDue * tmA('task'); LL.qa = Math.max(0, Math.min(perDay, Math.floor(free / (tmA('intro') + 2 * tmA('recall'))))); } quota = LL.qa; }
   }
-  quota = Math.min(rem + doneToday, quota + (L.extra || 0));
+  const nm0 = ST.set.newMode || 'auto'; quota = Math.min(rem + doneToday, quota + (introLeft && !oralDone(t) && (nm0 === 'auto' || +nm0 > 0) ? (L.extra || 0) : 0)); /* zusätzliche Karten nur in der Einführungsphase und nicht bei „0 neue Karten“ (Analyse VIII, 4.1) */
   const due = dueTasks(tg, true).length;
   const last7 = Array.from({ length: 7 }, (_, i) => (ST.log[dstr(new Date(Date.now() - (i + 1) * DAY))] || {}).new || 0).reduce((a, b) => a + b, 0) / 7;
   const actDays = Array.from({ length: 7 }, (_, i) => (ST.log[dstr(new Date(Date.now() - i * DAY))] || {}).new || 0).filter(n => n > 0).length;
@@ -2294,7 +2298,7 @@ function spurtTasks(items) { // Endspurt: Kernkarten, die länger nicht dran war
 const recallSk = (first, x) => { const nd = x ? needOf(x) : ['hear', 'speak', 'write']; if (ST.set.mode === 'write' && nd.includes('write')) return 'write'; if (!nd.includes('speak')) return 'hear'; if (ST.set.mode === 'oral' || !nd.includes('write')) return 'speak'; return first ? 'speak' : 'write'; };
 
 /* ---------- Wörter: Runde aus fälligen Aufgaben und neuen Karten ---------- */
-let RQ = [], RI = 0, RT = 0, RS = { r: 0, w: 0 }, CUR = null, RQN = {};
+let RQ = [], RI = 0, RT = 0, RS = { r: 0, w: 0 }, CUR = null, RQN = {}, PULLT = 0;
 // gemessene Bearbeitungszeit je Aufgabenart (gleitender Mittelwert, Ausreißer über 3 Minuten = Pause, nicht gezählt)
 function timeTask() {
   if (!CUR) return; const s = (Date.now() - CUR.t) / 1000, k = CUR.kind, xk = CUR.xk; CUR = null;
@@ -2358,7 +2362,9 @@ function showRound() {
   const A = $('#wordArea'); saveRound();
   if (RI >= RQ.length) {
     const pl = plan();
-    if (flowOn() && !pl.newToday && !dueTasks(wpool()).length && (!RT || (flowCur() || {}).extra)) { A.innerHTML = `<div class="card"><div class="empty"><h2 style="font-size:26px">${RT ? 'Runde beendet' : 'Wörter für heute geschafft'}</h2><p>Gleich geht es mit dem nächsten Teil weiter …</p></div></div>`; clearTimeout(window.WNT); window.WNT = setTimeout(() => { if (view === 'words' && flowOn()) flowNothing(); }, RT ? 1800 : 900); return; } /* kein leerer Bildschirm im Tagesprogramm */
+    const fc = flowOn() ? (flowCur() || {}) : {};
+    if (fc.extra && fc.k === 'words' && !pl.newToday && pl.rem > 0 && pullOK() && Date.now() - PULLT > 3000) { PULLT = Date.now(); const L = ST.log[today()] = ST.log[today()] || {}; L.extra = (L.extra || 0) + 5; save(); return startRound(true); } /* Restzeit: neue Karten von den nächsten Tagen vorziehen, ohne Zwischenseite */
+    if (flowOn() && !pl.newToday && !dueTasks(wpool()).length && (!RT || fc.extra)) { A.innerHTML = `<div class="card"><div class="empty"><h2 style="font-size:26px">${RT ? 'Runde beendet' : 'Wörter für heute geschafft'}</h2><p>Gleich geht es mit dem nächsten Teil weiter …</p></div></div>`; clearTimeout(window.WNT); window.WNT = setTimeout(() => { if (view === 'words' && flowOn()) flowNothing(); }, RT ? 1800 : 900); return; } /* kein leerer Bildschirm im Tagesprogramm */
     A.innerHTML = `<div class="card"><div class="empty"><h2 style="font-size:26px">${RT ? 'Runde beendet' : 'Gerade ist nichts fällig.'}</h2><p>${RT ? `${RS.r} von ${RS.r + (RS.f || 0) + RS.w} Aufgaben richtig${RS.f ? `, ${RS.f} fast richtig` : ''}.` : ''} ${pl.newToday ? `Laut Plan sind heute noch ${pl.newToday} neue Karten dran.` : (flowOn() ? 'Die Wörter sind für den Moment erledigt – das Tagesprogramm geht gleich mit dem nächsten Teil weiter.' : 'Die Wörter sind für den Moment erledigt – weiter mit Sätzen oder der Prüfung.')}</p><div class="actions" style="justify-content:center"><button class="btn" id="again">${pl.newToday || dueTasks(wpool()).length ? 'Nächste Runde' : 'Nochmal prüfen'}</button><button class="btn ghost" data-go="exam">Zur Prüfung</button></div>${!pl.newToday && pl.introLeft && pl.rem && minsDone() ? '<p class="small" style="margin-top:14px">Tagesziel erreicht und noch Lust?</p><button class="btn ghost" id="more5">Noch 5 neue Karten</button>' : ''}</div></div>`;
     $('#again').onclick = () => startRound(true); const m5 = $('#more5'); if (m5) m5.onclick = () => { const L = ST.log[today()] = ST.log[today()] || {}; L.extra = (L.extra || 0) + 5; save(); startRound(true); }; wordSetup(); return;
   }
@@ -2376,9 +2382,11 @@ const linksHTML = x => (x.l && x.l.length) ? `<div class="note"><b>So kommt es i
 const extraHTML = x => `${x.n ? `<div class="small">ich-Form: ${esc(x.n)}</div>` : ''}${x.r ? `<div class="note"><b>So geht es weiter:</b> ${esc(x.r)}</div>` : ''}${x.a ? `<div class="note"><b>Einfache Antwort:</b> ${esc(x.a)}</div>` : ''}`;
 function introCard(A, x) {
   A.innerHTML = rprog() + `<div class="card">${metaW(x, 'Neu: sehen, hören, nachsprechen')}<div class="q">${esc(x.fr)}</div>${pron(x)}<div style="margin-top:10px;font-size:19px">${esc(x.de)}</div>${extraHTML(x)}${linksHTML(x)}
-   <div class="actions">${spkBtns(x.fr)}</div><p class="small">Hör genau hin und sprich es zweimal laut nach. Gleich fragt die App es ohne Hilfe ab.</p><div class="actions"><button class="btn" id="go">Laut nachgesprochen – weiter</button></div></div>`;
+   <div class="actions">${spkBtns(x.fr)}</div><p class="small">Hör genau hin und sprich es zweimal laut nach. Gleich fragt die App es ohne Hilfe ab.</p><div class="actions"><button class="btn" id="go">Laut nachgesprochen – weiter</button>${RQ[RI] && RQ[RI].re ? '' : '<button class="btn ghost" id="know">Kann ich schon ›</button>'}</div></div>`;
   if (ST.set.auto !== false) speak(x.fr);
-  $('#go').onclick = () => { timeTask(); introduce(x.id); RI++; showRound(); };
+  $('#go').onclick = () => { timeTask(); if (!(RQ[RI] && RQ[RI].re)) introduce(x.id); RI++; showRound(); };
+  // „Kann ich schon“: gleich ohne Hilfe abfragen; richtig = Karte rückt weiter, falsch = Einführung kommt sofort (Gesamtkonzept 30.11.)
+  if ($('#know')) $('#know').onclick = () => { timeTask(); introduce(x.id); const nd = needOf(x), sk = nd.includes('speak') ? 'speak' : nd.includes('hear') ? 'hear' : 'rec'; RQ.splice(RI, 1, { x, sk, kind: 'task', known: 1 }); showRound(); };
 }
 function distract(x, n) {
   let same = DATA.filter(y => y.k === x.k && y.id !== x.id && y.u === x.u && y.de !== x.de && y.fr !== x.fr);
@@ -2428,7 +2436,9 @@ function speakCard(A, x, t) {
 }
 function feedback(x, sk, g, msg, diff, src, t, html) {
   timeTask();
-  gradeSk(x.id, sk, g, src); g === 2 ? RS.r++ : g === 1 ? RS.f = (RS.f || 0) + 1 : RS.w++; /* „fast“ getrennt zählen (Gesamtprüfung V, 5.1) */
+  gradeSk(x.id, sk, g, src);
+  { const tk = RQ[RI]; if (tk && tk.known && tk.x === x) { tk.known = 0; if (g === 2) { const e = ST.p[x.id], now = Date.now(); ['rec', 'hear', sk].forEach(k2 => { if (e[k2]) { e[k2].b = Math.max(e[k2].b || 0, k2 === sk ? 2 : 1); e[k2].d = capDue(now + (k2 === sk ? 2 : 1) * DAY, x.id); } }); const before = RQ.length; RQ = RQ.slice(0, RI + 1).concat(RQ.slice(RI + 1).filter(t2 => t2.x.id !== x.id)); RT = Math.max(RI + 1, RT - (before - RQ.length)); } else { RQ.splice(RI + 1, 0, { x, kind: 'intro', re: 1 }); RQN[x.id + '|' + sk] = 1; } } }
+  g === 2 ? RS.r++ : g === 1 ? RS.f = (RS.f || 0) + 1 : RS.w++; /* „fast“ getrennt zählen (Gesamtprüfung V, 5.1) */
   // höchstens ein sofortiger Zusatzversuch je Karte und Fertigkeit in dieser Runde (bei unsicherer Erkennung zwei), danach morgen (Gesamtprüfung VII, 4)
   { const k = x.id + '|' + sk; RQN[k] = (RQN[k] || 0) + 1; if ((g === 0 && RQN[k] <= 1) || (src === 'u' && RQN[k] <= 2)) RQ.splice(Math.min(RQ.length, RI + 4), 0, { x, sk, kind: 'task' }); }
   $$('#wordArea .card button:not([data-say])').forEach(b => { if (!b.closest('#fb')) b.disabled = true; });
@@ -2616,6 +2626,7 @@ function dayStatus(d) {
   const min = Math.round((L.sec || 0) / 60), tmin = tm;
   // Wochenauftrag zählt erst am Sonntag als versäumt – vorher ist er nur offen
   items.forEach(i => { if (i.k === 'real' && !i.done && new Date(d + 'T12:00:00').getDay() !== 0) { i.opt = true; i.n += ' – bis Sonntag'; } });
+  { const sk = (ST.log[d] || {}).skp || []; items.forEach(i => { if (!i.done && sk.includes(i.k)) i.skp = true; }); } /* bewusst ausgelassen (Analyse VIII, 14.2) */
   const req = items.filter(i => !i.opt);
   return { d, items, done: req.filter(i => i.done).length, total: req.length, min, tmin, L };
 }
@@ -2994,6 +3005,8 @@ function stopTimer() { clearInterval(TMR); TMR = null; clearTimeout(irq); irq = 
 // Notfall-Version unter dem Abschnitt einblenden (nur bei der mitgelieferten Fassung mit fünf Teilen)
 function easyBox(C, i) { const ez = (typeof PRES_EASY !== 'undefined' && !tr('pres').sec) ? PRES_EASY[i] : null, h = C.querySelector('h3'); if (!ez || !h) return;
   h.insertAdjacentHTML('afterend', `<details class="small" style="margin:6px 0 10px"><summary><b>Notfall-Version</b> – wenn es stockt: dasselbe ganz einfach sagen</summary><p style="font-size:16px;margin:6px 0">${esc(ez)}</p><div class="row">${spkBtns(ez)}</div><div class="small">In der Prüfung zählt, dass du verständlich bleibst. Lieber einfach und sicher als schwierig und stockend.</div></details>`); }
+// Präsentation Schritt 1 (verstehen, nachsprechen, mitlesen) überspringen, wenn der Teil schon sitzt: direkt selbst erzählen
+function presKnow(C) { const c = C.querySelector('.card'); if (!c) return; c.insertAdjacentHTML('beforeend', '<div class="actions"><button class="btn ghost" id="pknow">Kann ich schon – gleich selbst erzählen ›</button></div>'); $('#pknow').onclick = () => { PNEXT = pSec % presData().length; pStep = 2; pSent = 0; showPres(); }; }
 function showPres() {
   setTimeout(loadSlides, 0);
   const S = presData(), runs = tr('pres').runs || [];
@@ -3016,12 +3029,12 @@ function showPres() {
   const bindRate = (extra) => { $('#pdone').onclick = () => { logAct('pres'); const n = $$('.pr:checked').length, mode = (document.querySelector('input[name=pmode]:checked') || {}).value || 'frei'; const p = tr('pres'); p.log = p.log || []; p.log.push({ d: today(), step: pStep, sec: pSec, n, mode }); if ($('#pgap') && $('#pgap').checked) { p.gap = p.gap || {}; p.gap[pSec % presData().length] = today(); toast('Notiert: Abschnitt inhaltlich klären – das ist kein Vokabelproblem.'); } if (p.runs && p.runs.length && p.runs.at(-1).d === today() && !p.runs.at(-1).mode) p.runs.at(-1).mode = mode; if (pStep === 2) { const si = pSec % presData().length; p.lv = p.lv || {}; if (n >= 3 && mode === 'frei' && presLv(si) < 1) { p.lvc = p.lvc || {}; p.lvc[si] = (p.lvc[si] || 0) + 1; if (p.lvc[si] >= 2) { p.lv[si] = 1; toast('Gut! Beim nächsten Mal nur noch mit Stichwörtern.'); } } PNEXT = null; pStep = 1; pSent = 0; } logAct('pres'); if (extra) extra(); pSec++; showPres(); }; };
   if (pStep === 1 && pSent < presSents(s).length) { const si = pSec % S.length, SS = presSents(s), DE = presDe(si, s), fr1 = SS[pSent];
     C.innerHTML = `<div class="card">${secNav}<div class="meta"><span><b>${esc(s.t)}</b> · Satz ${pSent + 1} von ${SS.length}</span><span>Schritt 1: verstehen und nachsprechen</span></div><div class="fb info" style="margin:0 0 12px"><b>Aufgabe:</b> Hör den Satz, lies mit und sprich ihn laut nach – so oft du willst.</div><div class="q" style="font-size:22px">${esc(fr1)}</div>${DE ? `<div class="small" style="font-size:16px;margin:6px 0">${esc(DE[pSent])}</div>` : ''}<div class="actions">${spkBtns(fr1)}</div>${speakBox('psn')}<div id="psr"></div><div class="actions"><button class="btn" id="psnext">${pSent + 1 < SS.length ? 'Nächster Satz' : 'Ganzen Abschnitt ansehen'}</button>${pSent ? '<button class="btn ghost sm" id="psback">Zurück</button>' : ''}<button class="btn ghost sm" id="psskip">Ganzen Abschnitt zeigen</button></div></div>`;
-    bindSec(); setTimeout(() => speak(fr1), 250);
+    bindSec(); setTimeout(() => speak(fr1), 250); presKnow(C);
     bindSpeak('psn', said => { const r = oralCheck(fr1, said); $('#psr').innerHTML = r.html; });
     $('#psnext').onclick = () => { pSent++; showPres(); }; if ($('#psback')) $('#psback').onclick = () => { pSent--; showPres(); }; $('#psskip').onclick = () => { pSent = SS.length; showPres(); };
   } else if (pStep === 1) {
     C.innerHTML = `<div class="card">${secNav}<div class="fb info" style="margin:0 0 12px"><b>Aufgabe:</b> Hör dir jetzt den ganzen Teil an und lies mit. Merk dir die blauen Stichwörter – gleich erzählst du den Teil mit ihrer Hilfe.</div><h3>${esc(s.t)}</h3>${slideImg(pSec % S.length)}${s.mat ? `<div class="note"><b>Auf der Folie:</b> ${esc(s.mat)}</div>` : ''}<p style="font-size:18px">${esc(s.fr)}</p><div class="actions">${spkBtns(s.fr)}</div><div class="kw">${s.kw.map(k => `<span>${esc(k)}</span>`).join('')}</div><div class="actions"><button class="btn" id="pn">Weiter: selbst erzählen</button></div></div>`;
-    bindSec(); easyBox(C, pSec % S.length); $('#pn').onclick = () => { logAct('pres'); PNEXT = pSec % S.length; pStep = 2; pSent = 0; showPres(); };
+    bindSec(); easyBox(C, pSec % S.length); presKnow(C); $('#pn').onclick = () => { logAct('pres'); PNEXT = pSec % S.length; pStep = 2; pSent = 0; showPres(); };
   } else if (pStep === 2 || pStep === 5) {
     if (pStep === 5) pSec = Math.floor(Math.random() * S.length);
     const s2 = S[pSec % S.length];
@@ -3060,7 +3073,7 @@ function showPres() {
 function KNOWN() { const s = new Set(); Object.entries(ST.p).forEach(([id, e]) => { const x = BYID[id]; if (!x) return; if ((e.speak && e.speak.b >= 1) || (e.hear && e.hear.b >= 2) || e.placed) words(x.fr).forEach(w => s.add(w)); }); return s; }
 // Freischaltung schwierigerer Sprechstufen: automatisch belegte Karten zählen voll, nur selbst eingeschätzte oder getippte halb (Gesamtprüfung 6.2)
 // dieselbe aktuelle Nachweislogik wie die Nachweisstufen (Gesamtprüfung III, 5.1): zurzeit selbstständig richtig = 1, sonst Fach ≥ 2 = ½
-const readiness = () => Math.round(Object.entries(ST.p).reduce((a, [id, e]) => { if (!e.speak) return a; if (e.placed) return a + 1; const x = BYID[id]; return a + (x && evLevel(x) >= 3 ? 1 : e.speak.b >= 2 ? .5 : 0); }, 0));
+const readiness = () => Math.round(Object.entries(ST.p).reduce((a, [id, e]) => { if (!e.speak) return a; const x = BYID[id]; if (e.placed) return a + (x && evLevel(x) >= 3 ? 1 : .5); /* Einstufung (teils Selbstangabe) zählt bis zur Bestätigung halb (Analyse VIII, 8.2) */ return a + (x && evLevel(x) >= 3 ? 1 : e.speak.b >= 2 ? .5 : 0); }, 0));
 function knownRatio(txt, K) { const w = words(txt || '').filter(x => x.length > 2 && !STOP.has(x)); if (!w.length) return 1; return w.filter(x => K.has(x)).length / w.length; }
 const READY = { free: 100, dia: 0, apply: 20 }; // Kommunikation nie ganz sperren (Analyse V5, 5.2) – Schwierigkeit über Sprechstufen
 const freeReady = () => readiness() >= READY.free;
@@ -3159,6 +3172,7 @@ function showChain() {
   const s1 = () => {
     stage(1, lvl === 1 ? 'Hör dir die Frage an. Was bedeutet sie?' : 'Hör dir die Frage gut an.', `<div class="row"><button class="btn red ico" id="cp" aria-label="Frage hören">${ICON.spk}</button><button class="btn ghost ico" data-say="${esc(chPick)}" data-slow="1" aria-label="Langsam">${ICON.slow}</button>${lvl <= 2 ? '<button class="btn ghost sm" id="ct">Text zeigen</button>' : ''}</div><div class="q" id="cq" style="font-size:22px" hidden>${esc(chPick)}</div>
       ${lvl === 1 ? `<div class="opts" style="margin-top:12px">${opts.map(o => `<button class="opt" data-q="${o === q ? 1 : 0}">${esc(o.de)}</button>`).join('')}</div><div id="c1r"></div>` : `<p class="small">${lvl >= 3 ? 'In der Prüfung hörst du die Frage nur. Wenn du nichts verstehst, darfst du fragen: „Pardon, vous pouvez répéter ?“' : ''}</p><div class="actions"><button class="btn" id="c1ok" style="flex:1">Verstanden – weiter</button></div>`}`);
+    if (mode === 'repeat') { $('#cst').insertAdjacentHTML('beforeend', '<div class="actions"><button class="btn ghost" id="cknow">Kann ich schon – gleich frei antworten ›</button></div>'); $('#cknow').onclick = () => s2(); } /* Hilfsschritte überspringen; eine schwache Antwort bringt die Hilfen beim nächsten Mal zurück (Gesamtkonzept 30.11.) */
     setTimeout(play, 200); $('#cp').onclick = play;
     if ($('#ct')) $('#ct').onclick = () => { $('#cq').hidden = false; helped = true; };
     if (lvl === 1) $$('[data-q]').forEach(b => b.onclick = () => { mcOk = b.dataset.q === '1'; $$('[data-q]').forEach(x => { x.disabled = true; if (x.dataset.q === '1') x.classList.add('good'); else x.hidden = true; }); $('#cq').hidden = false; $('#c1r').innerHTML = `<p class="small">${mcOk ? '✓ Richtig verstanden.' : '✗ Nicht ganz – so ist die Frage gemeint (grün).'}</p><div class="actions"><button class="btn" id="c1ok" style="flex:1">Weiter</button></div>`; $('#c1ok').onclick = mode === 'repeat' ? r2 : s2; });
@@ -3168,7 +3182,7 @@ function showChain() {
   const ans = q.a1 || q.a;
   const ch = chunksOf(ans);
   const r2 = () => {
-    stage(2, 'Hör dir eine einfache Antwort an und sprich sie in Abschnitten nach.', `${qLine(true)}<div class="lbl">So kannst du antworten:</div><div class="ans">${esc(ans)}</div>${glossHTML(ans)}<div class="lbl">In Abschnitten nachsprechen</div>${ch.map(c => `<div class="row" style="flex-wrap:nowrap;margin:4px 0"><button class="btn ghost ico" style="width:36px;height:36px;flex:none" data-say="${esc(c)}">${ICON.spk}</button><span>${esc(c)}</span></div>`).join('')}<div class="row" style="margin-top:6px">${spkBtns(ans)}<span class="small">ganzer Satz</span></div><p class="small">Deine Stufe: ${esc(LADN[lad])}.</p><div class="actions"><button class="btn" id="r2ok" style="flex:1">Nachgesprochen – weiter</button></div><div class="actions"><button class="btn ghost sm" id="r2free">Ich versuche es frei</button></div>`);
+    stage(2, 'Hör dir eine einfache Antwort an und sprich sie in Abschnitten nach.', `${qLine(true)}<div class="lbl">So kannst du antworten:</div><div class="ans">${esc(ans)}</div>${glossHTML(ans)}<div class="lbl">In Abschnitten nachsprechen</div>${ch.map(c => `<div class="row" style="flex-wrap:nowrap;margin:4px 0"><button class="btn ghost ico" style="width:36px;height:36px;flex:none" data-say="${esc(c)}">${ICON.spk}</button><span>${esc(c)}</span></div>`).join('')}<div class="row" style="margin-top:6px">${spkBtns(ans)}<span class="small">ganzer Satz</span></div><p class="small">Deine Stufe: ${esc(LADN[lad])}.</p><div class="actions"><button class="btn" id="r2ok" style="flex:1">Nachgesprochen – weiter</button></div><div class="actions"><button class="btn ghost sm" id="r2free">Kann ich schon – frei antworten ›</button></div>`);
     setTimeout(() => speak(ans), 300); $('#r2ok').onclick = lad === 0 ? r3w : lad === 1 ? r3s : r3b; $('#r2free').onclick = () => { ladSet(lk, 1); s2(); };
   };
   // Stufe 0: mit einem Wort oder kurzen Ausdruck antworten
@@ -3572,6 +3586,8 @@ function backupCheck(s) {
   if (s.set != null && typeof s.set !== 'object') return 'die Einstellungen sind beschädigt.';
   if (s.log != null && typeof s.log !== 'object') return 'das Lernprotokoll ist beschädigt.';
   if (s.t && s.t > Date.now() + 2 * DAY) return 'das Datum liegt in der Zukunft.';
+  { const lists = new Set(['days', 'sim', 'ans', 'fb', 'fch', 'focus', 'kt', 'retry', 'talk'].concat(Object.keys(ST || {}).filter(k => Array.isArray(ST[k])))); for (const k of lists) if (s[k] != null && !Array.isArray(s[k])) return `der Teil „${k}“ hat ein falsches Format.`; } /* vollständige Formatprüfung vor dem Import (Analyse VIII, 16.1) */
+  if (s.flow != null && typeof s.flow !== 'object') return 'das Tagesprogramm ist beschädigt.';
   return null; }
 
 /* ---------- Elternansicht: Lernstand und erledigte Tagesaufgaben ---------- */
@@ -3668,7 +3684,7 @@ function weekly() { // kurze Wochenzusammenfassung mit Empfehlungen für das nä
 function report() {
   snapshot();
   const pl = plan(), tg = pl.tg;
-  const days = Array.from({ length: 14 }, (_, i) => dstr(new Date(Date.now() - i * DAY))).map(d => { const s = dayStatus(d); return { d, min: s.min, tmin: s.tmin, done: s.done, total: s.total, it: s.items.map(i => [i.n, i.done ? 1 : 0]), n: s.L.new || 0, q: s.L.q || 0, act: !!ST.log[d] }; });
+  const days = Array.from({ length: 14 }, (_, i) => dstr(new Date(Date.now() - i * DAY))).map(d => { const s = dayStatus(d); return { d, min: s.min, tmin: s.tmin, done: s.done, total: s.total, it: s.items.map(i => [i.n, i.done ? 1 : i.skp ? 2 : i.opt ? 3 : 0]), n: s.L.new || 0, q: s.L.q || 0, act: !!ST.log[d] }; });
   let streak = 0, d0 = new Date(); if (!ST.days.includes(dstr(d0))) d0 = new Date(d0 - DAY); while (ST.days.includes(dstr(d0))) { streak++; d0 = new Date(d0 - DAY); }
   const pct = sk => tg.length ? Math.round(100 * tg.filter(x => skb(x.id, sk) >= 3).length / tg.length) : 0;
   let a = 0, s = 0; Object.values(ST.p).forEach(e => { if (e.src) { a += e.src.a || 0; s += e.src.s || 0; } });
@@ -3711,8 +3727,9 @@ function parentHTML(R, remote) {
   const bar = v => `<div class="bar"><i style="width:${Math.min(100, v)}%;background:var(--blue)"></i></div>`;
   return `<div class="card" style="min-height:0"><div class="meta"><span>${remote ? `Bericht vom ${new Date(R.t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} (${ago(R.t)})` : 'Live auf diesem Gerät'}</span><span>Phase ${esc(ph[0])}</span></div>
     <div class="count"><div class="big" style="color:${td.total && td.done === td.total ? 'var(--ok)' : 'var(--red)'}">${td.done}/${td.total}</div><div><h2>Tagesaufgaben ${remote && td.d !== today() ? 'am ' + fmtDate(td.d) : 'heute'} erledigt</h2><div class="small">${td.min} von ${td.tmin} Minuten aktiv geübt · ${td.n} von ${td.q} neuen Karten · Trainingsende ${fmtDate(DEADLINE)}</div></div></div>
-    <table style="margin-top:10px"><tbody>${td.it.map(([n, d]) => `<tr><td>${d ? '✓' : '✗'}</td><td>${esc(n)}</td></tr>`).join('')}</tbody></table></div>
+    <table style="margin-top:10px"><tbody>${td.it.map(([n, d]) => `<tr><td>${d === 1 ? '✓' : d === 2 ? '–' : d === 3 ? '○' : '✗'}</td><td>${esc(n)}${d === 2 ? ' <span class="small">(heute ausgelassen)</span>' : d === 3 ? ' <span class="small">(freiwillig, bis Sonntag)</span>' : d === 0 ? ' <span class="small">(offen)</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
    ${R.sch && (isW(R.phase) || R.sch.vs) ? `<div class="panel"><h2>Schriftliche Prüfung am ${fmtDate(WEXAM)}</h2><table><tbody><tr><td></td><td class="small">Training (letzter Versuch)</td><td class="small">beim ersten Versuch</td></tr>${[['A Hörverstehen', 'hv'], ['B Leseverstehen', 'lv'], ['C Wortschatz und Grammatik', 'gr'], ['D Text schreiben', null], ['E Sprachmittlung', 'sm']].map(([n, k]) => { const v = k ? R.sch.sc[k] : null, f = k && R.sch.sc.first ? R.sch.sc.first[k] : null; return `<tr><td>${n}</td>${!k ? '<td colspan="2"><b>Bewertung durch Lehrkraft</b></td>' : `<td><b>${v == null ? '–' : v + ' %'}</b></td><td>${f == null ? '–' : f + ' %'}</td>`}</tr>`; }).join('')}</tbody></table><p class="small">Training: automatisch geprüft, Stichwortantworten nur vorläufig. Aussagekräftiger sind der erste Versuch bei unbekannten Aufgaben und vor allem die Probeprüfungen mit Korrektur durch die Lehrkraft.</p><p class="small">Wortschatz: ${R.sch.vs} von ${SWV.length} eingeführt, ${R.sch.vok} schriftlich sicher · ${R.sch.tx} eigene Texte geschrieben${R.sch.prs.length ? ' · Probeprüfungen: ' + R.sch.prs.map(p => `${fmtDate(p.d)} ${p.abort ? 'abgebrochen' : finalOf(p) != null ? finalOf(p) + '/' + (p.of || 50) + ' (von der Lehrkraft bestätigt)' : p.tot + '/' + (p.ofNoD || 40) + ' vorläufig, automatisch'}${p.partL ? ` · korrigiert: ${Object.keys(p.partL).map(k => k.toUpperCase()).join(', ')}` : ''}${p.cond && p.cond !== 'durchgehend unter Prüfungsbedingungen' ? ' · ' + p.cond : ''}`).join('; ') : ''}</p></div>` : ''}
+   ${coreTiersHTML()}
    <div class="panel"><h2>Die letzten 14 Tage</h2><p class="small">Diese Woche: ${wkDone} von 7 Tagen vollständig, ${wkMin} Minuten insgesamt (geschätzte aktive Übungszeit), ${R.streak} Tage in Folge geübt.</p>
     <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${R.days.slice().reverse().map(d => { if (R.start && d.d < R.start) return `<div style="text-align:center;border-radius:10px;padding:6px 2px;background:var(--blue2)"><div class="small">${+d.d.slice(8)}.${+d.d.slice(5, 7)}.</div><b>–</b><div class="small">vor Start</div></div>`; const full = d.total && d.done === d.total, part = d.done > 0 || d.min > 0; return `<div style="text-align:center;border-radius:10px;padding:6px 2px;background:${full ? 'var(--okbg)' : part ? 'var(--midbg)' : 'var(--badbg)'}"><div class="small">${+d.d.slice(8)}.${+d.d.slice(5, 7)}.</div><b>${full ? '✓' : d.done + '/' + d.total}</b><div class="small">${d.min}′</div></div>`; }).join('')}</div>
     <div class="legend" style="margin-top:8px"><span><i style="background:var(--okbg)"></i>alles erledigt</span><span><i style="background:var(--midbg)"></i>teilweise</span><span><i style="background:var(--badbg)"></i>nicht geübt</span></div></div>
@@ -3799,6 +3816,17 @@ function evidenceHTML() {
    <p class="small">Wer hat beurteilt? Stufe 3–4: automatische Prüfung · Stufe 5: Wendung automatisch erkannt, Gelingen selbst eingeschätzt – kein bestätigter Transfer · „Kann ich bereits“ (nur Selbstangabe): ${self} Karten · Simulationen fachkundig bewertet: ${fs} von ${sims.length} · Rückmeldungen einer Lehrkraft: ${fb}.</p></div>`;
 }
 
+// Prüfungskern in erreichbare Teilziele gegliedert, mit ehrlicher Zeitrechnung (Analyse VIII, 3)
+function coreTiersHTML() { try {
+  const C = CORE(), T = [[1, 'A – unverzichtbar', 'Grundwortschatz, Satzbau, Rückfragen, Kern der Präsentation'], [2, 'B – Prüfungssicherung', 'Begründen, Alltagsdialoge, Vertiefung'], [3, 'C – Erweiterung', 'genauere Argumente, mehr Wortschatz']];
+  const rows = T.map(([p, n, d]) => { const xs = C.filter(x => x.pk === p), sn = xs.filter(x => seen(x.id)).length, ok = xs.filter(x => evLevel(x) >= 3).length; return `<tr><td><b>${n}</b><div class="small">${d}</div></td><td>${xs.length}</td><td>${sn}</td><td>${ok}</td></tr>`; }).join('');
+  const rest = C.filter(x => !seen(x.id)).length, mins = ST.set.mins || 30, cap = forecast(mins).total;
+  let need = null; for (const m of [45, 60, 90, 120, 150]) { if (forecast(m).total >= rest) { need = m; break; } }
+  const A = C.filter(x => x.pk === 1), AB = C.filter(x => x.pk <= 2), reach = cap >= C.length ? 'den ganzen Kern' : cap >= AB.filter(x => !seen(x.id)).length ? 'Teilziel A und B' : cap >= A.filter(x => !seen(x.id)).length ? 'Teilziel A' : 'einen Teil von Teilziel A';
+  return `<div class="panel"><h2>Prüfungskern in Teilzielen</h2><table><thead><tr><th>Teilziel</th><th>Karten</th><th>eingeführt</th><th>selbstständig richtig</th></tr></thead><tbody>${rows}</tbody></table>
+   <p class="small">Mit ${mins} Minuten am Tag lassen sich bis ${fmtDate(INTRO_END)} nach der Rechnung der App etwa <b>${cap}</b> neue Karten einführen – realistisch ist damit <b>${reach}</b>. ${rest > cap ? (need ? `Für den ganzen Kern wären etwa ${need} Minuten am Tag nötig.` : 'Den ganzen Kern bis dahin einzuführen, ist auch mit deutlich mehr Zeit kaum machbar.') : ''} Die App lernt immer in der Reihenfolge A → B → C. Die Werte sind eine grobe Planung aus Annahmen der App, keine Messung – nach 7 und 14 Lerntagen passen sie sich an die tatsächliche Geschwindigkeit an.</p></div>`;
+} catch (e) { return ''; } }
+
 /* ---------- Schriftliche Prüfung (ab 1.2.2027 bis 5.5.2027): Teile A–E, allgemeiner Wortschatz, Probeprüfung ---------- */
 let schrView = 'home';
 const SCHSUB = [['home', 'Überblick'], ['sw', 'Wortschatz'], ['hv', 'A Hören'], ['lv', 'B Lesen'], ['gr', 'C Grammatik'], ['tx', 'D Schreiben'], ['sm', 'E Sprachmittlung'], ['probe', 'Probeprüfung']];
@@ -3851,7 +3879,7 @@ const SINT = [0, 1, 2, 4, 8, 16, 30];
 const swClean = s => s.replace(/\b(qn|qc)\b/g, '').replace(/\s+/g, ' ').trim();
 function swDue(t) { const now = Date.now(), lim = dayStart(WEXAM) - DAY; return Math.min(t, now > lim ? t : Math.max(now + DAY / 2, lim - (t > lim ? DAY * 10 * Math.random() : 0))); }
 function swGrade(id, sk, ok) { if (sk === 'write' && ok === 2) { const L = ST.log[today()] = ST.log[today()] || {}; L.swok = (L.swok || 0) + 1; if (L.swok >= 10) setGoalHit('sw', 'sw'); } const S = SC(), e = S.v[id] = S.v[id] || {}; const r = e[sk] = e[sk] || { b: 0, d: 0 }; if (ok === 2) { const nb = Math.min(6, r.b + 1); r.b = r.okD === today() && nb > 2 ? r.b : nb; r.okD = today(); } else r.b = ok === 1 ? Math.max(1, r.b) : 1; /* Fach 3 und höher nur an verschiedenen Tagen (Gesamtprüfung 11.4) */ r.d = swDue(Date.now() + (ok === 2 ? SINT[r.b] : ok === 1 ? 1 : 0) * DAY - 36e5 * 2); r.n = (r.n || 0) + 1; save(); }
-function swQuota() { const S = SC(), t = today(); if (t > WINTRO_END) return 0; const rest = SWV.filter(x => !S.v[x.id]).length, days = Math.max(1, daysBetween(t, WINTRO_END) + 1), L = ST.log[t] || {}; return Math.min(15, Math.max(0, Math.ceil((rest + (L.swn || 0)) / days) - (L.swn || 0))); }
+function swQuota() { const S = SC(), t = today(); if (t > WINTRO_END || !schOn(t)) return 0; /* neue schriftliche Wörter erst ab 1.2. (wie angekündigt) */ const rest = SWV.filter(x => !S.v[x.id]).length, days = Math.max(1, daysBetween(t, WINTRO_END) + 1), L = ST.log[t] || {}; return Math.min(15, Math.max(0, Math.ceil((rest + (L.swn || 0)) / days) - (L.swn || 0))); }
 let SWQ = [], SWI = 0, SWL = null;
 // gemeinsame Wortschatzdatenbank (Analyse V5, 13): schriftliches Wort ↔ mündliche Karte mit gleichem Wortlaut
 // Verknüpfung nur bei eindeutigem Wortlaut (mit Akzenten) und passender deutscher Bedeutung (Analyse V6, 17)
@@ -3864,7 +3892,7 @@ function swRound() {
   due.sort((a, b) => a.b - b.b); const q = due.slice(0, 14);
   const nw = SWV.filter(x => !S.v[x.id]).slice(0, Math.min(swQuota(), Math.max(0, 16 - q.length)));
   // mündlich schon belegt (automatisch geprüft, nicht nur selbst eingeschätzt) – und zählt als neue Karte des Tages (Gesamtprüfung VII, 6)
-  const oralK = x => { const d = SWLINK()[x.id]; const e = d != null && ST.p[d]; return e && ((e.hear && e.hear.b >= 3 && e.hear.lsrc !== 's') || (e.speak && e.speak.ia > 0) || e.placed); };
+  const oralK = x => { const d = SWLINK()[x.id]; const e = d != null && ST.p[d]; return e && ((e.hear && e.hear.b >= 3 && e.hear.lsrc !== 's') || (e.speak && e.speak.ia > 0) || (e.placed && e.hear && e.hear.b >= 2)); };
   { const Lw = ST.log[today()] = ST.log[today()] || {}; nw.filter(oralK).forEach(x => { S.v[x.id] = { intro: today(), oral: 1, rec: { b: 2, d: Date.now() + 2 * DAY, n: 0 } }; Lw.swn = (Lw.swn || 0) + 1; q.push({ x, sk: 'write' }); }); save(); }
   nw.filter(x => !oralK(x)).forEach(x => { q.push({ x, sk: 'intro' }); });
   nw.filter(x => !S.v[x.id] || !S.v[x.id].oral).forEach(x => { q.push({ x, sk: 'rec' }); });
@@ -3873,7 +3901,7 @@ function swRound() {
 function showSW() {
   if (!SWQ.length || SWI >= SWQ.length) swRound();
   const A = $('#schrArea');
-  if (!SWQ.length) { A.innerHTML = `<div class="card"><h2>Wortschatz</h2><p>Für heute ist nichts mehr fällig.${schOn() ? '' : ` Neue Wörter kommen ab ${fmtDate(WSTART)}.`}</p>${schOn() ? '<div class="actions"><button class="btn ghost" id="swmore">Noch 5 neue Wörter</button></div>' : ''}</div>`; if ($('#swmore')) $('#swmore').onclick = () => { const L = ST.log[today()] = ST.log[today()] || {}; const S = SC(); SWQ = SWV.filter(x => !S.v[x.id]).slice(0, 5).flatMap(x => [{ x, sk: 'intro' }]).concat(SWV.filter(x => !S.v[x.id]).slice(0, 5).map(x => ({ x, sk: 'rec' }))); SWI = 0; showSW(); }; return; }
+  if (!SWQ.length) { A.innerHTML = `<div class="card"><h2>Wortschatz</h2><p>Für heute ist nichts mehr fällig.${schOn() ? '' : ` Neue Wörter kommen ab ${fmtDate(WSTART)}.`}</p>${schOn() && today() <= WINTRO_END ? '<div class="actions"><button class="btn ghost" id="swmore">Noch 5 neue Wörter</button></div>' : ''}</div>`; if ($('#swmore')) $('#swmore').onclick = () => { const L = ST.log[today()] = ST.log[today()] || {}; const S = SC(); SWQ = SWV.filter(x => !S.v[x.id]).slice(0, 5).flatMap(x => [{ x, sk: 'intro' }]).concat(SWV.filter(x => !S.v[x.id]).slice(0, 5).map(x => ({ x, sk: 'rec' }))); SWI = 0; showSW(); }; return; }
   const it = SWQ[SWI], x = it.x, prog = `<div class="small">${SWI + 1} von ${SWQ.length} · ${esc(x.th)}</div>`;
   const next = () => { SWI++; logAct('sw'); showSW(); };
   if (it.sk === 'intro') {
@@ -3979,11 +4007,11 @@ function showTX(pair, onDone) {
   const FUN = [['E-Mail beginnen', 'Salut …, / Cher … / Chère …,'], ['Sich bedanken', 'Merci pour ton message.'], ['Erlebnisse berichten', 'La semaine dernière, j’ai …'], ['Meinung äußern', 'À mon avis, …'], ['Begründen', 'Je pense que … parce que …'], ['Beispiel geben', 'Par exemple, …'], ['Vorschlag machen', 'On pourrait …'], ['Frage stellen', 'Qu’est-ce que tu en penses ?'], ['Wunsch äußern', 'J’aimerais …'], ['Beenden', 'À bientôt ! / Bises, …']];
   const CONN = ['D’abord,', 'Ensuite,', 'Puis', 'Enfin,', 'parce que', 'mais', 'donc', 'par exemple', 'En plus,'];
   const plan = d => { const mk = d.p.map(() => false);
-    A.innerHTML = `<div class="card">${stepHead(2, 6, 'Markiere alle Punkte, die in deinen Text müssen.')}<div class="fb info">${esc(d.a)}</div>${d.p.map((p, i) => `<label class="chip" style="display:flex;margin:6px 0"><input type="checkbox" data-mk="${i}"> ${esc(p.de)}</label>`).join('')}<div class="actions"><button class="btn" id="txw" disabled>Alle markiert – weiter</button></div></div>`;
-    $$('[data-mk]').forEach(c => c.onchange = () => { mk[+c.dataset.mk] = c.checked; $('#txw').disabled = mk.some(x => !x); }); $('#txw').onclick = () => sent(d, 0, []); };
+    A.innerHTML = `<div class="card">${stepHead(2, 6, 'Markiere alle Punkte, die in deinen Text müssen.')}<div class="fb info">${esc(d.a)}</div>${d.p.map((p, i) => `<label class="chip" style="display:flex;margin:6px 0"><input type="checkbox" data-mk="${i}"> ${esc(p.de)}</label>`).join('')}<div class="actions"><button class="btn" id="txw" disabled>Alle markiert – weiter</button><button class="btn ghost" id="txk">Kann ich schon – gleich ganzen Text schreiben ›</button></div></div>`;
+    $$('[data-mk]').forEach(c => c.onchange = () => { mk[+c.dataset.mk] = c.checked; $('#txw').disabled = mk.some(x => !x); }); $('#txw').onclick = () => sent(d, 0, []); $('#txk').onclick = () => write(d, []); };
   const sent = (d, i, arr) => { if (i >= d.p.length) return write(d, arr);
     A.innerHTML = `<div class="card">${stepHead(3, 6, `Punkt ${i + 1} von ${d.p.length}: ${d.p[i].de}`)}<p class="small">Schreib dazu einen einfachen französischen Satz. Kurz und richtig ist besser als lang.</p><textarea id="txs1" rows="2" style="width:100%;font-size:16px" spellcheck="false">${esc(arr[i] || '')}</textarea><details class="helps"><summary>Satzanfänge</summary>${FUN.map(([f, t]) => `<div class="small"><b>${f}:</b> <button class="chip" data-ins="${esc(t.split(' / ')[0])}">${esc(t)}</button></div>`).join('')}</details><div class="actions"><button class="btn" id="txn">Weiter</button></div></div>`;
-    const ta = $('#txs1'); $$('[data-ins]').forEach(b => b.onclick = () => { ta.value += (ta.value ? ' ' : '') + b.dataset.ins.replace('…', '').trim() + ' '; ta.focus(); }); $('#txn').onclick = () => { arr[i] = ta.value.trim(); sent(d, i + 1, arr); }; };
+    const ta = $('#txs1'); $$('[data-ins]').forEach(b => b.onclick = () => { ta.value += (ta.value ? ' ' : '') + b.dataset.ins.replace('…', '').trim() + ' '; ta.focus(); }); $('#txn').onclick = () => { arr[i] = ta.value.trim(); sent(d, i + 1, arr); }; if (!$('#txk2')) { $('#txn').insertAdjacentHTML('afterend', '<button class="btn ghost" id="txk2">Kann ich schon – ganzen Text schreiben ›</button>'); $('#txk2').onclick = () => { arr[i] = ta.value.trim(); write(d, arr); }; } };
   const write = (d, arr) => { const pre = (S.draft && S.draft[d.id]) || arr.filter(Boolean).join(' ');
     A.innerHTML = `<div class="card">${stepHead(4, 6, 'Verbinde die Sätze, ergänze Einleitung und Schluss.')}<div class="small">${esc(d.a)}</div><div class="row" style="margin:6px 0">${CONN.map(c => `<button class="chip" data-ins="${esc(c)}">${esc(c)}</button>`).join(' ')}</div>${d.k === 'email' ? `<div class="row"><button class="chip" data-pre="Salut ,\n">Anrede</button><button class="chip" data-ins="\nÀ bientôt !\n">Gruß</button></div>` : d.k === 'dialogue' ? '<p class="small">Dialog: Jede Zeile beginnt mit dem Namen und einem Doppelpunkt.</p>' : ''}<textarea id="txa" rows="10" style="width:100%;font-size:16px" spellcheck="false">${esc(pre)}</textarea><div class="row"><span id="txn" class="tag">0 Wörter</span><span class="small" id="txl"></span></div><div class="small">Akzente: ${['é', 'è', 'ê', 'à', 'ç', 'ô', 'î', 'ù', 'œ', '«', '»'].map(c => `<button class="btn ghost sm" data-acc="${c}" style="min-width:34px">${c}</button>`).join('')}</div><div class="actions"><button class="btn" id="txd">Fertig – prüfen</button></div></div>`;
     const ta = $('#txa'); const upd = () => { const n = wcount(ta.value), dd = n ? wdeduct(n) : 0; $('#txn').textContent = n + ' Wörter'; $('#txn').style.background = n >= 60 && n <= 80 ? '#dff5e1' : n > 0 ? '#fff3b0' : ''; $('#txl').textContent = n < 60 ? `noch ${60 - n} bis zum Mindestumfang${n >= 40 ? ` (sonst ${dd} Punkt(e) Abzug)` : ''}` : n > 80 ? `zu lang – ${dd} Punkt(e) Abzug` : 'passt'; S.draft = S.draft || {}; S.draft[d.id] = ta.value; };
@@ -3998,7 +4026,7 @@ function showTX(pair, onDone) {
      <details class="helps"><summary>Dein Text</summary><div style="white-space:pre-wrap">${esc(txt)}</div></details><details class="helps" open><summary>Mustertext zum Vergleich</summary><div style="white-space:pre-wrap">${esc(d.m)}</div></details>
      <div class="lbl">Selbstcheck: Mein Text …</div>${['behandelt alle Leitpunkte', 'hat richtige Verbformen (Präsens/Passé composé)', 'hat Artikel und Angleichung (une belle robe)', 'passt zur Textsorte (Anrede, Gruß / Dialogform)', 'ist verständlich ohne Deutsch im Kopf'].map(c => `<label class="chip" style="display:flex;margin:4px 0"><input type="checkbox" class="txc"> ${c}</label>`).join('')}
      <div class="actions"><button class="btn" id="txs">Speichern</button><button class="btn ghost sm" id="txcp">Text kopieren (für Lehrkraft)</button></div></div>`;
-    $('#txcp').onclick = () => { try { navigator.clipboard.writeText(d.a + '\n\n' + txt); toast('Kopiert.'); } catch (e) { toast('Kopieren nicht möglich.'); } };
+    $('#txcp').onclick = () => copyTxt(d.a + '\n\n' + txt, 'Kopiert.');
     // keine geschätzte Punktzahl mehr (Analyse V6, 16.2): Wortzahl und Hinweise automatisch, Sprache bewertet die Lehrkraft
     $('#txs').onclick = () => { const self = $$('.txc:checked').length;
       const r = S.tx[d.id] = S.tx[d.id] || { n: 0 }; r.n++; r.last = null; r.wc = n; r.lp = lp.filter(x => x.ok).length; r.self = self; r.d = today(); (S.txt = S.txt || []).push({ d: today(), id: d.id, n, t: txt.slice(0, 1200) }); S.txt = S.txt.slice(-20); if (S.draft) delete S.draft[d.id]; logAct('tx'); const lpAll = r.lp === lp.length; if (n >= 60 && n <= 80 && lpAll) setGoalHit('tx', 'tx'); else markGoalTried('tx', 'tx'); save();
@@ -4368,7 +4396,7 @@ function showETest(set, onDone) {
 // Empfehlung aus dem Kompetenzprofil – Orientierung, nicht validiert (Analyse V6, 12.3)
 function etAdvice() { const E = ET(), r = E.B || E.A; if (!r || !r.prof) return '';
   const P = r.prof, weak = [['hear', 'Hörverstehen'], ['say', 'mündlicher Abruf'], ['sent', 'Satzbildung'], ['ques', 'Fragen beantworten'], ['sit', 'Dialog']].filter(([k]) => P[k] < 50).map(x => x[1]);
-  return `Profil: ${weak.length ? 'Schwächer sind ' + weak.join(', ') + '. Die App legt dort mehr Gewicht (Grundlagen-Blöcke, Sprechstufen, Nachtraining).' : 'Keine deutliche Schwäche.'} Lernzeit: vorläufig 45–60 Minuten am Tag empfehlenswert; nach dem Wiederholungstest und einer fachkundigen Sprechbewertung überprüfen. Die Werte sind eine Orientierung, kein geprüfter Sprachtest – Satzbildung, Fragen und Dialog beruhen auf Selbsteinschätzung.`; }
+  return `Profil: ${weak.length ? 'Schwächer sind ' + weak.join(', ') + '. Die App legt dort mehr Gewicht (Grundlagen-Blöcke, Sprechstufen, Nachtraining).' : 'Keine deutliche Schwäche.'} Lernzeit: Bei ${ST.set.mins || 30} Minuten am Tag lernt die App den Prüfungskern in der Reihenfolge A (unverzichtbar) → B → C; was davon bis Mitte Januar realistisch ist, zeigt die Elternansicht unter „Prüfungskern in Teilzielen“. Nach dem Wiederholungstest und einer fachkundigen Sprechbewertung überprüfen. Die Werte sind eine Orientierung, kein geprüfter Sprachtest – Satzbildung, Fragen und Dialog beruhen auf Selbsteinschätzung.`; }
 
 /* ---------- Fachkundige Rückmeldung (Analyse V5, 10.2): Paket für die Lehrkraft, Rückmeldung fließt ins Nachtraining ---------- */
 function logAnswer(q, said, src) { if (!q) return; const A = ST.ans = ST.ans || []; A.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d: today(), q, s: (said || '').slice(0, 300), src }); ST.ans = keepAns(A); save(); }
@@ -4388,8 +4416,8 @@ function fbHTML() {
 }
 function bindFb() {
   if (!$('#fbs')) return;
-  $('#fbcp').onclick = () => { try { navigator.clipboard.writeText(fbPack()); toast('Kopiert – z. B. per Messenger an die Lehrkraft schicken. Aufnahmen: Sicherung → Medien.'); } catch (e) { toast('Kopieren nicht möglich.'); } };
-  $('#fbtx').onclick = () => { const S9 = ST.sch || {}; const T = (ST.kt || []).slice(-2).map(k => ({ d: k.d, n: k.t.split(/\s+/).length, t: '[Wochentext: ' + k.p + '] ' + k.t })).concat((S9.txt || []).slice(-3)).concat((S9.prs || []).filter(p => p.dText).slice(-2).map(p => ({ d: p.d, n: p.dWc, t: '[' + (p.kind || 'Prüfung') + (p.set ? ' ' + p.set : '') + ', Teil D] ' + p.dText }))); try { navigator.clipboard.writeText(T.map(t => `${fmtDate(t.d)} (${t.n} Wörter):\n${t.t}`).join('\n\n') || 'Noch keine Texte.'); toast('Kopiert.'); } catch (e) {} };
+  $('#fbcp').onclick = () => copyTxt(fbPack(), 'Kopiert – z. B. per Messenger an die Lehrkraft schicken. Aufnahmen: Sicherung → Medien.');
+  $('#fbtx').onclick = () => { const S9 = ST.sch || {}; const T = (ST.kt || []).slice(-2).map(k => ({ d: k.d, n: k.t.split(/\s+/).length, t: '[Wochentext: ' + k.p + '] ' + k.t })).concat((S9.txt || []).slice(-3)).concat((S9.prs || []).filter(p => p.dText).slice(-2).map(p => ({ d: p.d, n: p.dWc, t: '[' + (p.kind || 'Prüfung') + (p.set ? ' ' + p.set : '') + ', Teil D] ' + p.dText }))); try { copyTxt(T.map(t => `${fmtDate(t.d)} (${t.n} Wörter):\n${t.t}`).join('\n\n') || 'Noch keine Texte.', 'Kopiert.'); } catch (e) {} };
   $('#fbs').onclick = () => { const i = $('#fbq').value, r = document.querySelector('[name=fbr]:checked'); const a = (ST.ans || []).find(x => x.id === i); if (!a || !r) { toast('Bitte Frage und Bewertung wählen.'); return; } const c = $('#fbc').value || (r.value === '2' ? '' : 's');
     a.fbDone = today(); (ST.fb = ST.fb || []).push({ d: today(), aid: a.id, q: a.q, r: +r.value, c, n: $('#fbn').value.slice(0, 200) }); if (+r.value < 2) addRetry({ fr: a.q, m: (CHAINS.flatMap(x => x.q).find(q => q.fr === a.q || q.v.includes(a.q)) || {}).a1 || '', cause: c || 's', src: 'Lehrkraft', chain: CHAINS.findIndex(x => x.q.some(q => q.fr === a.q)) });
     save(); toast('Gespeichert' + (+r.value < 2 ? ' – die Frage kommt ins Nachtraining.' : '.')); showMore(); };
@@ -4463,8 +4491,8 @@ const flowOn = () => ST.flow && ST.flow.d === today() && ST.flow.on;
 // Fokus: im Tagesprogramm keine Reiter, keine Auswahl-Chips – nur die aktuelle Aufgabe
 function flowFocus() { document.body.classList.toggle('focus', !!flowOn()); }
 function flowSteps() {
-  const st = dayStatus(today()), sk = (ST.flow && ST.flow.skip) || [];
-  const out = st.items.map(i => ({ k: i.k, n: i.n.replace(' – bis Sonntag', ''), plan: i.plan, used: i.used, done: i.done || sk.includes(i.k) }));
+  const st = dayStatus(today()), sk = (ST.flow && ST.flow.skip) || [], fin = (ST.flow && ST.flow.fin) || [];
+  const out = st.items.filter(i => !i.opt).map(i => ({ k: i.k, n: i.n.replace(' – bis Sonntag', ''), plan: i.plan, used: i.used, done: i.done || sk.includes(i.k) || fin.includes(i.k) }));
   const rd = retryDue().length; if (rd || (ST.flow && ST.flow.retry)) out.unshift({ k: 'retry', n: `Nachtraining (${rd} Frage${rd === 1 ? '' : 'n'})`, plan: 0, used: 0, done: !rd || sk.includes('retry') });
   if (ST.flow && rd) ST.flow.retry = 1;
   return out;
@@ -4473,15 +4501,13 @@ function flowSteps() {
 const minsDone = () => { const st = dayStatus(today()); return st.min >= st.tmin; };
 const EXTRA_K = ['basis', 'words', 'hear', 'sent', 'free', 'pres', 'dia', 'sw', 'hv', 'lv', 'gr', 'tx', 'sm'];
 function xtDone() { const x = ST.flow && ST.flow.xt; if (!x) return true; const L = ST.log[today()] || {}; return T_(L, ...(AREAK[x.k] || [x.k])) >= x.until || minsDone(); }
-const xtStep = () => { const x = ST.flow.xt; return { k: x.k, n: 'Weiter bis zum Tagesziel: ' + (FLOWNAME[x.k] || x.k), plan: 3, used: 0, done: false, extra: true, id: 'x' + x.n }; };
+const xtStep = () => { const x = ST.flow.xt; return { k: x.k, n: x.k === 'words' ? 'Neue Wörter und Wendungen' : x.k === 'sw' ? 'Neue Wörter schriftlich' : (FLOWNAME[x.k] || x.k), plan: 3, used: 0, done: false, extra: true, id: 'x' + x.n }; };
 function lastNeed() { const t = today(), r = (ST.retry || []).filter(x => x.t0 === t || (x.h || []).some(h => h[0] === t)).pop(); if (!r) return null; return { q: 'hear', w: 'words', v: 'sent', s: 'sent', c: 'hear', a: 'hear', p: 'pres', g: 'free', t: 'words' }[r.cause] || null; }
 function flowExtra() {
   if (!ST.flow || minsDone()) return null; if (ST.flow.xt && !xtDone()) return xtStep();
-  // Wörter nur, wenn wirklich etwas fällig oder neu ist – sonst stünde ein leerer Bildschirm da
-  let S = flowSteps().filter(s => EXTRA_K.includes(s.k) && (s.k !== 'words' || wordsAvail())); if (!S.length) S = [{ k: isW(phaseOf(today())) ? 'sw' : wordsAvail() ? 'words' : 'sent', plan: 1, used: 0 }]; // Tagesziel = Minuten: nie vorher abschließen
-  const order = S.slice().sort((a, b) => (b.plan - b.used) - (a.plan - a.used)); let k = order[0].k;
-  const need = lastNeed(); if (need && S.some(s => s.k === need) && !(ST.flow.xt && ST.flow.xt.k === need)) k = need; /* Zusatzrunde nach der letzten Schwierigkeit (Analyse V5, 9.2) */ if (ST.flow.xt && ST.flow.xt.k === k && order.length > 1) k = order[1].k;
-  const L = ST.log[today()] || {}; ST.flow.xn = (ST.flow.xn || 0) + 1; ST.flow.xt = { k, until: T_(L, ...(AREAK[k] || [k])) + 180, n: ST.flow.xn }; save(); return xtStep();
+  // Restzeit = neue Wörter und Wendungen von den nächsten Tagen vorziehen; nichts von heute wiederholen (Gesamtkonzept 30.11.)
+  const prevK = ST.flow.xt && ST.flow.xt.k; let k = isW(phaseOf(today())) ? (today() <= WINTRO_END && prevK !== 'sw' ? 'sw' : applyK()) : 'words'; if (k === 'words' && (!wordsAvail() || prevK === 'words')) k = applyK();
+  ST.flow.xn = (ST.flow.xn || 0) + 1; ST.flow.xt = { k, until: 1e9, n: ST.flow.xn }; save(); return xtStep();
 }
 const flowCur = () => { const S = flowSteps(), df = (ST.flow && ST.flow.defer) || []; return S.find(s => !s.done && !df.includes(s.k)) || S.find(s => !s.done) || flowExtra(); };
 function flowEnter(s) {
@@ -4521,18 +4547,23 @@ function flowAutoStart() {
 function flowStart() { ST.flow = { d: today(), on: true, skip: [], t0: Date.now() }; save(); flowFocus(); flowEnter(flowCur()); }
 function flowPause() { if (ST.flow) ST.flow.on = false; save(); flowBar(); hideOv(); go('today'); }
 // Überspringen: beim ersten Mal ans Ende verschieben, erst beim zweiten Mal für heute auslassen
-function wordsAvail() { try { return !!(plan().newToday || dueTasks(wpool()).length); } catch (e) { return true; } }
+// Neue Karten vorziehen nur, wenn die Einführungsphase läuft, „0 neue Karten“ nicht eingestellt ist und die nächsten Tage nicht schon voll sind (Analyse VIII, 4)
+function pullOK() { try { const t = today(); if (t > INTRO_END || oralDone(t)) return false; const nm = ST.set.newMode || 'auto'; if (nm !== 'auto' && !(+nm > 0)) return false; const lim = Date.now() + DAY, tm = dstr(new Date(lim)); const due = DATA.filter(x => seen(x.id)).reduce((a, x) => { const e = ST.p[x.id]; return a + needOf(x).filter(sk => e[sk] && e[sk].d <= lim).length; }, 0); return due * tmA('task') < .7 * dayBudget(tm, ST.set.mins || 30); } catch (e) { return false; } }
+function wordsAvail() { try { const p = plan(); return !!(p.newToday || (p.rem && pullOK()) || dueTasks(wpool()).length); } catch (e) { return true; } }
+// sonst: Bekanntes anwenden – ein Bereich, der heute noch nicht erledigt ist
+function applyK() { const fin = (ST.flow && ST.flow.fin) || [], prev = ST.flow && ST.flow.xt && ST.flow.xt.k; const c = (isW(phaseOf(today())) ? ['gr', 'lv', 'hv', 'sm', 'sent'] : ['sent', 'free', 'dia', 'pres']).filter(k => k !== prev); return c.find(k => !fin.includes(k)) || c[0]; }
 // Bereich hat gerade nichts zu tun: ohne Klick direkt zum nächsten Teil (Tagesprogramm bleibt 30 Minuten)
 function flowNothing() { const s = flowCur(); if (!s) return; FLOWPEND = null; if (s.extra) ST.flow.xt.until = 0; else ST.flow.skip = (ST.flow.skip || []).concat([s.k]); save(); flowNext(true); }
 function flowSkip() { const s = flowCur(); if (!s) return; FLOWPEND = null;
   if (s.extra) { ST.flow.xt.until = 0; }
-  else { const df = ST.flow.defer = ST.flow.defer || []; if (!df.includes(s.k) && flowSteps().filter(x => !x.done).length > 1) { df.push(s.k); toast('Kommt später noch einmal dran.'); } else ST.flow.skip = (ST.flow.skip || []).concat([s.k]); }
+  else { const df = ST.flow.defer = ST.flow.defer || []; if (!df.includes(s.k) && flowSteps().filter(x => !x.done).length > 1) { df.push(s.k); toast('Kommt später noch einmal dran.'); } else { ST.flow.skip = (ST.flow.skip || []).concat([s.k]); const Ls = ST.log[today()] = ST.log[today()] || {}; Ls.skp = (Ls.skp || []).concat([s.k]); } }
   save(); flowNext(true); }
 function flowNext(skipped) { const n = flowCur(); hideOv(); if (!n) return flowFinish(); flowEnter(n); }
 const hideOv = () => { const o = $('#flowOv'); if (o) o.remove(); };
 function ovShow(html) { hideOv(); const o = document.createElement('div'); o.id = 'flowOv'; o.setAttribute('role', 'dialog'); o.innerHTML = `<div class="flowCard">${html}</div>`; document.body.appendChild(o); return o; }
 // Zwischenstand: ein Punkt ist geschafft, weiter zum nächsten
 function flowBetween(doneStep) {
+  if (ST.flow && !(ST.flow.fin || []).includes(doneStep.k)) ST.flow.fin = (ST.flow.fin || []).concat([doneStep.k]); /* erledigter Teil kommt heute nicht noch einmal – getrennt von „ausgelassen“ (Analyse VIII, 14.2) */
   const n = flowCur(); if (!n) return flowFinish();
   ST.flow.shown = doneStep.id || doneStep.k; save();
   const stB = dayStatus(today()), restB = Math.max(0, stB.tmin - stB.min);
@@ -4568,8 +4599,8 @@ function flowBar() {
   mk(); const stT = dayStatus(today()), tot = Math.min(100, Math.round(100 * stT.min / stT.tmin)), rest = Math.max(0, stT.tmin - stT.min);
   if (FLOWPEND) { b.innerHTML = `<div class="fbTxt"><b>✓ ${esc(FLOWNAME[FLOWPEND.k] || FLOWPEND.n)} erledigt.</b> Mach die Aufgabe in Ruhe fertig – danach geht es weiter (noch ${rest} Min.).</div><button class="btn sm" id="fbGo">Weiter ›</button>`; $('#fbGo').onclick = () => { const p = FLOWPEND; FLOWPEND = null; flowBetween(p); }; return; }
   const what = cur.extra ? `<b>${esc(cur.n)}</b>` : `<b>${esc(FLOWNAME[cur.k] || cur.n)}</b>`;
-  b.innerHTML = `<div class="fbTxt">${what} · noch ${rest} Min. bis zum Tagesziel<div class="prog" style="margin:4px 0 0"><i style="width:${tot}%"></i></div></div><button class="btn ghost sm" id="fbHelp">Hilfe</button><button class="btn ghost sm" id="fbSkip">${cur.extra ? 'Anderes üben' : 'Später'}</button><button class="btn ghost sm" id="fbPause">Pause</button>`;
-  $('#fbSkip').onclick = flowSkip; $('#fbPause').onclick = flowPause; $('#fbHelp').onclick = helpMenu;
+  b.innerHTML = `<div class="fbTxt">${what} · noch ${rest} Min. bis zum Tagesziel<div class="prog" style="margin:4px 0 0"><i style="width:${tot}%"></i></div></div><button class="btn ghost sm" id="fbHelp">Hilfe</button>${cur.extra ? '' : '<button class="btn ghost sm" id="fbSkip">Später</button>'}<button class="btn ghost sm" id="fbPause">Pause</button>`;
+  if ($('#fbSkip')) $('#fbSkip').onclick = flowSkip; $('#fbPause').onclick = flowPause; $('#fbHelp').onclick = helpMenu;
 }
 // Prüfen: Punkt geschafft? Dann an der nächsten natürlichen Pause (nach „Weiter“) zum nächsten Punkt
 let FLOWPEND = null;
