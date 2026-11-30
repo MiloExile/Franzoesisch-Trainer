@@ -1730,17 +1730,28 @@ let INSTALLEV = null; const STANDALONE = () => { try { return matchMedia('(displ
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window && !/claude/i.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALLEV = e; });
 // Sicherung als Datei (ohne die interne Rückgängig-Kopie) – Textdatei, damit WhatsApp & Co. sie annehmen
-const backupFile = () => new File([JSON.stringify({ app: 'fr-trainer', v: 2, saved: new Date().toISOString(), state: Object.assign({}, ST, { undo: null }) })], `franzoesisch-lernstand-${today()}.txt`, { type: 'text/plain' });
+// Sicherungsdatei: oben lesbar für Menschen, darunter die Daten für die App (Import liest ab der Markierung)
+const BAKMARK = '----- SICHERUNG FÜR DIE APP – NICHT VERÄNDERN -----';
+const backupFile = (head) => new File([(head ? head + '\n\n' : 'Französisch-Trainer – Sicherung des Lernstands. Zum Wiederherstellen in der App unter „Eltern & Einstellungen“ → „Lernstand wiederherstellen“ diese Datei auswählen.\n\n') + BAKMARK + '\n' + JSON.stringify({ app: 'fr-trainer', v: 2, saved: new Date().toISOString(), state: Object.assign({}, ST, { undo: null }) })], `franzoesisch-lernstand-${today()}.txt`, { type: 'text/plain' });
+const bakJSON = t => { t = String(t || ''); const i = t.indexOf(BAKMARK); if (i >= 0) t = t.slice(i + BAKMARK.length); const j = t.indexOf('{'); return JSON.parse(j >= 0 ? t.slice(j) : t); };
 const bakDue = () => !ST.bakT || Date.now() - ST.bakT > 6 * DAY;
 // Bericht an die Eltern – mit angehängter Sicherung, wenn das Handy Dateien teilen kann
+// Elternbericht: als lesbarer Text verschicken. Messenger wie WhatsApp verwerfen den Text, sobald eine Datei dabei ist –
+// deshalb Bericht und Sicherungsdatei getrennt (Rückmeldung 30.11.)
 async function sendReport(out) {
-  const msg = await reportMsg(); let f = null; try { f = backupFile(); } catch (e) {}
-  const canFile = f && navigator.canShare && navigator.canShare({ files: [f] });
+  const msg = await reportMsg();
   try { if (navigator.clipboard) await navigator.clipboard.writeText(msg); } catch (e) {}
-  if (canFile) { try { await navigator.share({ files: [f], text: msg, title: 'Französisch-Trainer' }); ST.bakT = Date.now(); logAct('report'); if (out) out.textContent = 'Geschickt – mit Sicherungsdatei. Falls der Text fehlt: er ist kopiert, einfach in den Chat einfügen.'; return; } catch (e) { if (e && e.name === 'AbortError') { if (out) out.textContent = 'Nicht geschickt.'; return; } } }
-  if (navigator.share) { try { await navigator.share({ text: msg }); logAct('report'); if (out) out.textContent = 'Bericht geschickt. Die Sicherung bitte unter „Eltern & Einstellungen“ → Sicherung speichern.'; return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  if (out) out.innerHTML = `<textarea readonly style="width:100%;min-height:90px">${esc(msg)}</textarea><br>Text markieren, kopieren und schicken.`;
+  const bakBtn = () => { if (!out) return; out.insertAdjacentHTML('beforeend', '<div class="actions" style="justify-content:center"><button class="btn ghost sm" id="bakSend">Sicherungsdatei extra senden</button></div>'); $('#bakSend').onclick = () => sendBackup(out, msg); };
+  if (navigator.share) { try { await navigator.share({ text: msg, title: 'Französisch-Trainer' }); logAct('report'); if (out) out.textContent = 'Bericht geschickt.'; if (bakDue()) bakBtn(); return; } catch (e) { if (e && e.name === 'AbortError') { if (out) out.textContent = 'Nicht geschickt.'; return; } } }
+  if (out) { out.innerHTML = `<textarea readonly style="width:100%;min-height:90px">${esc(msg)}</textarea><br>Text markieren, kopieren und schicken.`; bakBtn(); }
 }
+async function sendBackup(out, head) {
+  let f = null; try { f = backupFile(head ? 'Bericht:\n' + head : ''); } catch (e) {}
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Französisch-Trainer – Sicherung' }); ST.bakT = Date.now(); save(); if (out) out.textContent = 'Sicherungsdatei geschickt. Sie ist nur zum Wiederherstellen in der App gedacht.'; return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const d = typeof dlLocal === 'function' && dlLocal(); if (d && f) { try { await d.save({ filename: f.name, data: await f.text() }); ST.bakT = Date.now(); save(); if (out) out.textContent = 'Sicherungsdatei gespeichert.'; return; } catch (e) {} }
+  if (out) out.textContent = 'Sicherung bitte unter „Eltern & Einstellungen“ → Sicherung speichern.';
+}
+
 // In-App-Browser (WhatsApp, Instagram, Facebook …) speichern oft nicht dauerhaft
 const INAPP = /\bwv\)|WhatsApp|Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok/i.test(navigator.userAgent || '');
 const LOADT = ST.t || 0; // Zeitstempel beim Öffnen – spätere automatische Speicherungen dürfen den Vergleich mit dem Konto nicht verfälschen
@@ -3567,7 +3578,7 @@ function showMore() {
     if (dlCap) $('#bdl').onclick = () => { dlCap.save({ filename: `franzoesisch-lernstand-${today()}.json`, data: json() }).then(() => { mark(); $('#bmsg').textContent = 'Gespeichert.'; }, () => { $('#bmsg').textContent = 'Nicht gespeichert – nutze „Sicherung kopieren“.'; }); };
     $('#bcp').onclick = () => { const t = json(); const ta = $('#btx'); ta.value = t; ta.hidden = false; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { mark(); $('#bmsg').textContent = 'In die Zwischenablage kopiert. Füge es z. B. in eine Notiz oder Mail an dich ein.'; }, () => { ta.select(); mark(); $('#bmsg').textContent = 'Markierten Text kopieren und z. B. in einer Notiz speichern.'; }); };
     $('#bfile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => { $('#bin').value = t; }); };
-    $('#bimp').onclick = () => { try { const o = JSON.parse($('#bin').value); const s = o.state || o; const bad = backupCheck(s); if (bad) { $('#imsg').textContent = 'Diese Sicherung passt nicht: ' + bad + ' Der bisherige Lernstand bleibt erhalten.'; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(s); ST.undo = prev; save(); $('#imsg').textContent = 'Wiederhergestellt.'; showMore(); } catch (e) { $('#imsg').textContent = 'Das ist keine gültige Sicherung.'; } };
+    $('#bimp').onclick = () => { try { const o = bakJSON($('#bin').value); const s = o.state || o; const bad = backupCheck(s); if (bad) { $('#imsg').textContent = 'Diese Sicherung passt nicht: ' + bad + ' Der bisherige Lernstand bleibt erhalten.'; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(s); ST.undo = prev; save(); $('#imsg').textContent = 'Wiederhergestellt.'; showMore(); } catch (e) { $('#imsg').textContent = 'Das ist keine gültige Sicherung.'; } };
     if ($('#bundo')) $('#bundo').onclick = () => { try { const cur = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(JSON.parse(ST.undo)); ST.undo = cur; save(); showMore(); } catch (e) {} };
     let arm = false; $('#breset').onclick = () => { if (!arm) { arm = true; $('#rmsg').textContent = 'Wirklich? Nochmal tippen.'; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate({ v: 2, p: {}, vb: {}, set: ST.set, days: [], log: {}, sim: [], tr: {}, t: 0 }); ST.undo = prev; save(); showMore(); };
   } else {
@@ -3717,7 +3728,19 @@ async function decodeReport(text) {
   return JSON.parse(await new Response(ds).text());
 }
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `vor ${m} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : `vor ${Math.round(m / 1440)} Tagen`; };
-async function reportMsg() { const R = report(), code = await encodeReport(R), td = R.days[0]; return `Französisch-Trainer – Stand ${new Date().toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}: heute ${td.done} von ${td.total} Aufgaben erledigt, ${td.min} Minuten geübt, ${R.intro} von ${R.tg} Karten eingeführt, echte Gespräche diese Woche: ${talkWeek()} von ${TALKW}.\nFür die Elternansicht (Mehr → Eltern → Bericht einfügen):\n${code}`; }
+async function reportMsg() { const R = report(), code = await encodeReport(R), td = R.days[0], L = ST.log[today()] || {}, wk = R.days.slice(0, 7);
+  // gut lesbar im Messenger; der Code für die Elternansicht steht deutlich getrennt am Ende (Rückmeldung 30.11.)
+  const A = CORE().filter(x => x.pk === 1), skp = (td.it || []).filter(i => i[1] === 2).map(i => i[0]);
+  const lines = [`Französisch-Trainer – Stand ${new Date().toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}`, '',
+    `${td.min >= td.tmin ? '✅' : '⏳'} Heute: ${td.min} von ${td.tmin} Minuten geübt, ${td.done} von ${td.total} Teilen erledigt`,
+    L.goal ? `🎯 Lernziel: ${L.goal.t} – ${L.goalOk ? 'geübt' : 'noch nicht geübt'}` : '',
+    `🆕 Neue Wörter/Wendungen heute: ${L.new || 0}`,
+    `📚 Eingeführt insgesamt: ${R.intro} von ${R.tg} (Teilziel A: ${A.filter(x => seen(x.id)).length} von ${A.length})`,
+    `📅 Diese Woche: an ${(n => n === 1 ? 'einem Tag' : n + ' Tagen')(wk.filter(d => d.min >= 5).length)} geübt, ${wk.reduce((a, d) => a + d.min, 0)} Minuten`,
+    `🗣️ Echte Gespräche diese Woche: ${talkWeek()} von ${TALKW}`,
+    skp.length ? `– Heute ausgelassen: ${skp.join(', ')}` : '', '',
+    '— Nur für die Elternansicht der App (bei Bedarf unter Eltern → „Bericht einfügen“): —', code];
+  return lines.filter((l, i) => l !== '' || (i > 0 && lines[i - 1] !== '')).join('\n'); }
 function parentHTML(R, remote) {
   const td = R.days[0], ph = PHASE[R.phase] || PHASE.X;
   const onPlan = !R.rem ? 'Lernziel komplett eingeführt' : !R.eta ? 'Tempo erst nach drei Lerntagen messbar' : R.eta <= INTRO_END ? `im Plan (fertig eingeführt ca. ${fmtDate(R.eta)})` : `Rückstand: beim jetzigen Tempo erst am ${fmtDate(R.eta)} fertig eingeführt`;
@@ -4584,7 +4607,7 @@ function flowFinish() {
   const did = [(L.chain || 0) ? `${L.chain === 1 ? 'eine Prüferfrage' : L.chain + ' Prüferfragen'} beantwortet` : '', (L.pres || 0) ? 'einen Teil deiner Präsentation frei erzählt' : '', (L.dia || 0) ? 'ein Gespräch geführt und reagiert' : '', (L.sim || 0) ? 'eine Prüfungssimulation gemacht' : '', (L.aus || 0) + (L.verb || 0) ? 'eigene Sätze gebaut' : '', (L.kt || 0) ? 'einen eigenen Text geschrieben' : ''].filter(Boolean);
   if (did.length) extra.unshift('Heute auf Französisch geübt: ' + did.join(', ') + '.');
   const g = dayGoal(), gOk = goalOk();
-  const o = ovShow(`<div class="confetti" aria-hidden="true">${conf}</div><div class="flowTick big2">🎉</div><h2 style="font-size:30px">${head}</h2><p style="font-size:19px"><b>Tagesprogramm abgeschlossen!</b></p><p>✓ Tageslernzeit erreicht<br>${gOk ? '✓' : '○'} Lernziel geübt: ${esc(g.t)}${gOk ? '' : ' – morgen üben wir das noch einmal'}.</p><p>${pick(lines)}</p>${extra.length ? `<p class="small">${extra.join(' · ')}</p>` : ''}${bakDue() ? `<div class="fb info" style="text-align:left">Einmal pro Woche: Schick deinen Eltern den Bericht – mit Sicherung deines Lernstands. Dann geht nichts verloren.</div>` : ''}<div class="actions" style="justify-content:center">${bakDue() ? '<button class="btn" id="fwRep">Bericht + Sicherung schicken</button><button class="btn ghost" id="fwEnd">Fertig</button>' : '<button class="btn" id="fwEnd">Fertig</button><button class="btn ghost" id="fwRep">Bericht an Eltern</button>'}</div><p class="small" id="fwRm"></p>`);
+  const o = ovShow(`<div class="confetti" aria-hidden="true">${conf}</div><div class="flowTick big2">🎉</div><h2 style="font-size:30px">${head}</h2><p style="font-size:19px"><b>Tagesprogramm abgeschlossen!</b></p><p>✓ Tageslernzeit erreicht<br>${gOk ? '✓' : '○'} Lernziel geübt: ${esc(g.t)}${gOk ? '' : ' – morgen üben wir das noch einmal'}.</p><p>${pick(lines)}</p>${extra.length ? `<p class="small">${extra.join(' · ')}</p>` : ''}${bakDue() ? `<div class="fb info" style="text-align:left">Einmal pro Woche: Schick deinen Eltern den Bericht – mit Sicherung deines Lernstands. Dann geht nichts verloren.</div>` : ''}<div class="actions" style="justify-content:center">${bakDue() ? '<button class="btn" id="fwRep">Bericht an Eltern schicken</button><button class="btn ghost" id="fwEnd">Fertig</button>' : '<button class="btn" id="fwEnd">Fertig</button><button class="btn ghost" id="fwRep">Bericht an Eltern</button>'}</div><p class="small" id="fwRm"></p>`);
   o.classList.add('party');
   $('#fwEnd').onclick = () => { hideOv(); go('today'); }; $('#fwRep').onclick = () => sendReport($('#fwRm'));
 }
