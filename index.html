@@ -244,7 +244,7 @@ const CONJ = (() => {
     if (k === 0 && vow(v)) return "j'" + v;
     return pr + ' ' + v;
   }
-  const ONLY = { 'coûter': [2, 5], 'se passer': [2, 5], 'plaire': [2, 5], 'doubler': [2, 5] };
+  const ONLY = { 'coûter': [2, 5], 'se passer': [2, 5] }; // plaire, doubler gehen in allen Personen (Gesamtprüfung V, 4.1)
   const AVOIR = build('avoir'), ETR = build('être'), ALLER = build('aller');
   const TENSES = [
     { id: 'pres', de: 'Présent', lvl: 1, hint: 'Gegenwart' },
@@ -265,6 +265,7 @@ const CONJ = (() => {
   }
   // returns {text, alts:[accepted strings]} or null
   function form(raw, tense, k) {
+    raw = String(raw || '').replace(/[’‘]/g, "'"); // typografischer Apostroph (s’appeler) wie gerader
     const { inf, refl, tail } = parse(raw);
     const v = build(inf);
     const only = v.only || ONLY[raw.trim()];
@@ -303,11 +304,18 @@ const CONJ = (() => {
     // alternative spellings
     const extra = [];
     out.forEach(x => {
-      if (/ai(e|es|ent)\b/.test(x) && /^(payer|essayer)$/.test(inf)) extra.push(x.replace(/ai(e|es|ent)\b/, 'ay$1'));
-      if (/^(préférer|répéter|protéger|s?inquiéter)$/.test(inf) && (tense === 'fut' || tense === 'cond')) extra.push(x.replace('è', 'é'));
+      // paie/paye nur im Präsens und Subjonctif – nicht „ils payayent“ (Abgleich mit Referenz, 30.11.2026)
+      if ((tense === 'pres' || tense === 'subj') && /ai(e|es|ent)\b/.test(x) && /^(payer|essayer)$/.test(inf)) extra.push(x.replace(/ai(e|es|ent)\b/, 'ay$1'));
+      // Futur/Conditionnel: herkömmlich préférerai, nach der Rechtschreibreform 1990 préfèrerai – beides richtig
+      if (/é[bcdfghjklmnpqrstvwxzç]+er$/.test(inf) && (tense === 'fut' || tense === 'cond')) { const a = x.replace(/é([bcdfghjklmnpqrstvwxzç]+er)/, 'è$1'), b = x.replace(/è([bcdfghjklmnpqrstvwxzç]+er)/, 'é$1'); [a, b].forEach(y => { if (y !== x) extra.push(y); }); }
       if (/^(payer|essayer)$/.test(inf) && (tense === 'fut' || tense === 'cond')) extra.push(x.replace('aier', 'ayer'));
     });
-    return { text: disp, alts: out.concat(extra) };
+    // angezeigt wird „il / elle / on“ bzw. „ils / elles“ – also alle diese Pronomen annehmen (Gesamtprüfung V, 4.1); angeglichene weibliche Formen gibt es schon
+    const all0 = out.concat(extra), hasF = all0.some(x => /^(qu')?elles?\b/.test(x)), pv = [];
+    if (k === 2) all0.forEach(x => { if (/^(qu')?il\b/.test(x)) { if (!hasF) pv.push(x.replace(/^(qu')?il\b/, (m, q) => (q || '') + 'elle')); pv.push(x.replace(/^qu'il\b/, "qu'on").replace(/^il\b/, 'on')); } });
+    if (k === 2) all0.forEach(x => { if (/^(qu')?elle\b/.test(x)) pv.push(x.replace(/^qu'elle\b/, "qu'on").replace(/^elle\b/, 'on')); });
+    if (k === 5 && !hasF) all0.forEach(x => { if (/^(qu')?ils\b/.test(x)) pv.push(x.replace(/^(qu')?ils\b/, (m, q) => (q || '') + 'elles')); });
+    return { text: disp, alts: [...new Set(all0.concat(pv))] };
   }
   return { PR, PRD, TENSES, form, parse, build };
 })();
@@ -1673,7 +1681,6 @@ const ICON = {
 };
 const DAY = 864e5, INT = [0, 1, 2, 4, 8, 16, 32];
 const DEADLINE = '2027-01-31', INTRO_END = '2027-01-17', SPURT = '2027-01-18';
-// Kommunikationsprüfung im Zeitraum 22.02.–02.03.2027 (Angabe der Schule); ohne genauen Termin gilt das Ende des Zeitraums
 // Kommunikationsprüfung Französisch laut Schule: Di. 02.03. – Fr. 05.03.2027 (bestätigter Zeitraum)
 const ORAL_FROM = '2027-03-02', ORAL_TO = '2027-03-05';
 // beendet am Tag nach dem eingetragenen Prüfungstag, mit „absolviert“ oder spätestens nach dem bestätigten Zeitraum
@@ -1760,7 +1767,7 @@ async function flush() {
     const v = r && (typeof r.data === 'function' ? r.data() : (r.data !== undefined ? r.data : r));
     // Gespeicherter Stand im Konto gewinnt, wenn er neuer ist – oder wenn hier noch gar kein Lernstand lag (z. B. neue Version unter neuer Adresse)
     dbRef = ref; // erst nach dem Lesen: vorher darf nichts den Stand im Konto überschreiben
-    if (v && v.s && (v.t > LOADT || !LOADED)) { ST = migrate(JSON.parse(v.s)); try { localStorage.setItem(LS, JSON.stringify(ST)); } catch (e) {} if (DATA.length) refresh(); }
+    if (v && v.s && (v.t > LOADT || !LOADED)) { if (LOADED && Object.keys(ST.p || {}).length) { try { localStorage.setItem(LS + '-vorher', JSON.stringify(Object.assign({}, ST, { undo: null }))); } catch (e) {} } /* vor dem Überschreiben den Gerätestand sichern (Gesamtprüfung VI, 12.2) */ ST = migrate(JSON.parse(v.s)); try { localStorage.setItem(LS, JSON.stringify(ST)); } catch (e) {} if (DATA.length) refresh(); }
     $('#sync').textContent = 'Lernstand im Konto gespeichert';
     if (ST.t) { dirty = true; flush(); }
   } catch (e) {}
@@ -1795,7 +1802,7 @@ function speakRaw(text, slow, vary) { if (window.__TEST) (window.__SPOKEN = wind
   const useVary = vary && ST.set.vary !== false;
   return new Promise(res => {
     if (window.speechSynthesis && (frVoice || !ttsCap)) {
-      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const v = useVary && frVoices.length > 1 ? frVoices[Math.floor(Math.random() * frVoices.length)] : frVoice; if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.rate = rate; if (useVary && frVoices.length <= 1) u.pitch = 0.85 + Math.random() * 0.3; u.onend = res; u.onerror = ev => { if (!ev || !/interrupted|canceled/.test(ev.error || '')) TTSERR = Date.now(); res(); }; speechSynthesis.speak(u); setTimeout(res, 400 + t.length * 120); return; } catch (e) {}
+      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const v = useVary && frVoices.length > 1 ? frVoices[Math.floor(Math.random() * frVoices.length)] : frVoice; if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.rate = rate; if (useVary && frVoices.length <= 1) u.pitch = 0.85 + Math.random() * 0.3; let done = false; u.onend = () => { done = true; res(); }; u.onerror = ev => { done = true; if (!ev || !/interrupted|canceled/.test(ev.error || '')) TTSERR = Date.now(); res(); }; speechSynthesis.speak(u); setTimeout(() => { if (!done && speechSynthesis.speaking && !window.__TEST) TTSERR = Date.now(); /* Zeit abgelaufen, aber noch nicht fertig: als technischer Fehler werten (Gesamtprüfung VI, 12.3) */ res(); }, 1500 + t.length * 150); return; } catch (e) {}
     }
     if (ttsCap) { const voice = useVary ? ['buttery', 'airy', 'glassy', 'rounded'][Math.floor(Math.random() * 4)] : 'buttery'; ttsCap.speak(t, { language: 'fr', rate: Math.max(0.7, rate), voice }).then(res, () => { TTSERR = Date.now(); res(); }); return; }
     TTSERR = Date.now(); res();
@@ -2069,13 +2076,18 @@ const INSTR_FR = [
  [/^Aufgabe: Sag laut einen Satz, mit dem du/, 'Dis une phrase pour passer à la partie suivante.'],
 ];
 const instrFr = de => { const t = (de || '').replace(/\s+/g, ' ').trim(); const m = INSTR_FR.find(([rx]) => rx.test(t)); return m ? m[1] : null; };
-let LASTINSTR = ''; const INSTRT = {}; // dieselbe Anweisung höchstens alle 5 Minuten vorlesen
+let LASTINSTR = ''; const INSTRT = {};
+// Französisch zuerst sprechen, das Vorlesen der Aufgabe wartet darauf (Anweisungen, Lob, Ansagen) – zum Mithören nebenbei
+const sayFirst = fr => { if (!fr || ST.set.instrSay === false || (window.__TEST && !window.__INSTRTEST)) return; const g0 = SPKGEN; const p = (INSTRP || Promise.resolve()).then(() => g0 === SPKGEN ? speakRaw(fr) : null); INSTRP = p; p.then(() => { if (INSTRP === p) INSTRP = null; }); };
+const FRFB = { 2: ['Très bien !', 'Parfait !', 'Exactement !', 'Super, c’est juste !', 'Bravo !'], 1: ['Presque !', 'Pas mal, écoute encore une fois.', 'C’est presque ça.'], 0: ['Ce n’est pas encore ça.', 'Écoute bien la bonne réponse.', 'On réessaie tout à l’heure.'] };
+const frPraise = g => pick(FRFB[g] || FRFB[0]);
+const praiseHead = (g, de) => { const fr = frPraise(g); sayFirst(fr); return `<h3>${de} <span class="small" lang="fr" style="font-weight:400">· ${esc(fr)}</span></h3>`; };
 function decorateInstr(root) {
   if (ST && ST.set && ST.set.instrFr === false) return;
   const els = [...(root || document).querySelectorAll('.qsub, .fb.info')].filter(el => !el.closest('.instrFr') && (el.classList.contains('qsub') || /^\s*Aufgabe:/.test(el.textContent)));
   els.forEach(el => { const de = el.textContent; if (el.dataset.frFor === de) return; const fr = instrFr(de); const nx = el.nextElementSibling; if (nx && nx.classList.contains('instrFr')) nx.remove(); el.dataset.frFor = de; if (!fr) return;
     const d = document.createElement('div'); d.className = 'instrFr small'; d.style.cssText = 'margin:2px 0 8px;opacity:.85;display:flex;align-items:center;gap:6px'; d.innerHTML = `<span lang="fr">🇫🇷 <i>${esc(fr)}</i></span><button class="btn ghost ico" style="width:30px;height:30px;min-width:30px" data-say="${esc(fr)}" aria-label="Anweisung vorlesen">${ICON.spk}</button>`; el.after(d);
-    const now = Date.now(); if (fr !== LASTINSTR && now - (INSTRT[fr] || 0) > 300000 && ST.set.instrSay !== false && !(window.__TEST && !window.__INSTRTEST)) { LASTINSTR = fr; INSTRT[fr] = now; const p = speakRaw(fr); INSTRP = p; p.then(() => { if (INSTRP === p) INSTRP = null; }); } });
+    /* bei jeder Aufgabe vorlesen – ständiges Hören statt Symbol antippen */ if (ST.set.instrSay !== false && !(window.__TEST && !window.__INSTRTEST)) { LASTINSTR = fr; const g0 = SPKGEN; const p = (INSTRP || Promise.resolve()).then(() => g0 === SPKGEN ? speakRaw(fr) : null); INSTRP = p; p.then(() => { if (INSTRP === p) INSTRP = null; }); } });
 }
 try { new MutationObserver(() => decorateInstr()).observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
 
@@ -2096,7 +2108,10 @@ function capDue(t, id = 0) {
   const from = Math.max(now + DAY / 2, sp), span = Math.max(0, last - from);
   return from + hashId(id) * span;
 }
+const GLAST = { k: '', t: 0 };
 function gradeSk(id, sk, g, src = 'a') {
+  // dieselbe Karte und Fertigkeit innerhalb von 1,5 s nur einmal werten (Doppeltipp, verspätete Mikrofon-Übernahme)
+  { const k = id + '|' + sk, n = Date.now(); if (GLAST.k === k && n - GLAST.t < 1500 && !window.__TEST) return; GLAST.k = k; GLAST.t = n; }
   // Spracherkennung nicht eindeutig: Lernstand und Nachweise bleiben unverändert, die Karte kommt gleich noch einmal (Gesamtprüfung 5.2)
   // Beim zweiten Mal hintereinander gilt die Karte als nicht bestätigt (wie „fast richtig“)
   if (src === 'u') { const e = ST.p[id]; const r = e && e[sk]; if (!r || !(r.un >= 1)) { if (r) r.un = 1; SAYHOW = null; save(); return; } g = 1; src = 'a'; }
@@ -2111,7 +2126,7 @@ function gradeSk(id, sk, g, src = 'a') {
   // Fach 3 und höher nur mit richtigen Antworten an verschiedenen Tagen (Analyse V6, 7)
   // nur selbst eingeschätzt oder getippt: beim Sprechen höchstens Fach 3 (4 Tage), damit bald wieder eine echte Sprechprobe kommt (Gesamtprüfung IV, 5.2)
   if (g === 2) { let nb = Math.min(6, r.b + 1); if (src === 's' && sk === 'speak') nb = Math.min(nb, Math.max(3, r.b)); r.b = r.okD === today() && nb > 2 ? r.b : nb; r.okD = today(); e.r++; }
-  else if (g === 1) r.b = Math.max(1, r.b), e.r++;
+  else if (g === 1) r.b = Math.max(1, r.b), e.f = (e.f || 0) + 1; /* „fast“ zählt nicht als Erfolg (Gesamtprüfung V, 5.1) */
   else r.b = r.b > 2 ? 1 : 0, e.w++;
   // richtig: Intervall · fast: morgen wieder · falsch: einmal heute nochmal, danach morgen (keine Endlosschleife)
   r.d = g === 2 ? capDue(now + INT[r.b] * DAY - 36e5, id) : g === 1 ? capDue(dayStart(today()) + DAY + 3 * 36e5, id) : (sameDay && r.f0 === today() ? capDue(dayStart(today()) + DAY + 3 * 36e5, id) : now + 6e5);
@@ -2120,7 +2135,7 @@ function gradeSk(id, sk, g, src = 'a') {
   // Behalten nur ununterbrochen (Analyse V6.2, 6.2): die vorige Antwort muss selbstständig richtig gewesen sein; gemessen ab dem letzten Lernimpuls
   // ret = größter je erreichter Abstand (historisch) · retC = aktuell ununterbrochen bestätigt, nach jedem Fehler wieder 0 (Gesamtprüfung 6.1)
   if (g === 2 && src === 'a') { if (r.l && !sameDay && r.lg === 2 && r.lsrc === 'a') { const gd = Math.floor((now - r.l) / DAY + .2); if (gd >= 4) { r.ret = Math.max(r.ret || 0, gd); r.retC = Math.max(r.retC || 0, gd); r.retD = today(); } } r.ia = (r.ia || 0) + 1; r.lc = now; }
-  if (g < 2) r.retC = 0;
+  if (g < 2 || src !== 'a') r.retC = 0; /* auch eine nur selbst eingeschätzte oder getippte Antwort unterbricht die Kette (Gesamtprüfung VI, 4.2) */
   else if (g === 2) r.sa = (r.sa || 0) + 1;
   r.lg = g; r.lsrc = src; if (typed) { r.ty = (r.ty || 0) + 1; e.src = e.src || { a: 0, s: 0 }; e.src.t = (e.src.t || 0) + 1; }
   r.l = now;
@@ -2174,7 +2189,10 @@ function forecastRaw(mins, p, t0) {
   const nDays = Math.max(0, daysBetween(t0, INTRO_END) + 1);
   const load = new Array(nDays + 80).fill(0);
   // Last aus schon eingeführten Karten
-  for (const [id, e] of Object.entries(ST.p)) { const x = BYID[id]; if (!x) continue; const E = expReviews(x.act || 'm', p); const age = e.intro ? Math.max(0, daysBetween(e.intro, t0)) : 7; for (let i = 0; i < nDays; i++) load[i] += E[Math.min(69, age + i)] || 0; }
+  // aus dem tatsächlichen Stand jeder Karte: nächster Fälligkeitstag und Karteifach je Fertigkeit, danach die Abstände der Kartei; Fehler kosten eine zusätzliche Wiederholung (Gesamtprüfung VI, 3.2)
+  for (const [id, e] of Object.entries(ST.p)) { const x = BYID[id]; if (!x) continue;
+    for (const sk of needOf(x)) { const r = e[sk]; if (!r || r.d == null) continue; let day = Math.max(0, daysBetween(t0, dstr(new Date(r.d)))), b = r.b || 0, w = 1;
+      while (day < nDays && w > .05) { load[day] += w; if (day + 1 < load.length) load[day + 1] += w * (1 - p); b = Math.min(6, b + 1); day += Math.max(1, INT[b] || 1); w *= p + (1 - p) * .5; } } }
   const order = DATA.filter(x => !seen(x.id) && !x.multi).sort((a, b) => a.o - b.o);
   let add = 0, perDay = [];
   for (let i = 0; i < nDays; i++) {
@@ -2330,7 +2348,7 @@ function showRound() {
   const A = $('#wordArea'); saveRound();
   if (RI >= RQ.length) {
     const pl = plan();
-    A.innerHTML = `<div class="card"><div class="empty"><h2 style="font-size:26px">${RT ? 'Runde beendet' : 'Gerade ist nichts fällig.'}</h2><p>${RT ? `${RS.r} von ${RS.r + RS.w} Aufgaben richtig.` : ''} ${pl.newToday ? `Laut Plan sind heute noch ${pl.newToday} neue Karten dran.` : (flowOn() ? 'Die Wörter sind für den Moment erledigt – das Tagesprogramm geht gleich mit dem nächsten Teil weiter.' : 'Die Wörter sind für den Moment erledigt – weiter mit Sätzen oder der Prüfung.')}</p><div class="actions" style="justify-content:center"><button class="btn" id="again">${pl.newToday || dueTasks(wpool()).length ? 'Nächste Runde' : 'Nochmal prüfen'}</button><button class="btn ghost" data-go="exam">Zur Prüfung</button></div>${!pl.newToday && pl.introLeft && pl.rem && minsDone() ? '<p class="small" style="margin-top:14px">Tagesziel erreicht und noch Lust?</p><button class="btn ghost" id="more5">Noch 5 neue Karten</button>' : ''}</div></div>`;
+    A.innerHTML = `<div class="card"><div class="empty"><h2 style="font-size:26px">${RT ? 'Runde beendet' : 'Gerade ist nichts fällig.'}</h2><p>${RT ? `${RS.r} von ${RS.r + (RS.f || 0) + RS.w} Aufgaben richtig${RS.f ? `, ${RS.f} fast richtig` : ''}.` : ''} ${pl.newToday ? `Laut Plan sind heute noch ${pl.newToday} neue Karten dran.` : (flowOn() ? 'Die Wörter sind für den Moment erledigt – das Tagesprogramm geht gleich mit dem nächsten Teil weiter.' : 'Die Wörter sind für den Moment erledigt – weiter mit Sätzen oder der Prüfung.')}</p><div class="actions" style="justify-content:center"><button class="btn" id="again">${pl.newToday || dueTasks(wpool()).length ? 'Nächste Runde' : 'Nochmal prüfen'}</button><button class="btn ghost" data-go="exam">Zur Prüfung</button></div>${!pl.newToday && pl.introLeft && pl.rem && minsDone() ? '<p class="small" style="margin-top:14px">Tagesziel erreicht und noch Lust?</p><button class="btn ghost" id="more5">Noch 5 neue Karten</button>' : ''}</div></div>`;
     $('#again').onclick = () => startRound(true); const m5 = $('#more5'); if (m5) m5.onclick = () => { const L = ST.log[today()] = ST.log[today()] || {}; L.extra = (L.extra || 0) + 5; save(); startRound(true); }; wordSetup(); return;
   }
   const t = RQ[RI], x = t.x;
@@ -2398,11 +2416,12 @@ function speakCard(A, x, t) {
 }
 function feedback(x, sk, g, msg, diff, src, t, html) {
   timeTask();
-  gradeSk(x.id, sk, g, src); g === 0 ? RS.w++ : RS.r++;
+  gradeSk(x.id, sk, g, src); g === 2 ? RS.r++ : g === 1 ? RS.f = (RS.f || 0) + 1 : RS.w++; /* „fast“ getrennt zählen (Gesamtprüfung V, 5.1) */
   if (g === 0 || src === 'u') RQ.splice(Math.min(RQ.length, RI + 4), 0, { x, sk, kind: 'task' });
   $$('#wordArea .card button:not([data-say])').forEach(b => { if (!b.closest('#fb')) b.disabled = true; });
   const fb = $('#fb'); fb.className = 'fb ' + (g === 2 ? 'ok' : g === 1 ? 'mid' : 'bad');
-  fb.innerHTML = `${html || `<h3>${g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.'}</h3>`}${msg ? `<div>${esc(msg)}</div>` : ''}<div class="ans">${esc(x.fr)}</div>${pron(x)}<div class="small">${esc(x.de)}</div>${diff ? `<div class="diff small" style="margin-top:6px">Vergleich: ${diff}</div>` : ''}${extraHTML(x)}${g === 2 && sk !== 'rec' ? linksHTML(x) : ''}<div class="actions">${spkBtns(x.fr)}<button class="btn" id="next">Weiter</button></div>`;
+  if (html) sayFirst(frPraise(g));
+  fb.innerHTML = `${html || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}${msg ? `<div>${esc(msg)}</div>` : ''}<div class="ans">${esc(x.fr)}</div>${pron(x)}<div class="small">${esc(x.de)}</div>${diff ? `<div class="diff small" style="margin-top:6px">Vergleich: ${diff}</div>` : ''}${extraHTML(x)}${g === 2 && sk !== 'rec' ? linksHTML(x) : ''}<div class="actions">${spkBtns(x.fr)}<button class="btn" id="next">Weiter</button></div>`;
   if (ST.set.auto !== false) speak(x.fr);
   const nb = $('#next'); nb.focus({ preventScroll: true }); nb.onclick = () => { RI++; showRound(); };
 }
@@ -2507,7 +2526,7 @@ const DONE = {
   free: (L, s) => T_(L, 'pres', 'dia') >= s * .8 && did(L, 'pres', 'dia'),
   pres: (L, s) => T_(L, 'pres') >= s * .8 && did(L, 'pres'),
   dia: (L, s) => T_(L, 'dia') >= s * .8 && did(L, 'dia'),
-  sim: (L, s) => (L.sim || 0) >= 1 || T_(L, 'sim') >= s * .8,
+  sim: (L, s) => (ST.sim || []).some(x => x.d === today()), /* nur eine vollständig durchgeführte und gespeicherte Simulation zählt (Gesamtprüfung VI, 11.3) */
   chain: (L, s) => T_(L, 'hear') >= s * .8 && did(L, 'chain'),
   real: (L, s) => (L.real || 0) >= 1,
   sw: (L, s) => T_(L, 'sw') >= s * .8 && did(L, 'sw'), hv: (L, s) => T_(L, 'hv') >= s * .8 && did(L, 'hv'), lv: (L, s) => T_(L, 'lv') >= s * .8 && did(L, 'lv'), gr: (L, s) => T_(L, 'gr') >= s * .8 && did(L, 'gr'), tx: (L, s) => T_(L, 'tx') >= s * .8 && did(L, 'tx'), sm: (L, s) => T_(L, 'sm') >= s * .8 && did(L, 'sm'),
@@ -2623,7 +2642,7 @@ function showTodaySimple() {
     ${allDone ? `<p>Dein Tagesprogramm ist fertig. Stark! Morgen geht es weiter.</p><div class="actions" style="justify-content:center"><button class="btn ghost" id="flowGo">Freiwillig weiterüben</button></div>`
       : `<button class="btn flowStart" id="flowGo">${started ? '▶ Weitermachen' : '▶ Training starten'}</button><p class="small" style="margin:8px 0 0">Etwa ${pl.mins} Minuten. Die App führt dich Schritt für Schritt.</p>`}
     <div class="prog" style="margin:18px 0 6px"><i style="width:${Math.min(100, Math.round(100 * st.min / Math.max(1, st.tmin)))}%"></i></div><div class="small">${st.min >= st.tmin ? '✓ Lernzeit erreicht' : `${st.min} von ${st.tmin} Minuten`}</div>
-    ${pl.phase !== 'Z' ? `<div class="fb ${goalOk() ? 'ok' : 'info'}" style="margin-top:12px;text-align:left"><div class="small">Heutiges Lernziel</div><b>Heute kannst du ${esc(dayGoal().t)}.</b>${goalOk() ? ' ✓' : ''}</div>` : ''}
+    ${pl.phase !== 'Z' ? `<div class="fb ${goalOk() ? 'ok' : 'info'}" style="margin-top:12px;text-align:left"><div class="small">Heutiges Lernziel</div><b>Ziel: Danach kannst du ${esc(dayGoal().t)}.</b>${goalOk() ? ' ✓' : ''}</div>` : ''}
     <div class="actions" style="justify-content:center;margin-top:18px"><button class="btn ghost sm" id="repSend">Bericht an Eltern senden</button></div><p class="small" id="repMsg"></p>
   </div>
   <p style="text-align:center"><button class="btn ghost sm" id="expertOn" style="opacity:.75">Eltern &amp; Einstellungen</button></p>`;
@@ -2714,7 +2733,8 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 function satzDone(g, html, model) {
   trAdd('satz', satzLvl, g); logAct('satz');
   const fb = $('#sfb'); fb.className = 'fb ' + (g === 2 ? 'ok' : g === 1 ? 'mid' : 'bad');
-  fb.innerHTML = `${html || `<h3>${g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.'}</h3>`}${model ? `<div class="ans">${esc(model)}</div><div class="actions">${spkBtns(model)}</div>` : ''}<div class="actions"><button class="btn" id="snext">Weiter</button></div>`;
+  if (html) sayFirst(frPraise(g));
+  fb.innerHTML = `${html || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}${model ? `<div class="ans">${esc(model)}</div><div class="actions">${spkBtns(model)}</div>` : ''}<div class="actions"><button class="btn" id="snext">Weiter</button></div>`;
   if (model) speak(model); $('#snext').onclick = showSatz; $('#snext').focus({ preventScroll: true });
 }
 let KW = null, KWn = -1;
@@ -2839,6 +2859,7 @@ function showVerb() {
   const ts = ST.set.tenses || VDEF, oral = ST.set.vOral;
   const VQ = nextVerb(); const T = VQ && CONJ.TENSES.find(x => x.id === VQ.t);
   const fl = flowOn(), vn = (ST.log[today()] || {}).verb || 0;
+  if (VQ && T) { const FRT = { pres: 'au présent', pc: 'au passé composé', fp: 'au futur proche', cond: 'au conditionnel', imp: 'à l’imparfait', fut: 'au futur simple', subj: 'au subjonctif' }; sayFirst(`Conjugue le verbe ${VQ.v.v.replace(/^se |^s'/, '')} ${FRT[VQ.t] || ''}.`); } // Anweisung auf Französisch mithören
   $('#sentArea').innerHTML = `${fl ? `<div class="small" style="margin-bottom:8px">Verbformen: ${Math.min(vn, VDAY)} von ${VDAY} – danach geht es mit Sätzen weiter.</div>` : ''}<div class="panel flowHide"><div class="lbl" style="margin-top:0">Zeiten (nach Wichtigkeit für die Prüfung)</div><div class="row" id="vts">${CONJ.TENSES.map(t => `<label class="chip"><input type="checkbox" value="${t.id}" ${ts.includes(t.id) ? 'checked' : ''}>${esc(t.de)}</label>`).join('')}</div>
    <div class="lbl">Antwort</div><div class="row"><label class="chip"><input type="radio" name="vo" value="w" ${!oral ? 'checked' : ''}>schreiben</label><label class="chip"><input type="radio" name="vo" value="o" ${oral ? 'checked' : ''}>sprechen</label></div>
    <div class="row" style="margin-top:8px"><label class="chip"><input type="checkbox" id="vall" ${ST.set.allVerbs ? 'checked' : ''}>alle ${VERBS.length} Verben üben</label></div>
@@ -2852,10 +2873,11 @@ function showVerb() {
    ${oral ? speakBox('vm') + selfBtns('vs') : `<form id="vf" class="row" style="margin-top:16px;flex-wrap:nowrap"><input type="text" id="vin" lang="fr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mit oder ohne Pronomen"><button class="btn" type="submit">Prüfen</button></form>`}
    ${oral ? '<p class="note">Gesprochen klingen z. B. je parle, tu parles, il parle gleich. Mündlich zählt der Klang, die Schreibweise übst du schriftlich.</p>' : ''}<div id="vfb"></div><div class="actions"><button class="btn ghost sm" id="vshow">Weiß nicht</button></div></div>`;
   const done = (g, msg, src = 'a') => {
-    const now = Date.now(); const rr = ST.vb[key] = ST.vb[key] || { b: 0 }; rr.b = g === 2 ? Math.min(6, rr.b + 1) : g === 1 ? Math.max(1, rr.b) : 0; rr.d = g === 2 ? capDue(now + INT[rr.b] * DAY - 36e5) : now + 6e5; rr.l = now; rr.src = src; logAct('verb');
+    const now = Date.now(); const rr = ST.vb[key] = ST.vb[key] || { b: 0 }; { const nb = g === 2 ? Math.min(6, rr.b + 1) : g === 1 ? Math.max(1, rr.b) : 0; rr.b = g === 2 && nb > 2 && rr.okD === today() ? rr.b : nb; if (g === 2) rr.okD = today(); } /* wie bei den Wortkarten (Gesamtprüfung V, 5.2) */ rr.d = g === 2 ? capDue(now + INT[rr.b] * DAY - 36e5) : now + 6e5; rr.l = now; rr.src = src; logAct('verb');
     const all = [0, 1, 2, 3, 4, 5].map(i => [CONJ.PRD[i], CONJ.form(v.v, t, i)]).filter(a => a[1]);
     const fb = $('#vfb'); fb.className = 'fb ' + (g === 2 ? 'ok' : g === 1 ? 'mid' : 'bad');
-    fb.innerHTML = `${msg || `<h3>${g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.'}</h3>`}<div class="ans">${esc(f.text)}</div><details style="margin-top:8px"><summary>Alle Formen (${esc(T.de)})</summary><table>${all.map(a => `<tr><td class="small">${esc(a[0])}</td><td>${esc(a[1].text)}</td><td><button class="btn ghost ico" style="width:40px;height:40px" data-say="${esc(a[1].alts[0])}" aria-label="Vorsprechen">${ICON.spk}</button></td></tr>`).join('')}</table></details><div class="actions">${spkBtns(f.alts[0])}<button class="btn" id="vnext">Weiter</button></div>`;
+    if (msg) sayFirst(frPraise(g));
+    fb.innerHTML = `${msg || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}<div class="ans">${esc(f.text)}</div><details style="margin-top:8px"><summary>Alle Formen (${esc(T.de)})</summary><table>${all.map(a => `<tr><td class="small">${esc(a[0])}</td><td>${esc(a[1].text)}</td><td><button class="btn ghost ico" style="width:40px;height:40px" data-say="${esc(a[1].alts[0])}" aria-label="Vorsprechen">${ICON.spk}</button></td></tr>`).join('')}</table></details><div class="actions">${spkBtns(f.alts[0])}<button class="btn" id="vnext">Weiter</button></div>`;
     speak(f.alts[0]); $('#vshow').disabled = true; $('#vnext').onclick = () => { if (flowOn() && ((ST.log[today()] || {}).verb || 0) >= VDAY) { sentView = 'satz'; go('sent', 'satz'); } else showVerb(); }; $('#vnext').focus({ preventScroll: true });
   };
   $('#vshow').onclick = () => done(0);
@@ -3309,7 +3331,7 @@ function showSim() {
     $('#sn').onclick = () => { SIM.qi++; if (SIM.qi >= 2) { SIM.st = 2; SIM.t1 = Date.now(); } showSim(); };
   } else if (SIM.st === 2) {
     const D = DIA[SIM.dia];
-    if (SIM.dt >= SIM.L.length) { SIM.dsec = Math.floor((Date.now() - SIM.t1) / 1000); stopTimer(); SIM.st = 3; return showSim(); }
+    if (SIM.dt >= SIM.L.length) { SIM.dsec = Math.floor((Date.now() - SIM.t1) / 1000); SIM.tot = SIM.t0 ? Math.floor((Date.now() - SIM.t0) / 1000) : 0; stopTimer(); SIM.st = 3; return showSim(); } // durchgehende Prüfungsuhr (Gesamtprüfung VI, 9.2)
     const [p] = SIM.L[SIM.dt];
     A.innerHTML = `<div class="card"><div class="meta"><span>Teil 2: Dialog – ${esc(D.t)}</span><span>Zug ${SIM.dt + 1} von ${SIM.L.length}</span></div><div style="text-align:center">${timerUI('Ziel: etwa 5 Minuten', 'tm2')}</div>${SIM.dt === 0 ? `<div class="fb info" style="margin:12px 0"><b>Situation:</b> ${esc(D.sit)}</div>` : ''}<div class="row"><button class="btn red ico" id="sp" aria-label="Hören">${ICON.spk}</button><span class="small">Ohne Text, ohne Hinweise. Reagiere selbst.</span></div><div class="actions"><button class="btn" id="sn">Geantwortet – weiter</button><button class="btn ghost sm" id="smiss">Hier hat es gehakt</button></div></div>`;
     runTimer('tm2', SIM.t1); const play = () => speak(p, false, true); setTimeout(play, 200); $('#sp').onclick = play;
@@ -3317,7 +3339,7 @@ function showSim() {
     $('#sn').onclick = () => { SIM.dt++; showSim(); };
   } else {
     const crit = [['Präsentation: Inhalt und Darstellung', 'Alle Teile, klarer Aufbau, Leitfrage beantwortet, Material sinnvoll genutzt, frei vorgetragen'], ['Präsentation: Sprache', 'Verständlich, Wortschatz, Grammatik, flüssig'], ['Dialog: Situation und Reaktion', 'Situation erfasst, spontan reagiert, Gespräch gehalten, Partner einbezogen'], ['Dialog: Sprache', 'Verständlich, passende Redemittel, Grammatik']];
-    A.innerHTML = `<div class="card"><h2>Bewertung</h2><p class="small">Vortrag ${Math.floor((SIM.sec || 0) / 60)}:${String((SIM.sec || 0) % 60).padStart(2, '0')} Min. · Dialog ${Math.floor((SIM.dsec || 0) / 60)}:${String((SIM.dsec || 0) % 60).padStart(2, '0')} Min. Vergib je Kriterium 0 bis 5 Punkte; die Beschreibungen folgen dem amtlichen Kriterienkatalog (Zentrale Prüfungsmaßstäbe 2026/2027). Wer auswendig vorträgt, bekommt bei „Präsentation: Sprache“ höchstens 2, wer abliest, höchstens 1 Punkt.</p>
+    A.innerHTML = `<div class="card"><h2>Bewertung</h2>${SIM.tot ? (() => { const mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, rq = Math.max(0, SIM.tot - (SIM.sec || 0) - (SIM.dsec || 0)); return `<p><b>Gesamtzeit ${mm(SIM.tot)} Min.</b> <span class="small">(Vortrag ${mm(SIM.sec || 0)} · Rückfragen ${mm(rq)} · Dialog ${mm(SIM.dsec || 0)}) – in der Prüfung etwa 10 Minuten, zwei etwa gleich lange Teile</span></p>`; })() : ''}<p class="small">Vortrag ${Math.floor((SIM.sec || 0) / 60)}:${String((SIM.sec || 0) % 60).padStart(2, '0')} Min. · Dialog ${Math.floor((SIM.dsec || 0) / 60)}:${String((SIM.dsec || 0) % 60).padStart(2, '0')} Min. Vergib je Kriterium 0 bis 5 Punkte; die Beschreibungen folgen dem amtlichen Kriterienkatalog (Zentrale Prüfungsmaßstäbe 2026/2027). Wer auswendig vorträgt, bekommt bei „Präsentation: Sprache“ höchstens 2, wer abliest, höchstens 1 Punkt.</p>
      ${ANCHOR.map((c, i) => `<div class="lbl">${c[0]}</div><select name="sc${i}" id="sc${i}" style="width:100%"><option value="" selected>– bitte bewerten –</option><option value="nb">nicht beurteilbar</option>${[5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, .5, 0].map(n => `<option value="${n}">${String(n).replace('.', ',')} Punkte${Number.isInteger(n) ? ' – ' + c[1][n] : ''}</option>`).join('')}</select>`).join('')}
      <p class="note">Je Prüfungsteil 10 Punkte (zwei Kriterien zu 0–5), zusammen 20. Halbe Punkte sind hier möglich; ob die Schule sie je Kriterium vergibt, bitte bei der Lehrkraft erfragen. Für eine bestätigte Leistung sollte eine Lehrkraft oder eine französischsprachige Person bewerten.</p>
      <div class="lbl">Wie wurde vorgetragen?</div><div class="row">${[['frei', 'frei mit Stichwörtern'], ['auswendig', 'auswendig'], ['abgelesen', 'abgelesen']].map(([k, l]) => `<label class="chip"><input type="radio" name="smode" value="${k}" ${k === 'frei' ? 'checked' : ''}>${l}</label>`).join('')}</div>
@@ -3333,7 +3355,7 @@ function showSim() {
       const sc = [0, 1, 2, 3].map(i => raw[i] === 'nb' ? null : +raw[i]); if ((sc[2] != null && sc[2] < 3) || (sc[3] != null && sc[3] < 3)) { const DF = tr('diafocus'); DF[SIM.dia] = Date.now(); }
       if (nf) toast(nf + ' Karten ins Nachtraining übernommen – sie kommen in den nächsten Wortrunden zuerst.');
       const md = document.querySelector('input[name=smode]:checked').value, sv = [0, 1, 2, 3].map(i => raw[i] === 'nb' ? null : +raw[i]); if (sv[1] != null && modeCap(md, sv[1]) < sv[1]) { sv[1] = modeCap(md, sv[1]); toast(`Präsentation: Sprache auf ${sv[1]} begrenzt (${md} vorgetragen).`); }
-      ST.sim.push({ d: today(), known: !!SIM.known, s: sv.some(v => v == null) ? [] : sv, sPart: sv, nb: sv.some(v => v == null) ? 1 : 0, who: document.querySelector('input[name=who]:checked').value, mode: md, sec: SIM.sec, dsec: SIM.dsec, miss: (SIM.miss || []).length }); logAct('sim'); SIM = null; showSim(); };
+      ST.sim.push({ d: today(), tot: SIM.tot || 0, known: !!SIM.known, s: sv.some(v => v == null) ? [] : sv, sPart: sv, nb: sv.some(v => v == null) ? 1 : 0, who: document.querySelector('input[name=who]:checked').value, mode: md, sec: SIM.sec, dsec: SIM.dsec, miss: (SIM.miss || []).length }); logAct('sim'); SIM = null; showSim(); };
   }
 }
 
@@ -3486,7 +3508,9 @@ function showStats() {
 /* ---------- Mehr: Liste, Sicherung, Datenschutz ---------- */
 const MORESUB = [['parent', 'Eltern'], ['etest', 'Eingangstest'], ['list', 'Liste'], ['backup', 'Sicherung'], ['info', 'Datenschutz und Grenzen']];
 let moreView = 'list', LN = 150, dlCap = null;
-use('downloads').then(d => { dlCap = d; });
+use('downloads').then(d => { dlCap = d || dlLocal(); });
+// ohne Claude (z. B. GitHub Pages): Datei direkt im Browser herunterladen
+function dlLocal() { if (!(window.URL && URL.createObjectURL)) return null; return { save: ({ filename, data }) => new Promise((res, rej) => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/plain' })); a.download = filename.replace(/\.json$/, '.txt'); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); res(); } catch (e) { rej(e); } }) }; }
 function showMore() {
   $('#moreSub').innerHTML = MORESUB.map(([k, l]) => `<button class="chip ${moreView === k ? 'on' : ''}" data-ms="${k}">${l}</button>`).join('');
   $$('[data-ms]').forEach(b => b.onclick = () => { moreView = b.dataset.ms; showMore(); pushNav(); });
@@ -3682,7 +3706,7 @@ function parentHTML(R, remote) {
    <div class="panel"><h2>Kompetenzprofil</h2><p class="small">Anteil der Karten im Lernziel, die diese Fertigkeit brauchen und mindestens Fach 3 erreicht haben. ${R.self ? `${R.self} % der mündlichen Bewertungen sind Selbsteinschätzungen.` : ''}</p>${R.prof.map(([n, v]) => `<div class="stat"><span>${esc(n)}</span><b>${v} %</b>${bar(v)}</div>`).join('')}${R.ql ? `<h3 style="margin-top:14px">Lernqualität</h3>${qualHTML(R.ql)}${remote ? '' : '<p class="small">Aufnahmen anhören: auf diesem Gerät unter Stand → Aufnahmen vergleichen.</p>'}` : ''}
     <div class="lbl">Die 20 zentralen Verben (Personenformen ab Fach 2)</div>${R.verbs.map(([n, ok, t]) => `<div class="stat"><span>${esc(n)}</span><span class="small">${ok} / ${t}</span>${bar(t ? 100 * ok / t : 0)}</div>`).join('')}</div>
    ${R.week ? `<div class="panel"><h2>Diese Woche</h2>${R.week.alarm.length ? `<div class="warn"><b>Handlungsbedarf:</b> ${R.week.alarm.map(esc).join(' ')}</div>` : ''}<ul>${R.week.out.map(s => `<li>${esc(s)}</li>`).join('')}</ul><div class="lbl">Fürs nächste gemeinsame Gespräch</div><ul>${R.week.rec.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
-   ${R.nums ? `<div class="panel"><h2>Wortschatz in Zahlen</h2><table><tbody><tr><td>Sicher mündlich abrufbar</td><td><b>${R.nums.act}</b>${R.nums.delta !== null && R.nums.delta !== undefined ? ` (${R.nums.delta >= 0 ? '+' : ''}${R.nums.delta} zur Vorwoche)` : ''}</td></tr><tr><td>Anteil am aktiven Prüfungskern (${CORE().filter(x => needOf(x).includes('speak')).length} Karten zum Sprechen)</td><td>${R.nums.core} %</td></tr><tr><td>Anteil am aktuellen Lernziel (${R.nums.goalN} Karten)</td><td>${R.nums.goal} %</td></tr><tr><td>Beim Hören sicher verstanden</td><td>${R.nums.hearAct}</td></tr></tbody></table><p class="note">„Sicher abrufbar“ heißt hier dasselbe wie Nachweisstufe 3–5: zuletzt selbstständig über das Mikrofon richtig und höchstens 3 Tage überfällig. Selbsteinschätzungen und getippte Antworten zählen nicht. Ob er eine Wendung im Gespräch selbst einsetzt, zeigen Dialoge und Simulationen.</p></div>` : ''}
+   ${R.nums ? `<div class="panel"><h2>Wortschatz in Zahlen</h2><table><tbody><tr><td>Sicher mündlich abrufbar</td><td><b>${R.nums.act}</b>${R.nums.delta !== null && R.nums.delta !== undefined ? ` (${R.nums.delta >= 0 ? '+' : ''}${R.nums.delta} zur Vorwoche)` : ''}</td></tr><tr><td>Anteil am aktiven Prüfungskern (${CORE().filter(x => needOf(x).includes('speak')).length} Karten zum Sprechen)</td><td>${R.nums.core} %</td></tr><tr><td>Anteil am aktuellen Lernziel (${R.nums.goalN} Karten)</td><td>${R.nums.goal} %</td></tr><tr><td>Beim Hören sicher verstanden</td><td>${R.nums.hearAct}</td></tr></tbody></table><p class="note">„Sicher abrufbar“ heißt hier dasselbe wie Nachweisstufe 3–5: zuletzt selbstständig über das Mikrofon abgerufen, mit hoher Übereinstimmung der Spracherkennung, und höchstens 3 Tage überfällig. Das ist kein Urteil über Aussprache oder Grammatik – dafür braucht es eine Person. Selbsteinschätzungen und getippte Antworten zählen nicht. Ob er eine Wendung im Gespräch selbst einsetzt, zeigen Dialoge und Simulationen.</p></div>` : ''}
    <div class="panel"><h2>Kompetenzziele bis Ende Januar</h2><p class="small">Status statt Häkchen: trainiert = einmal geübt · selbstständig = ohne Hilfen geschafft · bestätigt = in einer neuen Aufgabe oder von einer anderen Person beurteilt.</p>
     ${R.goals.map(([k, lvl, info]) => { const g = GOALDEF.find(x => x[0] === k); const manual = k === 'ums' || k === 'g5' || k === 'pv'; const l = typeof lvl === 'number' ? lvl : (lvl ? 2 : 0); const col = ['var(--mute)', 'var(--mid)', 'var(--blue)', 'var(--ok)'][l]; return `<div class="todo" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(g[1])}</b><div class="small"><span style="color:${col};font-weight:700">${STATN[l]}</span> · ${esc(info)}</div>${manual ? `<label class="chip" style="min-height:36px;padding:4px 10px;margin-top:4px"><input type="checkbox" data-mg="${k}" ${(Object.assign({}, PST.goals, remote ? {} : tr('goals')))[k] ? 'checked' : ''}>im Gespräch bestätigt</label>` : ''}</div></div>`; }).join('')}</div>
    ${R.miles ? `<div class="panel"><h2>Kontrollpunkte</h2><table><tbody>${R.miles.map(([d, l, ok]) => `<tr><td style="white-space:nowrap">${fmtDate(d)}</td><td>${esc(l)}</td><td>${ok ? '✓' : d < today() ? '<span style="color:var(--bad)">offen</span>' : '–'}</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -3876,7 +3900,7 @@ function showHV(item, onDone, exam) {
     const play = () => { if (!$('#hst')) return; $('#hst').textContent = 'läuft …'; playLines(h.L).then(() => { if ($('#hst')) $('#hst').textContent = 'fertig'; }); }; setTimeout(play, 300); if ($('#hpl')) $('#hpl').onclick = play;
     const grab = () => { s2.vals = {}; h.q.forEach((q, i) => s2.vals[i] = qVal(q, i, 'hq')); };
     if ($('#h2')) $('#h2').onclick = () => { grab(); stopPlay(); s2(); }; $('#hc').onclick = () => { grab(); stopPlay(); s3(); }; };
-  const s3 = () => { const v = s2.vals || {}; let ok = 0; const rows = h.q.map((q, i) => { const g = qOk(q, v[i]); if (g) ok++; return `<div class="fb ${g ? 'ok' : 'bad'}" style="margin:6px 0">${i + 1}. ${esc(q.q)}<br>${g ? (q.k === 'fill' ? `Wahrscheinlich richtig <span class="small">(vorläufig – automatisch über Stichwörter geprüft; vergleiche: ${esc(qSol(q))})</span>` : 'Richtig') : `Richtig ist: <b>${esc(qSol(q))}</b>`}</div>`; }).join('');
+  const s3 = () => { const v = s2.vals || {}; let ok = 0; const rows = h.q.map((q, i) => { const g = qOk(q, v[i]); if (g) ok += q.k === 'fill' ? .5 : 1; /* Stichwort-Treffer nur halb: vorläufig, nicht sicher richtig (Gesamtprüfung V, 3.1) */ return `<div class="fb ${g ? 'ok' : 'bad'}" style="margin:6px 0">${i + 1}. ${esc(q.q)}<br>${g ? (q.k === 'fill' ? `Wahrscheinlich richtig <span class="small">(vorläufig – automatisch über Stichwörter geprüft; vergleiche: ${esc(qSol(q))})</span>` : 'Richtig') : `Richtig ist: <b>${esc(qSol(q))}</b>`}</div>`; }).join('');
     const p = pct(ok, h.q.length), r = S.hv[h.id] = S.hv[h.id] || { n: 0 }; if (!onDone) (p >= 60 ? setGoalHit('hv', 'hv') : markGoalTried('hv', 'hv')); r.n++; if (r.first == null) r.first = p; r.last = p; r.best = Math.max(r.best || 0, p); r.d = today(); logAct('hv'); save(); s2.vals = null; HVC = null;
     A.innerHTML = `<div class="card">${stepHead(3, 3, `${ok} von ${h.q.length} richtig.`)}${rows}<details class="helps"><summary>Text zum Mitlesen (erst nach dem Hören)</summary>${h.L.map(([w, s]) => `<p style="margin:4px 0"><button class="btn ghost ico" style="width:34px;height:34px" data-say="${esc(s)}">${ICON.spk}</button> ${esc(s)}</p>`).join('')}</details>${onDone ? '' : nextBtn('Nächster Hörtext')}</div>`;
     if (onDone) return onDone(ok, h.q.length); $('#schn').onclick = () => showHV(); };
@@ -3910,7 +3934,7 @@ function showLV(item, onDone) {
     $('#lvc').onclick = () => { const v = $('#lva').value, ok = q.k === 'fill' ? qOk(q, v) : lvRepOk(q, v); $('#lvc').disabled = true;
       const fin = p => { pts += p; $('#lvx').innerHTML += nextBtn(); $('#schn').onclick = () => { qi++; step(); }; };
       $('#lvx').innerHTML = `<div class="fb ${ok ? 'ok' : 'info'}">${ok ? 'Die wichtigen Wörter sind drin – vorläufig, prüfe selbst, ob der Inhalt stimmt.' : 'Vergleiche mit der Musterantwort.'}<div class="lbl">Musterantwort</div><div class="ans">${esc(q.m || qSol(q))}</div></div>`;
-      if (ok) fin(1); else { $('#lvx').innerHTML += `<div class="actions"><button class="btn ghost" id="lvy">Meine Antwort sagt dasselbe</button><button class="btn ghost" id="lvn">Meine Antwort war falsch</button></div>`; $('#lvy').onclick = () => { $('#lvy').remove(); $('#lvn').remove(); fin(0.5); }; $('#lvn').onclick = () => { $('#lvy').remove(); $('#lvn').remove(); fin(0); }; } };
+      if (ok) fin(.5); /* Stichwort-Treffer zählt nur halb (vorläufig) */ else { $('#lvx').innerHTML += `<div class="actions"><button class="btn ghost" id="lvy">Meine Antwort sagt dasselbe</button><button class="btn ghost" id="lvn">Meine Antwort war falsch</button></div>`; $('#lvy').onclick = () => { $('#lvy').remove(); $('#lvn').remove(); fin(0.5); }; $('#lvn').onclick = () => { $('#lvy').remove(); $('#lvn').remove(); fin(0); }; } };
   };
   step();
 }
@@ -3981,7 +4005,7 @@ function showSM(item, onDone) {
     $('#smc').onclick = () => { const ok = kwOk($('#sma').value, q.kw, q.n, q.l); $('#smc').disabled = true;
       const fin = p => { pts += p; $('#smx').innerHTML += nextBtn(); $('#schn').onclick = () => { qi++; step(); }; };
       $('#smx').innerHTML = `<div class="fb ${ok ? 'ok' : 'info'}">${ok ? 'Passt wahrscheinlich – vorläufig, vergleiche mit der Lösung.' : 'Prüfe deine Antwort.'}<div class="lbl">Lösung</div><div class="ans">${esc(q.l || q.kw.join(', '))}</div></div>`;
-      if (ok) fin(1); else { $('#smx').innerHTML += `<div class="actions"><button class="btn ghost" id="smy">Meine Antwort sagt dasselbe</button><button class="btn ghost" id="smn">Stimmt nicht</button></div>`; $('#smy').onclick = () => { $('#smy').remove(); $('#smn').remove(); fin(1); }; $('#smn').onclick = () => { $('#smy').remove(); $('#smn').remove(); fin(0); }; } };
+      if (ok) fin(.5); /* Stichwort-Treffer zählt nur halb (vorläufig) */ else { $('#smx').innerHTML += `<div class="actions"><button class="btn ghost" id="smy">Meine Antwort sagt dasselbe</button><button class="btn ghost" id="smn">Stimmt nicht</button></div>`; $('#smy').onclick = () => { $('#smy').remove(); $('#smn').remove(); fin(.5); }; $('#smn').onclick = () => { $('#smy').remove(); $('#smn').remove(); fin(0); }; } };
   };
   step();
 }
@@ -4200,7 +4224,7 @@ function showBasis(id, onDone) {
     // feste Karten des Blocks einführen und gezielt wiederholen (Analyse V6, 9.1)
     const F = ST.focus = ST.focus || []; (BASIS_IDS[b.id] || []).forEach(id => { if (!seen(id)) introduce(id); if (!F.some(f => f.id === id)) F.push({ id, src: 'Grundlagen', d: today() }); }); ST.focus = F.slice(-80);
     logAct('basis'); if (ok) setGoalHit('basis', b.id); else markGoalTried('basis', b.id); save();
-    card(N, ok ? 'Geschafft!' : 'Bearbeitet – noch nicht ganz sicher.', `<div class="fb ${ok ? 'ok' : 'info'}" style="font-size:17px">${ok ? `Heute kannst du ${esc(b.goal)}.` : !hearOk ? 'Beim Hören war es noch schwierig. Morgen kommt der Block noch einmal – dann sitzt es.' : 'Morgen wiederholst du den Block kurz – dann klappt es.'}</div><p class="small">Die Wörter dieses Blocks kommen jetzt in dein Wörtertraining.</p><div class="actions"><button class="btn" id="next">Weiter</button></div>`);
+    card(N, ok ? 'Geschafft!' : 'Bearbeitet – noch nicht ganz sicher.', `<div class="fb ${ok ? 'ok' : 'info'}" style="font-size:17px">${ok ? `Heute hast du geübt: ${esc(b.goal)}.` : !hearOk ? 'Beim Hören war es noch schwierig. Morgen kommt der Block noch einmal.' : 'Morgen wiederholst du den Block kurz.'}</div><p class="small">Die Wörter dieses Blocks kommen jetzt in dein Wörtertraining.</p><div class="actions"><button class="btn" id="next">Weiter</button></div>`);
     $('#next').onclick = () => onDone ? onDone() : showBasis(); };
   s1();
 }
@@ -4303,7 +4327,7 @@ function showETest(set, onDone) {
         const fb = document.createElement('div'); fb.id = 'etfb'; fb.innerHTML = `<div class="fb ${okA ? 'ok' : 'bad'}" style="margin-top:10px">${okA ? 'Richtig!' : k < 0 ? 'Kein Problem. Richtig ist:' : 'Leider nicht. Richtig ist:'}${okA ? '' : ` <b>${esc(de)}</b>`}<div class="ans">${esc(fr)} = ${esc(de)}</div><div class="row">${spkBtns(fr)}</div></div><div class="actions"><button class="btn" id="etw">Weiter</button></div>`;
         b.closest('.actions').after(fb); $('#etw').onclick = step; setTimeout(() => speak(fr), 200); }); return; }
     if (p === 'say') { const [de, fr] = T.say[i]; card(`Sag auf Französisch: „${de}“`, `${speakBox('ets')}<div class="actions"><button class="btn ghost sm" id="etn">Kann ich – laut gesagt</button><button class="btn ghost sm" id="etk">Kann ich nicht</button></div><div id="etr"></div>`);
-      const judge = said => { const r = said ? (typedNow() ? check(said, fr) : oralCheck(fr, said, true)) : null; /* gesprochen wie im Sprechtraining bewerten (Gesamtprüfung 12.2) */ if (r && r.g) { const ty = typedNow(); if (score('say', r.g === 2 ? 1 : .5)) { if (ty) res.typedSay = (res.typedSay || 0) + (r.g === 2 ? 1 : .5); else res.autoSay = (res.autoSay || 0) + (r.g === 2 ? 1 : .5); } showSol(`${r.g === 2 ? 'Richtig!' : 'Fast richtig.'} <b>${esc(fr)}</b><div class="small">${esc(de)}</div>`, fr); return; } $('#etr').innerHTML = `<div class="fb info">Richtig wäre: <b>${esc(fr)}</b> <span class="small">(${esc(de)})</span><div class="row">${spkBtns(fr)}</div>Hattest du das?</div><div class="actions"><button class="btn ghost" id="ety">Ja</button><button class="btn ghost" id="etx">Nein</button></div>`; setTimeout(() => speak(fr), 200); $('#ety').onclick = () => { if (score('say', 1)) res.selfSay = (res.selfSay || 0) + 1; next(); }; $('#etx').onclick = next; };
+      const judge = said => { const r = said ? (typedNow() ? check(said, fr) : oralCheck(fr, said, true)) : null; /* gesprochen wie im Sprechtraining bewerten (Gesamtprüfung 12.2) */ if (r && r.g) { const ty = typedNow(); if (score('say', r.g === 2 ? 1 : .5)) { if (ty) res.typedSay = (res.typedSay || 0) + (r.g === 2 ? 1 : .5); else res.autoSay = (res.autoSay || 0) + (r.g === 2 ? 1 : .5); } showSol(`${r.g === 2 ? 'Richtig!' : 'Fast richtig.'} <b>${esc(fr)}</b><div class="small">${esc(de)}</div>`, fr); return; } $('#etr').innerHTML = `<div class="fb info">Richtig wäre: <b>${esc(fr)}</b> <span class="small">(${esc(de)})</span><div class="row">${spkBtns(fr)}</div>Hattest du das gesagt?</div><div class="actions"><button class="btn ghost" id="ety">Ja</button><button class="btn ghost" id="etx">Nein</button></div>`; setTimeout(() => speak(fr), 200); $('#ety').onclick = () => { if (score('say', .5)) res.afterSol = (res.afterSol || 0) + .5; next(); }; /* nach Anzeige der Lösung nur halber Punkt, getrennt gezählt (Gesamtprüfung VI, 5.1) */ $('#etx').onclick = next; };
       bindSpeak('ets', judge); $('#etk').onclick = () => showSol(`Richtig wäre: <b>${esc(fr)}</b><div class="small">${esc(de)}</div>`, fr); $('#etn').onclick = () => judge(null); return; }
     if (p === 'sent') { const [de, fr] = T.sent[i]; card(`Bilde den Satz auf Französisch: „${de}“`, `${speakBox('ets')}<div class="actions"><button class="btn ghost sm" id="etn">Kann ich – laut gesagt</button><button class="btn ghost sm" id="etk">Kann ich nicht</button></div><div id="etr"></div>`);
       const judge = said => { $('#etr').innerHTML = `<div class="fb info">${said ? `Du: „${esc(said)}“<br>` : ''}Beispiel: <b>${esc(fr)}</b><div class="row">${spkBtns(fr)}</div>Wie nah war dein Satz?</div><div class="actions"><button class="btn ghost" data-eg="2">Richtig</button><button class="btn ghost" data-eg="1.5">Fast richtig (kleine Fehler)</button><button class="btn ghost" data-eg="1">Verständlich mit Fehlern</button><button class="btn ghost" data-eg="0">Nicht verständlich</button></div>`; setTimeout(() => speak(fr), 200); $$('[data-eg]').forEach(b => b.onclick = () => { score('sent', +b.dataset.eg / 2); next(); }); };
@@ -4322,7 +4346,7 @@ function showETest(set, onDone) {
   };
   const end = () => { res.pct = Math.round(100 * (res.hear + res.say + res.sent * 2 + res.ques * 2 + res.sit * 5) / 65); res.prof = { hear: Math.round(100 * res.hear / 20), say: Math.round(100 * res.say / 20), sent: Math.round(100 * res.sent / 5), ques: Math.round(100 * res.ques / 5), sit: Math.round(100 * res.sit) }; ET()[set] = res; ET().run = null; logAct('etest'); save();
     const E = ET(), nw = (r, p, tot) => Math.round(10 * ((r[p] || 0) - (r.anch[p] || 0))) / 10, cmp = E.A && E.B && E.A.anch && E.B.anch ? `<p class="small">Neue, vergleichbare Aufgaben (zeigen, ob das Gelernte über bekannte Aufgaben hinausgeht): Hören ${nw(E.A, 'hear')} → ${nw(E.B, 'hear')} von 10 · Sagen ${nw(E.A, 'say')} → ${nw(E.B, 'say')} von 10. Die Ankeraufgaben sind bekannt – ihr Zuwachs enthält einen Übungseffekt.</p><p>Vergleich der gleichen Ankeraufgaben: Hören ${E.A.anch.hear} → ${E.B.anch.hear} von 10 · Sagen ${E.A.anch.say} → ${E.B.anch.say} von 10 · Sätze ${E.A.anch.sent} → ${E.B.anch.sent} von 2 · Fragen ${E.A.anch.ques} → ${E.B.anch.ques} von 2</p>` : '';
-    A.innerHTML = `<div class="card"><h2>Test fertig</h2><table><tbody><tr><td>Hören (Wörter erkennen)</td><td>${res.prof.hear} %</td></tr><tr><td>Mündlicher Abruf</td><td>${res.prof.say} %<div class="small">automatisch erkannt (Mikrofon): ${res.autoSay || 0} · getippt: ${res.typedSay || 0} · selbst angegeben: ${res.selfSay || 0}</div></td></tr><tr><td>Satzbildung (selbst eingeschätzt)</td><td>${res.prof.sent} %</td></tr><tr><td>Fragen beantworten (selbst eingeschätzt)</td><td>${res.prof.ques} %</td></tr><tr><td>Dialog (selbst eingeschätzt)</td><td>${res.prof.sit} %</td></tr></tbody></table>${cmp}<p class="small">${etAdvice()}</p><div class="actions"><button class="btn" id="next">Weiter</button></div></div>`;
+    A.innerHTML = `<div class="card"><h2>Test fertig</h2><table><tbody><tr><td>Hören (Wörter erkennen)</td><td>${res.prof.hear} %</td></tr><tr><td>Mündlicher Abruf</td><td>${res.prof.say} %<div class="small">automatisch erkannt (Mikrofon): ${res.autoSay || 0} · getippt: ${res.typedSay || 0} · selbst angegeben: ${res.selfSay || 0} · erst nach Anzeige der Lösung bestätigt: ${res.afterSol || 0}</div></td></tr><tr><td>Satzbildung (selbst eingeschätzt)</td><td>${res.prof.sent} %</td></tr><tr><td>Fragen beantworten (selbst eingeschätzt)</td><td>${res.prof.ques} %</td></tr><tr><td>Dialog (selbst eingeschätzt)</td><td>${res.prof.sit} %</td></tr></tbody></table>${cmp}<p class="small">${etAdvice()}</p><div class="actions"><button class="btn" id="next">Weiter</button></div></div>`;
     $('#next').onclick = () => onDone ? onDone() : (moreView = 'parent', showMore()); };
   if (pi >= parts.length) return end(); step();
 }
@@ -4393,7 +4417,7 @@ function bindTalk() { if (!$('#tks')) return; $('#tks').onclick = () => { const 
   const m = +$('#tkm').value, d = today(), L = ST.log[d] = ST.log[d] || {}; (ST.talk = ST.talk || []).push({ d, m, who: $('#tkw').value, r, n: $('#tkn').value.slice(0, 160), by: 'p' }); L.sec = (L.sec || 0) + m * 60; L.t_dia = (L.t_dia || 0) + m * 30; L.partner = 1; if (!ST.days.includes(d)) ST.days.push(d); save(); toast('Gespeichert.'); showMore(); }; }
 
 /* ---------- Wochentext ab sofort (Gesamtprüfung 11.1): einmal pro Woche 4–6 eigene Sätze ---------- */
-const KTP = ['Décris ta journée d’hier.', 'Présente ta famille ou ton meilleur ami / ta meilleure amie.', 'Qu’est-ce que tu fais pendant ton temps libre ?', 'Raconte tes dernières vacances.', 'Décris ton école et ta matière préférée.', 'Comment est-ce que tu utilises l’IA ? Donne ton avis.', 'Qu’est-ce que tu veux faire après la Realschule ?', 'Que fais-tu pour l’environnement ?', 'Décris ta ville ou ton quartier.', 'Tu préfères la ville ou la campagne ? Pourquoi ?'];
+const KTP = ['Décris ta journée d’hier.', 'Tu as un animal ? Décris-le ou décris l’animal de tes rêves.', 'Parle d’un spectacle de danse ou de ballet que tu aimes.', 'Comment est-ce qu’on s’occupe bien d’un chat ?', 'Tu aimerais travailler avec des animaux (vétérinaire, soigneur) ? Pourquoi ?', 'Présente ta famille ou ton meilleur ami / ta meilleure amie.', 'Qu’est-ce que tu fais pendant ton temps libre ?', 'Raconte tes dernières vacances.', 'Décris ton école et ta matière préférée.', 'Comment est-ce que tu utilises l’IA ? Donne ton avis.', 'Qu’est-ce que tu veux faire après la Realschule ?', 'Que fais-tu pour l’environnement ?', 'Décris ta ville ou ton quartier.', 'Tu préfères la ville ou la campagne ? Pourquoi ?'];
 const ktDue = () => today() < WSTART && !(ST.kt || []).some(k => weekKey(k.d) === weekKey(today()));
 function ktOpen() { const n = (ST.kt || []).length, p = KTP[n % KTP.length];
   const o = ovShow(`<h2>Wochentext</h2><div class="qsub">Schreib 4–6 eigene Sätze auf Französisch. Ohne Übersetzer – ein Wörterbuch ist erlaubt.</div><div class="q" style="font-size:19px">${esc(p)}</div><textarea id="ktt" lang="fr" style="min-height:160px" placeholder="Hier schreiben …"></textarea><div class="small" id="ktc">0 Sätze · 0 Wörter</div><div class="small" style="margin-top:6px">Prüfe selbst: Verbindungswörter (d’abord, ensuite, parce que, mais) · Verben richtig konjugiert · Artikel · Akzente.</div><div class="actions"><button class="btn" id="kts" disabled>Speichern</button><button class="btn ghost" id="ktx">Später</button></div>`);
@@ -4447,6 +4471,9 @@ const flowCur = () => { const S = flowSteps(), df = (ST.flow && ST.flow.defer) |
 function flowEnter(s) {
   if (!s) return flowFinish();
   ST.flow.cur = s.k; ST.flow.curId = s.id || s.k; save(); FLOWAUTO = null; flowFocus();
+  // Abschnitt auf Französisch ansagen (am ersten des Tages mit Begrüßung) – vor allem anderen, was die neue Ansicht vorliest
+  { const fr = (ST.flow.hi !== today() ? 'Bonjour ! ' : '') + (FLOWSAY[s.k] || 'On continue.'); ST.flow.hi = today();
+    if (ST.set.instrSay !== false && !(window.__TEST && !window.__INSTRTEST)) { const p = Promise.resolve().then(() => speakRaw(fr)); INSTRP = p; p.then(() => { if (INSTRP === p) INSTRP = null; }); } }
   window.__ORALONLY = s.k === 'oral'; // mündlicher Wortblock: nur Hören und Sprechen, kein Schreiben (Analyse V6.2, 14.2)
   if (s.k === 'retry') { go('exam', 'chain'); showRetry(); }
   else if (s.k === 'free') { const L = ST.log[today()] || {}; if (readiness() < READY.dia || (L.t_pres || 0) <= (L.t_dia || 0)) go('exam', 'pres'); else go('exam', 'dia'); }
@@ -4460,8 +4487,10 @@ function flowEnter(s) {
   else if (s.k === 'probe') { go('schr', 'probe'); setTimeout(() => { const sc = schScores(), m = { a: sc.hv, b: sc.lv, c: sc.gr, d: sc.tx, e: sc.sm }, k = Object.keys(m).sort((x, y) => (m[x] ?? -1) - (m[y] ?? -1))[0]; runParts([k], 'Teilprüfung ' + PARTN[k]); }, 50); }
   else if (s.k === 'real') go('sent', 'real');
   else { const [v, sub] = GO[s.k]; go(v, sub); }
+  // jeden Abschnitt auf Französisch ansagen – zum Mithören (am ersten Abschnitt des Tages mit Begrüßung)
   flowBar(); setTimeout(flowAutoStart, 150);
 }
+const FLOWSAY = { words: 'Maintenant, on travaille les mots.', oral: 'Maintenant, on écoute et on parle.', hear: 'Maintenant, l’examinateur te pose des questions.', chain: 'Maintenant, l’examinateur te pose des questions.', retry: 'On reprend ce qui était difficile.', sent: 'Maintenant, on fait des phrases.', pres: 'Maintenant, ta présentation.', dia: 'Maintenant, un petit dialogue.', free: 'Maintenant, tu parles librement.', sim: 'Maintenant, une simulation de l’examen.', etest: 'Maintenant, le test.', basis: 'Maintenant, les bases.', place: 'Maintenant, un petit test.', real: 'Maintenant, une petite mission.', sw: 'Maintenant, le vocabulaire écrit.', hv: 'Maintenant, la compréhension orale.', lv: 'Maintenant, la compréhension écrite.', gr: 'Maintenant, la grammaire.', tx: 'Maintenant, on écrit un texte.', sm: 'Maintenant, la médiation.', probe: 'Maintenant, une partie de l’examen écrit.', gesamt: 'Maintenant, l’examen écrit complet.' };
 // Listen-Ansichten automatisch überspringen: neue Fragenkette, neuer Dialog, Simulation starten
 function flowAutoStart() {
   if (!flowOn()) return; const s = flowCur(); if (!s) return;
@@ -4496,7 +4525,7 @@ function flowFinish() {
   const L = ST.log[today()] = ST.log[today()] || {}; ST.flow.on = false; ST.flow.done = true; L.flowDone = 1; save(); flowBar();
   const st = dayStatus(today()), min = st.min, pl = plan();
   let streak = 0, d0 = new Date(); while (ST.days.includes(dstr(d0))) { streak++; d0 = new Date(d0 - DAY); }
-  const head = pick(['Bravo !', 'Bien joué !', 'Super boulot !', 'Chapeau !', 'Génial !', 'Mission accomplie !']);
+  const head = pick(['Bravo !', 'Bien joué !', 'Super boulot !', 'Chapeau !', 'Génial !', 'Mission accomplie !']); sayFirst(head + ' C’est fini pour aujourd’hui. À demain !');
   const lines = [`Heute ${min} Minuten Französisch – genau so wächst es, Tag für Tag.`, 'Das war dein ganzes Tagesprogramm. Den Rest des Tages hast du dir verdient.', 'Jeder Tag wie heute macht die Prüfung ein Stück entspannter.', 'Dranbleiben ist das Schwerste – und das hast du heute geschafft.', 'Du bist auf dem richtigen Weg. Morgen geht es genauso weiter.'];
   const extra = [streak >= 3 ? `${streak} Tage in Folge – das ist echte Ausdauer.` : '', L.new ? (L.new === 1 ? 'Eine neue Karte ist dazugekommen.' : `${L.new} neue Wörter und Wendungen sind dazugekommen.`) : ''].filter(Boolean);
   const conf = Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 1.2).toFixed(2)}s;background:${['#002654', '#ffffff', '#ce1126', '#1b3fd1', '#ffc24d'][i % 5]}"></i>`).join('');
@@ -4504,7 +4533,7 @@ function flowFinish() {
   const did = [(L.chain || 0) ? `${L.chain === 1 ? 'eine Prüferfrage' : L.chain + ' Prüferfragen'} beantwortet` : '', (L.pres || 0) ? 'einen Teil deiner Präsentation frei erzählt' : '', (L.dia || 0) ? 'ein Gespräch geführt und reagiert' : '', (L.sim || 0) ? 'eine Prüfungssimulation gemacht' : '', (L.aus || 0) + (L.verb || 0) ? 'eigene Sätze gebaut' : '', (L.kt || 0) ? 'einen eigenen Text geschrieben' : ''].filter(Boolean);
   if (did.length) extra.unshift('Heute auf Französisch geübt: ' + did.join(', ') + '.');
   const g = dayGoal(), gOk = goalOk();
-  const o = ovShow(`<div class="confetti" aria-hidden="true">${conf}</div><div class="flowTick big2">🎉</div><h2 style="font-size:30px">${head}</h2><p style="font-size:19px"><b>Geschafft für heute!</b></p><p>✓ Tageslernzeit erreicht<br>${gOk ? '✓' : '○'} Lernziel: Heute kannst du ${esc(g.t)}${gOk ? '' : ' – fast, morgen sitzt es'}.</p><p>${pick(lines)}</p>${extra.length ? `<p class="small">${extra.join(' · ')}</p>` : ''}${bakDue() ? `<div class="fb info" style="text-align:left">Einmal pro Woche: Schick deinen Eltern den Bericht – mit Sicherung deines Lernstands. Dann geht nichts verloren.</div>` : ''}<div class="actions" style="justify-content:center">${bakDue() ? '<button class="btn" id="fwRep">Bericht + Sicherung schicken</button><button class="btn ghost" id="fwEnd">Fertig</button>' : '<button class="btn" id="fwEnd">Fertig</button><button class="btn ghost" id="fwRep">Bericht an Eltern</button>'}</div><p class="small" id="fwRm"></p>`);
+  const o = ovShow(`<div class="confetti" aria-hidden="true">${conf}</div><div class="flowTick big2">🎉</div><h2 style="font-size:30px">${head}</h2><p style="font-size:19px"><b>Tagesprogramm abgeschlossen!</b></p><p>✓ Tageslernzeit erreicht<br>${gOk ? '✓' : '○'} Lernziel geübt: ${esc(g.t)}${gOk ? '' : ' – morgen üben wir das noch einmal'}.</p><p>${pick(lines)}</p>${extra.length ? `<p class="small">${extra.join(' · ')}</p>` : ''}${bakDue() ? `<div class="fb info" style="text-align:left">Einmal pro Woche: Schick deinen Eltern den Bericht – mit Sicherung deines Lernstands. Dann geht nichts verloren.</div>` : ''}<div class="actions" style="justify-content:center">${bakDue() ? '<button class="btn" id="fwRep">Bericht + Sicherung schicken</button><button class="btn ghost" id="fwEnd">Fertig</button>' : '<button class="btn" id="fwEnd">Fertig</button><button class="btn ghost" id="fwRep">Bericht an Eltern</button>'}</div><p class="small" id="fwRm"></p>`);
   o.classList.add('party');
   $('#fwEnd').onclick = () => { hideOv(); go('today'); }; $('#fwRep').onclick = () => sendReport($('#fwRm'));
 }
