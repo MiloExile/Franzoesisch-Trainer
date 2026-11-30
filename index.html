@@ -2358,6 +2358,7 @@ function showRound() {
   const A = $('#wordArea'); saveRound();
   if (RI >= RQ.length) {
     const pl = plan();
+    if (flowOn() && !pl.newToday && !dueTasks(wpool()).length && (!RT || (flowCur() || {}).extra)) { A.innerHTML = `<div class="card"><div class="empty"><h2 style="font-size:26px">${RT ? 'Runde beendet' : 'Wörter für heute geschafft'}</h2><p>Gleich geht es mit dem nächsten Teil weiter …</p></div></div>`; clearTimeout(window.WNT); window.WNT = setTimeout(() => { if (view === 'words' && flowOn()) flowNothing(); }, RT ? 1800 : 900); return; } /* kein leerer Bildschirm im Tagesprogramm */
     A.innerHTML = `<div class="card"><div class="empty"><h2 style="font-size:26px">${RT ? 'Runde beendet' : 'Gerade ist nichts fällig.'}</h2><p>${RT ? `${RS.r} von ${RS.r + (RS.f || 0) + RS.w} Aufgaben richtig${RS.f ? `, ${RS.f} fast richtig` : ''}.` : ''} ${pl.newToday ? `Laut Plan sind heute noch ${pl.newToday} neue Karten dran.` : (flowOn() ? 'Die Wörter sind für den Moment erledigt – das Tagesprogramm geht gleich mit dem nächsten Teil weiter.' : 'Die Wörter sind für den Moment erledigt – weiter mit Sätzen oder der Prüfung.')}</p><div class="actions" style="justify-content:center"><button class="btn" id="again">${pl.newToday || dueTasks(wpool()).length ? 'Nächste Runde' : 'Nochmal prüfen'}</button><button class="btn ghost" data-go="exam">Zur Prüfung</button></div>${!pl.newToday && pl.introLeft && pl.rem && minsDone() ? '<p class="small" style="margin-top:14px">Tagesziel erreicht und noch Lust?</p><button class="btn ghost" id="more5">Noch 5 neue Karten</button>' : ''}</div></div>`;
     $('#again').onclick = () => startRound(true); const m5 = $('#more5'); if (m5) m5.onclick = () => { const L = ST.log[today()] = ST.log[today()] || {}; L.extra = (L.extra || 0) + 5; save(); startRound(true); }; wordSetup(); return;
   }
@@ -4476,7 +4477,8 @@ const xtStep = () => { const x = ST.flow.xt; return { k: x.k, n: 'Weiter bis zum
 function lastNeed() { const t = today(), r = (ST.retry || []).filter(x => x.t0 === t || (x.h || []).some(h => h[0] === t)).pop(); if (!r) return null; return { q: 'hear', w: 'words', v: 'sent', s: 'sent', c: 'hear', a: 'hear', p: 'pres', g: 'free', t: 'words' }[r.cause] || null; }
 function flowExtra() {
   if (!ST.flow || minsDone()) return null; if (ST.flow.xt && !xtDone()) return xtStep();
-  let S = flowSteps().filter(s => EXTRA_K.includes(s.k)); if (!S.length) S = [{ k: isW(phaseOf(today())) ? 'sw' : 'words', plan: 1, used: 0 }]; // Tagesziel = Minuten: nie vorher abschließen
+  // Wörter nur, wenn wirklich etwas fällig oder neu ist – sonst stünde ein leerer Bildschirm da
+  let S = flowSteps().filter(s => EXTRA_K.includes(s.k) && (s.k !== 'words' || wordsAvail())); if (!S.length) S = [{ k: isW(phaseOf(today())) ? 'sw' : wordsAvail() ? 'words' : 'sent', plan: 1, used: 0 }]; // Tagesziel = Minuten: nie vorher abschließen
   const order = S.slice().sort((a, b) => (b.plan - b.used) - (a.plan - a.used)); let k = order[0].k;
   const need = lastNeed(); if (need && S.some(s => s.k === need) && !(ST.flow.xt && ST.flow.xt.k === need)) k = need; /* Zusatzrunde nach der letzten Schwierigkeit (Analyse V5, 9.2) */ if (ST.flow.xt && ST.flow.xt.k === k && order.length > 1) k = order[1].k;
   const L = ST.log[today()] || {}; ST.flow.xn = (ST.flow.xn || 0) + 1; ST.flow.xt = { k, until: T_(L, ...(AREAK[k] || [k])) + 180, n: ST.flow.xn }; save(); return xtStep();
@@ -4519,6 +4521,9 @@ function flowAutoStart() {
 function flowStart() { ST.flow = { d: today(), on: true, skip: [], t0: Date.now() }; save(); flowFocus(); flowEnter(flowCur()); }
 function flowPause() { if (ST.flow) ST.flow.on = false; save(); flowBar(); hideOv(); go('today'); }
 // Überspringen: beim ersten Mal ans Ende verschieben, erst beim zweiten Mal für heute auslassen
+function wordsAvail() { try { return !!(plan().newToday || dueTasks(wpool()).length); } catch (e) { return true; } }
+// Bereich hat gerade nichts zu tun: ohne Klick direkt zum nächsten Teil (Tagesprogramm bleibt 30 Minuten)
+function flowNothing() { const s = flowCur(); if (!s) return; FLOWPEND = null; if (s.extra) ST.flow.xt.until = 0; else ST.flow.skip = (ST.flow.skip || []).concat([s.k]); save(); flowNext(true); }
 function flowSkip() { const s = flowCur(); if (!s) return; FLOWPEND = null;
   if (s.extra) { ST.flow.xt.until = 0; }
   else { const df = ST.flow.defer = ST.flow.defer || []; if (!df.includes(s.k) && flowSteps().filter(x => !x.done).length > 1) { df.push(s.k); toast('Kommt später noch einmal dran.'); } else ST.flow.skip = (ST.flow.skip || []).concat([s.k]); }
