@@ -317,7 +317,8 @@ const CONJ = (() => {
     if (k === 5 && !hasF) all0.forEach(x => { if (/^(qu')?ils\b/.test(x)) pv.push(x.replace(/^(qu')?ils\b/, (m, q) => (q || '') + 'elles')); });
     return { text: disp, alts: [...new Set(all0.concat(pv))] };
   }
-  return { PR, PRD, TENSES, form, parse, build };
+  const irr = v => { try { const p = parse(v); return !!(IRR[p.inf] || Object.keys(IRR).some(r => p.inf !== r && p.inf.endsWith(r) && r.length > 3)); } catch (e) { return false; } };
+  return { PR, PRD, TENSES, form, parse, build, irr };
 })();
 
 
@@ -1986,7 +1987,7 @@ function check(ans, fr, alts, opt = {}) {
   const agree = (x, y) => x !== y && ([x + 'e', x + 's', x + 'es'].includes(y) || [y + 'e', y + 's', y + 'es'].includes(x) || x.replace(/(x|aux)$/, 'al') === y.replace(/(x|aux)$/, 'al') || x.replace(/ve$/, 'f') === y.replace(/ve$/, 'f')) && Math.abs(x.length - y.length) <= 2;
   for (const v of cand) { const aw = a.split(' '), vw = v.split(' '); if (aw.length !== vw.length) continue; const df = aw.map((w, k) => [w, vw[k]]).filter(([x, y]) => x !== y); if (df.length && df.length <= 2 && df.every(([x, y]) => GEN[x] === y || agree(x, y))) return { g: 1, msg: `Fast – Grammatikfehler (Endung oder Geschlecht): ${df.map(([x, y]) => `„${x}“ statt „${y}“`).join(', ')}.` }; }
   const full = vs[0];
-  { const w0 = wordDiff(full, a); const u = (w0.extraW || []).filter(w => !HARMT(w)), tw = (w0.extraW || []).filter(w => TIMEW.has(w)); if (!w0.miss.length && !w0.critExtra.length && (w0.extraW || []).length) return !u.length && tw.length ? { g: 1, msg: `Fast – zusätzlich „${tw.join(' ')}“: Das ist eine Zeit- oder Häufigkeitsangabe und verändert die Aussage. Für diese Karte bitte genau den Zielsatz.`, diff: w0.html } : u.length ? { g: 0, msg: `Zusätzlich: „${u.join(' ')}“ – das verändert die Aussage. Für diese Karte bitte genau den Zielsatz.`, diff: w0.html } : { g: 1, msg: `Fast – zusätzlich: „${w0.extraW.join(' ')}“. Für diese Karte bitte genau den Zielsatz.`, diff: w0.html };
+  { const w0 = wordDiff(full, a); const u = (w0.extraW || []).filter(w => !HARMT(w)), tw = (w0.extraW || []).filter(w => TIMEW.has(w)); if (!w0.miss.length && !w0.critExtra.length && (w0.extraW || []).length) return !u.length && tw.length ? { g: 1, msg: `Fast – zusätzlich „${tw.join(' ')}“: Das ist eine Zeit- oder Häufigkeitsangabe und verändert die Aussage. Für diese Karte bitte genau den Zielsatz.`, diff: w0.html } : u.length ? { g: 0, msg: `Du hast mehr geschrieben als gefragt. Diese Wörter gehören nicht in die Antwort: „${u.join(' ')}“. Gesucht ist genau: „${full}“.`, diff: w0.html } : { g: 1, msg: `Fast – zusätzlich: „${w0.extraW.join(' ')}“. Für diese Karte bitte genau den Zielsatz.`, diff: w0.html };
     if (w0.critExtra.length && !w0.critMiss.length) return { g: 0, msg: `Zusätzlich: „${w0.critExtra.join(' ')}“ – das verändert die Bedeutung (z. B. Verneinung).`, diff: w0.html }; }
   if (full.split(' ').length >= 4) {
     const w = wordDiff(full, a);
@@ -2012,6 +2013,7 @@ let HOMO = 0;
 function oralCheck(target, said, sound) {
   if (sound) { const tw0 = words(target); [['ils', 'il'], ['elles', 'elle']].forEach(([pl, sg]) => { if (tw0.includes(sg) && !tw0.includes(pl)) said = said.replace(new RegExp('\\b' + pl + '\\b', 'gi'), sg); else if (tw0.includes(pl) && !tw0.includes(sg)) said = said.replace(new RegExp('\\b' + sg + '\\b', 'gi'), pl); }); } // il/ils, elle/elles klingen gleich
   { const tl = ' ' + base(target) + ' '; if (/ cette /.test(tl) && !/ c' ?est | c est /.test(tl) && /\bc'\s?est\b/i.test(said)) { said = said.replace(/\bc'\s?est\b/gi, 'cette'); HOMO = 1; } else HOMO = 0; } /* gleich klingend: c'est / cette (Spracherkennung) */
+  { const cmp = v => base(v).toLowerCase().replace(/[\s'’…-]/g, ''); const hit = target.split(/\s\/\s/).find(v => cmp(v) && (cmp(v) === cmp(said) || (sound && base(said).split(' ').length > base(v).split(' ').length && cmp(v).length >= 6 && lev(cmp(v), cmp(said)) <= 1))); if (hit) said = hit; } /* gleiche Buchstaben, nur anders getrennt erkannt: „pour voir“ = „pouvoir“ */
   const opts = [...new Set(target.split(/\s\/\s/).flatMap(v => expandParen(v).slice(/\(/.test(v) ? 1 : 0)))]; // important(e) → important, importante (Gesamtprüfung 5.1)
   { const ex = opts.find(v => base(v).replace(/…/g, '').trim() === base(said).trim()); if (ex) opts.splice(0, opts.length, ex); } // genau getroffene Variante zuerst (un / une → une ist richtig)
   const r = opts.map(v => ({ v, d: wordDiff(v, said, sound) })).sort((x, y) => y.d.score - x.d.score)[0];
@@ -2393,7 +2395,7 @@ const linksHTML = x => (x.l && x.l.length) ? `<div class="note"><b>So kommt es i
 const extraHTML = x => `${x.n ? `<div class="small">ich-Form: ${esc(x.n)}</div>` : ''}${x.r ? `<div class="note"><b>So geht es weiter:</b> ${esc(x.r)}</div>` : ''}${x.a ? `<div class="note"><b>Einfache Antwort:</b> ${esc(x.a)}</div>` : ''}`;
 function introCard(A, x) {
   A.innerHTML = rprog() + `<div class="card">${metaW(x, 'Neu: sehen, hören, nachsprechen')}<div class="q">${esc(x.fr)}</div>${pron(x)}<div style="margin-top:10px;font-size:19px">${esc(x.de)}</div>${extraHTML(x)}${linksHTML(x)}
-   <div class="actions">${spkBtns(x.fr)}</div><p class="small">Hör genau hin und sprich es zweimal laut nach. Gleich fragt die App es ohne Hilfe ab.</p><div class="actions"><button class="btn" id="go">Laut nachgesprochen – weiter</button>${RQ[RI] && RQ[RI].re ? '' : '<button class="btn ghost" id="know">Kann ich schon ›</button>'}</div></div>`;
+   <div class="actions">${spkBtns(x.fr)}</div><p class="small">Hör genau hin und sprich es zweimal laut nach. Gleich fragt die App es ohne Hilfe ab.</p>${verbOf(x.fr) ? conjTable(verbOf(x.fr).v, CONJ.irr(verbOf(x.fr).v)) : ''}<div class="actions"><button class="btn" id="go">Laut nachgesprochen – weiter</button>${RQ[RI] && RQ[RI].re ? '' : '<button class="btn ghost" id="know">Kann ich schon ›</button>'}</div></div>`;
   if (ST.set.auto !== false) speak(x.fr);
   $('#go').onclick = () => { timeTask(); if (!(RQ[RI] && RQ[RI].re)) introduce(x.id); RI++; showRound(); };
   // „Kann ich schon“: gleich ohne Hilfe abfragen; richtig = Karte rückt weiter, falsch = Einführung kommt sofort (Gesamtkonzept 30.11.)
@@ -2758,7 +2760,36 @@ function sentPool() {
 }
 const LV = [[1, 'Satzteile ordnen'], [2, 'Lücke füllen'], [3, 'Verb einsetzen'], [4, 'Satzanfang ergänzen'], [5, 'Umformen'], [6, 'Gedanken formulieren'], [7, 'Sätze verbinden']];
 // im Tagesprogramm: Schwierigkeitsgrad automatisch – erlaubte Grade je Phase, der am wenigsten geübte zuerst
-function autoSatzLvl() { const max = { P1: 3, P2: 5 }[plan().phase] || 7, o = tr('satz'); return Array.from({ length: max }, (_, i) => i + 1).sort((a, b) => ((o[a] || {}).n || 0) - ((o[b] || {}).n || 0) || a - b)[0]; }
+// Konjugation auf einen Blick (neues Verb; Gesamtrückmeldung 1.12.)
+function verbOf(fr) { const f = String(fr || '').split(' / ')[0].trim(); return (typeof VERBS !== 'undefined' ? VERBS : []).find(v => v.v === f) || null; }
+function conjTable(vv, open) {
+  try {
+    const pres = [0, 1, 2, 3, 4, 5].map(k => CONJ.form(vv, 'pres', k)).filter(Boolean), pc = CONJ.form(vv, 'pc', 0), fu = CONJ.form(vv, 'fut', 0), ir = CONJ.irr(vv);
+    if (pres.length < 6) return '';
+    return `<details class="conjBox" ${open ? 'open' : ''} style="margin-top:12px"><summary><b>Konjugation von „${esc(vv)}“</b>${ir ? ' · <span style="color:var(--red)">unregelmäßig</span>' : ''}</summary>
+     <table style="margin-top:6px">${pres.map((f, k) => `<tr><td class="small">${esc(CONJ.PRD[k])}</td><td><b>${esc(f.text)}</b></td><td><button class="btn ghost ico" style="width:38px;height:38px" data-say="${esc(f.alts[0])}" aria-label="Vorsprechen">${ICON.spk}</button></td></tr>`).join('')}</table>
+     <div class="small" style="margin-top:6px">${pc ? `Vergangenheit: <b>${esc(pc.text)}</b>` : ''}${fu ? ` · Zukunft: <b>${esc(fu.text)}</b>` : ''}</div>
+     ${ir ? '<div class="small">Unregelmäßig heißt: Diese Formen muss man auswendig lernen – am besten laut, alle sechs hintereinander.</div>' : '<div class="small">Regelmäßig: Die anderen Verben mit derselben Endung gehen genauso.</div>'}</details>`;
+  } catch (e) { return ''; }
+}
+// Erklärt, WAS an einer Verbform falsch ist (Person, Zeit, Grundform, Partizip, Akzent)
+function explainVerb(ans, vv, t, k) {
+  try {
+    const a = base(ans).trim().replace(/^(je|j'|tu|il|elle|on|nous|vous|ils|elles)\s*/i, '').trim(); if (!a) return '';
+    const strip = s => base(s).replace(/^(je |j'|j’|tu |il |elle |on |nous |vous |ils |elles )/i, '').replace(/ \/ .*$/, '').trim();
+    const want = CONJ.form(vv, t, k); if (!want) return ''; const w = strip(want.alts[0]), T = CONJ.TENSES.find(x => x.id === t) || { de: t };
+    if (want.alts.some(x => strip(x) === a)) return '';
+    if (a === CONJ.parse(vv).inf) return `„${a}“ ist die Grundform (Infinitiv). Hier braucht man die gebeugte Form für „${CONJ.PRD[k]}“: „${w}“.`;
+    for (let j = 0; j < 6; j++) { const f = CONJ.form(vv, t, j); if (j !== k && f && f.alts.some(x => strip(x) === a)) return `„${a}“ ist die Form für „${CONJ.PRD[j]}“. Gesucht ist die Form für „${CONJ.PRD[k]}“: „${w}“.${(j < 3) === (k < 3) ? '' : ' Achte auf die Endung: Mehrzahl und Einzahl unterscheiden sich.'}`; }
+    for (const T2 of CONJ.TENSES) { if (T2.id === t) continue; const f = CONJ.form(vv, T2.id, k); if (f && f.alts.some(x => strip(x) === a)) return `„${a}“ ist ${T2.de} (${T2.hint}). Gesucht ist ${T.de}: „${w}“.`; }
+    const pc = CONJ.form(vv, 'pc', 2); if (pc) { const pp = strip(pc.alts[0]).split(' ').pop(); if (a === pp) return `„${a}“ ist das Partizip – das braucht man für die Vergangenheit (${strip(pc.alts[0])}). Im ${T.de} heißt es „${w}“.`; }
+    if (noAcc(a) === noAcc(w)) return `Nur der Akzent stimmt nicht: richtig ist „${w}“. Akzente gehören zur Schreibung und ändern oft die Aussprache.`;
+    if (CONJ.irr(vv)) return `„${CONJ.parse(vv).inf}“ ist unregelmäßig – die Form folgt keiner Regel: „${w}“. Schau dir unten alle Formen an und sprich sie einmal laut.`;
+    return `Richtig ist „${w}“ – vergleiche Buchstabe für Buchstabe mit deiner Antwort „${a}“.`;
+  } catch (e) { return ''; }
+}
+let SATZLAST = 0; // nie zweimal hintereinander dieselbe Aufgabenart
+function autoSatzLvl() { const max = { P1: 3, P2: 5 }[plan().phase] || 7, o = tr('satz'); const L = Array.from({ length: max }, (_, i) => i + 1).sort((a, b) => ((o[a] || {}).n || 0) - ((o[b] || {}).n || 0) || a - b); const v = L.find(n => n !== SATZLAST) || L[0]; SATZLAST = v; return v; }
 function showSatz() {
   const o = tr('satz'); if (flowOn()) satzLvl = autoSatzLvl();
   $('#sentArea').innerHTML = `<div class="row flowHide" style="margin-bottom:12px">${LV.map(([n, l]) => `<button class="chip ${satzLvl === n ? 'on' : ''}" data-lv="${n}">${n} · ${l}${o[n] ? ` (${o[n].r}/${o[n].n})` : ''}</button>`).join('')}</div><div id="satzCard"></div>`;
@@ -2777,11 +2808,15 @@ let KW = null, KWn = -1;
 function knownWords() { const n = Object.keys(ST.p).length; if (KW && KWn === n) return KW; KWn = n; KW = new Set(); DATA.filter(x => seen(x.id)).forEach(x => words(x.fr).forEach(w => KW.add(w))); return KW; }
 function recentWords() { const R = new Set(), lim = Date.now() - 3 * DAY; DATA.forEach(x => { const e = P(x.id); if (e && e.intro && dayStart(e.intro) >= lim && x.k === 'w') words(x.fr).filter(w => w.length > 3).forEach(w => R.add(w)); }); return R; }
 // Sätze, deren Wörter er schon kennt; frisch gelernte Wörter bevorzugt (Lernkette Wort -> Satz)
+// zuletzt geübte Sätze (heute und gestern) nicht gleich wieder nehmen – sonst kommt bei wenig bekannten Wörtern immer derselbe Satz
+function satzSeen() { ST.satzR = (ST.satzR || []).slice(-40); return new Set(ST.satzR); }
+function satzMark(fr) { ST.satzR = (ST.satzR || []).filter(f => f !== fr).concat([fr]).slice(-40); }
 function pickSentence() {
-  const K = knownWords(), R = recentWords();
-  const sc = sentPool().map(x => { const c = words(x.fr).filter(w => w.length > 2 && !STOP.has(w)); const k = c.length ? c.filter(w => K.has(w)).length / c.length : 1; const r = c.some(w => R.has(w)) ? 1 : 0; return { x, k, r }; });
+  const K = knownWords(), R = recentWords(), SEEN = satzSeen();
+  const pool0 = sentPool(), pool1 = pool0.filter(x => !SEEN.has(x.fr));
+  const sc = (pool1.length >= 8 ? pool1 : pool0).map(x => { const c = words(x.fr).filter(w => w.length > 2 && !STOP.has(w)); const k = c.length ? c.filter(w => K.has(w)).length / c.length : 1; const r = c.some(w => R.has(w)) ? 1 : 0; return { x, k, r }; });
   let ok = sc.filter(o => o.k >= .75); if (ok.length < 5) ok = sc.sort((a, b) => b.k - a.k).slice(0, 20);
-  const rec = ok.filter(o => o.r); return pick(rec.length && Math.random() < .6 ? rec : ok).x;
+  const rec = ok.filter(o => o.r); const x = pick(rec.length && Math.random() < .6 ? rec : ok).x; satzMark(x.fr); return x;
 }
 function satzOrder() {
   const x = pickSentence(), toks = x.fr.replace(/\s([?!:;])/g, ' $1').split(' '), sh = shuffle(toks.map((t, i) => ({ t, i })));
@@ -2798,18 +2833,23 @@ function satzGap() {
   const g = pick(cand), shown = w.map((t, i) => i === g.i ? t.replace(g.t, '_____') : t).join(' ');
   $('#satzCard').innerHTML = `<div class="card"><div class="qsub">Setz das fehlende Wort ein.</div><div style="font-size:19px">${esc(x.de)}</div><div class="q" style="font-size:24px">${esc(shown)}</div><form id="gf" class="row" style="flex-wrap:nowrap"><input type="text" id="gi" lang="fr" autocomplete="off" autocapitalize="off"><button class="btn">Prüfen</button></form><div id="sfb"></div></div>`;
   $('#gi').focus({ preventScroll: true });
-  $('#gf').onsubmit = e => { e.preventDefault(); const c = check($('#gi').value, g.t); satzDone(c.g, c.msg ? `<h3>${c.g === 2 ? 'Richtig!' : c.g ? 'Fast!' : 'Noch nicht.'}</h3><div>${esc(c.msg)}</div>` : null, x.fr); };
+  $('#gf').onsubmit = e => { e.preventDefault(); const v = $('#gi').value.trim(); if (!v) { $('#gi').focus(); return; } const c = gapWhole(v, g.t) || check(v, g.t); satzDone(c.g, c.msg ? `<h3>${c.g === 2 ? 'Richtig!' : c.g ? 'Fast!' : 'Noch nicht.'}</h3><div>${esc(c.msg)}</div>` : null, x.fr); };
 }
+let VSEEN = {}; // in dieser Sitzung schon vorgestellte Verben
 let VF = null; // Wortform -> Verb, Person, Zeit (Präsens)
 function verbForms() { if (VF) return VF; VF = {}; VERBS.forEach(v => { const { inf, refl } = CONJ.parse(v.v); if (refl) return; [0, 1, 2, 3, 4, 5].forEach(k => { const f = CONJ.form(v.v, 'pres', k); if (!f) return; const w = f.alts[0].split(' ').slice(1).join(' ').replace(/^'/, ''); const last = f.alts[0].replace(/^(je|tu|il|nous|vous|ils) /, '').replace(/^j'/, ''); if (!last.includes(' ') && last.length > 2) VF[last] = VF[last] || { inf: CONJ.parse(v.v).inf + (CONJ.parse(v.v).tail || ''), k }; }); }); return VF; }
+// ganzer Satz statt nur des fehlenden Worts geschrieben: zählt, wenn das Wort darin richtig steht – mit klarem Hinweis
+function gapWhole(v, t) { const ws = base(v).split(/[\s']+/).filter(Boolean); if (ws.length < 3) return null; const tt = noAcc(base(t)); return ws.some(w => noAcc(w) === tt) ? { g: 2, msg: `Richtig: „${t}“. Tipp: In die Lücke gehört nur das fehlende Wort – den ganzen Satz musst du nicht schreiben.` } : null; }
 function satzVerb() {
   const vf = verbForms(); const cands = [];
-  sentPool().forEach(x => x.fr.split(' ').forEach((t, i) => { const c = t.replace(/[.,?!]$/, ''); const key = c.toLowerCase().replace(/^[jlmnstcd]'/, ''); if (vf[key] && !['est', 'a', 'ai', 'as', 'ont', 'sont', 'va', 'vais'].includes(key)) cands.push({ x, i, form: key, inf: vf[key].inf, full: c }); }));
-  const c = pick(cands); const w = c.x.fr.split(' ');
-  const shown = w.map((t, i) => i === c.i ? t.replace(new RegExp(c.form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'), `_____ (${c.inf})`) : t).join(' ');
+  const SEEN = satzSeen();
+  sentPool().forEach(x => { x.fr.split(' ').forEach((t, i) => { const c = t.replace(/[.,?!:;»…]+$/, ''); const key = c.toLowerCase().replace(/^[jlmnstcd]'/, ''); if (/^pla[iî]t$/.test(noAcc(key)) || key === 'plait') return; /* „s'il vous plaît“ ist eine feste Wendung, keine Verbübung */ if (vf[key] && !['est', 'a', 'ai', 'as', 'ont', 'sont', 'va', 'vais'].includes(key)) cands.push({ x, i, form: key, inf: vf[key].inf, full: c }); }); });
+  const fresh = cands.filter(o => !SEEN.has(o.x.fr)); const c = pick(fresh.length >= 5 ? fresh : cands); satzMark(c.x.fr); const w = c.x.fr.split(' ');
+  const shown = w.map((t, i) => i === c.i ? t.replace(new RegExp(c.form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[.,?!:;»…]*$)', 'i'), `_____ (${c.inf})`) : t).join(' ');
+  if (!shown.includes('_____')) return satzGap(); /* nie einen Satz ohne Lücke zeigen */
   $('#satzCard').innerHTML = `<div class="card"><div class="qsub">Setz das Verb in der richtigen Form ein (Präsens).</div><div style="font-size:19px">${esc(c.x.de)}</div><div class="q" style="font-size:24px">${esc(shown)}</div><form id="gf" class="row" style="flex-wrap:nowrap"><input type="text" id="gi" lang="fr" autocomplete="off" autocapitalize="off"><button class="btn">Prüfen</button></form><div id="sfb"></div></div>`;
   $('#gi').focus({ preventScroll: true });
-  $('#gf').onsubmit = e => { e.preventDefault(); const r = check($('#gi').value, c.form); satzDone(r.g, r.msg ? `<h3>${r.g ? 'Fast!' : 'Noch nicht.'}</h3><div>${esc(r.msg)}</div>` : null, c.x.fr); };
+  $('#gf').onsubmit = e => { e.preventDefault(); const v = $('#gi').value.trim(); if (!v) { $('#gi').focus(); return; } const whole = gapWhole(v, c.form); let r = whole || check(v, c.form); if (r.g < 2) { const vb = verbOf(c.inf); const k = vb ? [0, 1, 2, 3, 4, 5].find(j => { const f = CONJ.form(vb.v, 'pres', j); return f && f.alts.some(x => base(x).split(' ').pop() === base(c.form)); }) : -1; const ex = vb && k >= 0 ? explainVerb(v, vb.v, 'pres', k) : ''; if (ex) r = { g: r.g, msg: ex }; } satzDone(r.g, r.msg ? `<h3>${r.g === 2 ? 'Richtig!' : r.g ? 'Fast!' : 'Noch nicht.'}</h3><div>${esc(r.msg)}</div>` : null, c.x.fr); };
 }
 function satzFrame() {
   const x = pick(DATA.filter(y => y.r && y.s <= 2));
@@ -2905,6 +2945,8 @@ function showVerb() {
   $$('input[name=vo]').forEach(i => i.onchange = () => { ST.set.vOral = i.value === 'o'; save(); showVerb(); });
   if (!VQ) { $('#vcard').innerHTML = '<div class="card"><div class="empty">Wähle mindestens eine Zeit.</div></div>'; return; }
   const { v, t, k, f } = VQ, key = v.v + '|' + t + '|' + k, r = ST.vb[key];
+  const firstV = !Object.keys(ST.vb).some(kk => kk.startsWith(v.v + '|')) && !(VSEEN[v.v]);
+  if (firstV) { VSEEN[v.v] = 1; $('#vcard').innerHTML = `<div class="card"><div class="qsub">Neues Verb – schau dir zuerst alle Formen an und sprich sie einmal laut.</div><div class="q">${esc(v.v)}</div><div class="small">${esc(v.de)}</div>${conjTable(v.v, true)}<div class="actions"><button class="btn" id="vgo">Verstanden – los</button></div></div>`; $('#vgo').onclick = () => showVerb(); setTimeout(() => sayFirst([0, 1, 2, 3, 4, 5].map(i => (CONJ.form(v.v, 'pres', i) || { alts: [''] }).alts[0]).join(', ')), 300); return; }
   $('#vcard').innerHTML = `<div class="card"><div class="meta"><span><span class="tag ${v.s === 1 ? 's1' : ''}">Stufe ${v.s}</span> ${esc(T.hint)}</span><span>${r ? BOXN[r.b] : 'neu'}</span></div><div class="qsub">${esc(v.de)}</div><div class="q">${esc(CONJ.PRD[k])} · ${esc(v.v)}</div><div style="font:700 20px Rubik,sans-serif;color:var(--red)">${esc(T.de)}</div>
    ${oral ? speakBox('vm') + selfBtns('vs') : `<form id="vf" class="row" style="margin-top:16px;flex-wrap:nowrap"><input type="text" id="vin" lang="fr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="mit oder ohne Pronomen"><button class="btn" type="submit">Prüfen</button></form>`}
    ${oral ? '<p class="note">Gesprochen klingen z. B. je parle, tu parles, il parle gleich. Mündlich zählt der Klang, die Schreibweise übst du schriftlich.</p>' : ''}<div id="vfb"></div><div class="actions"><button class="btn ghost sm" id="vshow">Weiß nicht</button></div></div>`;
@@ -2913,12 +2955,12 @@ function showVerb() {
     const all = [0, 1, 2, 3, 4, 5].map(i => [CONJ.PRD[i], CONJ.form(v.v, t, i)]).filter(a => a[1]);
     const fb = $('#vfb'); fb.className = 'fb ' + (g === 2 ? 'ok' : g === 1 ? 'mid' : 'bad');
     if (msg) sayFirst(frPraise(g));
-    fb.innerHTML = `${msg || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}<div class="ans">${esc(f.text)}</div><details style="margin-top:8px"><summary>Alle Formen (${esc(T.de)})</summary><table>${all.map(a => `<tr><td class="small">${esc(a[0])}</td><td>${esc(a[1].text)}</td><td><button class="btn ghost ico" style="width:40px;height:40px" data-say="${esc(a[1].alts[0])}" aria-label="Vorsprechen">${ICON.spk}</button></td></tr>`).join('')}</table></details><div class="actions">${spkBtns(f.alts[0])}<button class="btn" id="vnext">Weiter</button></div>`;
+    fb.innerHTML = `${msg || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}<div class="ans">${esc(f.text)}</div><details style="margin-top:8px" ${g < 2 || !Object.keys(ST.vb).some(kk => kk.startsWith(v.v + '|') && kk !== key) ? 'open' : ''}><summary>Alle Formen (${esc(T.de)})</summary><table>${all.map(a => `<tr><td class="small">${esc(a[0])}</td><td>${esc(a[1].text)}</td><td><button class="btn ghost ico" style="width:40px;height:40px" data-say="${esc(a[1].alts[0])}" aria-label="Vorsprechen">${ICON.spk}</button></td></tr>`).join('')}</table></details><div class="actions">${spkBtns(f.alts[0])}<button class="btn" id="vnext">Weiter</button></div>`;
     speak(f.alts[0]); $('#vshow').disabled = true; $('#vnext').onclick = () => { if (flowOn() && ((ST.log[today()] || {}).verb || 0) >= VDAY) { sentView = 'satz'; go('sent', 'satz'); } else showVerb(); }; $('#vnext').focus({ preventScroll: true });
   };
   $('#vshow').onclick = () => done(0);
   if (oral) { bindSpeak('vm', said => { const r = oralCheck(f.alts[0], said, true); const any = f.alts.some(a => words(a).map(phon).join(' ') === words(said).map(phon).join(' ')); done(any ? 2 : r.g, any ? '<h3>Klingt wie die richtige Form (laut Transkription)</h3>' : r.html); }); bindSelf('vs', g => done(g, `<h3>Eigene Einschätzung: ${['nicht gewusst', 'unsicher', 'sicher'][g]}</h3>`, 's')); }
-  else { const inp = $('#vin'); inp.focus({ preventScroll: true }); $('#vf').onsubmit = e => { e.preventDefault(); if (inp.disabled) return; inp.disabled = true; const c = check(inp.value, f.text, f.alts, { pron: true }); done(c.g, c.msg ? `<h3>${c.g ? 'Fast!' : 'Noch nicht.'}</h3><div>${esc(c.msg)}</div>` : null); }; }
+  else { const inp = $('#vin'); inp.focus({ preventScroll: true }); $('#vf').onsubmit = e => { e.preventDefault(); if (inp.disabled) return; inp.disabled = true; const c = check(inp.value, f.text, f.alts, { pron: true }); const ex = c.g < 2 ? explainVerb(inp.value, v.v, t, k) : ''; done(c.g, c.msg || ex ? `${praiseHead(c.g, c.g ? 'Fast!' : 'Noch nicht.')}<div>${esc(ex || c.msg)}</div>` : null); }; }
 }
 /* Aussprache: Minimalpaare hören, nachsprechen, eigene Aufnahme */
 let ausI = null, ausN = 0, ausR = 0, ausCur = null;
