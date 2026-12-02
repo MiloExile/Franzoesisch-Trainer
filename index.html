@@ -1721,8 +1721,14 @@ function migrate(s) {
   s.set = s.set || {}; s.log = s.log || {}; s.sim = s.sim || []; s.tr = s.tr || {}; s.vb = s.vb || {}; s.days = s.days || [];
   return s;
 }
-let LOADED = false; // gab es auf diesem Gerät/dieser Adresse schon einen Lernstand?
-try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) { ST = migrate(s); LOADED = true; } } catch (e) {}
+let LOADED = false, LOADBAD = false; // gab es auf diesem Gerät/dieser Adresse schon einen Lernstand?
+// Ein vorhandener, aber unlesbarer Stand wird nie überschrieben, sondern vorher beiseitegelegt (Verlust 2.12.)
+try { const raw = localStorage.getItem(LS); if (raw) { try { const s = JSON.parse(raw); if (s) { ST = migrate(s); LOADED = true; } } catch (e) { LOADBAD = true; try { localStorage.setItem(LS + '-defekt', raw); } catch (e2) {} } } } catch (e) {}
+// Automatische Kopien im Gerät: Stand zu Beginn von heute und vom letzten Lerntag davor
+const SNAP = { cards: s => Object.keys((s && s.p) || {}).length,
+  list() { const o = []; for (const k of ['-tag', '-tag2', '-vorher', '-defekt']) { try { const raw = localStorage.getItem(LS + k); if (!raw) continue; const w = JSON.parse(raw), s = w.state || w; if (SNAP.cards(s)) o.push({ k, d: w.d || (s.t ? dstr(new Date(s.t)) : ''), n: SNAP.cards(s), s }); } catch (e) {} } return o; },
+  take() { try { if (!LOADED || !SNAP.cards(ST)) return; const cur = JSON.parse(localStorage.getItem(LS + '-tag') || 'null'); if (cur && cur.d === today()) return; if (cur && SNAP.cards(cur.state)) localStorage.setItem(LS + '-tag2', JSON.stringify(cur)); localStorage.setItem(LS + '-tag', JSON.stringify({ d: today(), state: Object.assign({}, ST, { undo: null }) })); } catch (e) {} } };
+SNAP.take();
 // Speicher dauerhaft anfordern, damit der Browser den Lernstand nicht bei Platzmangel löscht
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { STPERSIST = p; if (!p) navigator.storage.persist().then(q => { STPERSIST = q; }).catch(() => {}); }).catch(() => {}); } catch (e) {}
 var STPERSIST = null;
@@ -1735,7 +1741,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTAL
 const BAKMARK = '----- SICHERUNG FÜR DIE APP – NICHT VERÄNDERN -----';
 const backupFile = (head) => new File([(head ? head + '\n\n' : 'Französisch-Trainer – Sicherung des Lernstands. Zum Wiederherstellen in der App unter „Eltern & Einstellungen“ → „Lernstand wiederherstellen“ diese Datei auswählen.\n\n') + BAKMARK + '\n' + JSON.stringify({ app: 'fr-trainer', v: 2, saved: new Date().toISOString(), state: Object.assign({}, ST, { undo: null }) })], `franzoesisch-lernstand-${today()}.txt`, { type: 'text/plain' });
 const bakJSON = t => { t = String(t || ''); const i = t.indexOf(BAKMARK); if (i >= 0) t = t.slice(i + BAKMARK.length); const j = t.indexOf('{'); return JSON.parse(j >= 0 ? t.slice(j) : t); };
-const bakDue = () => !ST.bakT || Date.now() - ST.bakT > 6 * DAY;
+const bakDue = () => !ST.bakT || dstr(new Date(ST.bakT)) !== today(); // Sicherungsdatei jeden Lerntag anbieten (Verlust 2.12.)
 // Bericht an die Eltern – mit angehängter Sicherung, wenn das Handy Dateien teilen kann
 // Elternbericht: als lesbarer Text verschicken. Messenger wie WhatsApp verwerfen den Text, sobald eine Datei dabei ist –
 // deshalb Bericht und Sicherungsdatei getrennt (Rückmeldung 30.11.)
@@ -3609,7 +3615,7 @@ function showMore() {
     A.innerHTML = `<div class="panel"><h2>Lernstand sichern</h2><p class="small">Letzte Sicherung: ${ST.bakT ? new Date(ST.bakT).toLocaleString('de-DE') : 'noch nie'}. Sichere mindestens einmal pro Woche – besonders vor einem Gerätewechsel oder wenn du Browserdaten löschst.</p>
      <div class="actions">${dlCap ? '<button class="btn" id="bdl">Als Datei speichern</button>' : ''}<button class="btn ${dlCap ? 'ghost' : ''}" id="bcp">Sicherung kopieren</button></div><p class="small" id="bmsg"></p>
      <textarea id="btx" readonly hidden></textarea></div>
-     <div class="panel"><h2>Lernstand wiederherstellen</h2><p class="small">Datei auswählen oder kopierten Text einfügen. Der aktuelle Stand wird vorher automatisch gemerkt und lässt sich zurückholen.</p><input type="file" accept=".json,.txt,application/json,text/plain" id="bfile"><textarea id="bin" placeholder="Hier die kopierte Sicherung einfügen"></textarea><div class="actions"><button class="btn" id="bimp">Wiederherstellen</button>${ST.undo ? '<button class="btn ghost" id="bundo">Letzte Änderung rückgängig</button>' : ''}</div><p class="small" id="imsg"></p></div>
+     <div class="panel"><h2>Lernstand wiederherstellen</h2><p class="small">Datei auswählen oder kopierten Text einfügen. Der aktuelle Stand wird vorher automatisch gemerkt und lässt sich zurückholen.</p><input type="file" accept=".json,.txt,application/json,text/plain" id="bfile"><textarea id="bin" placeholder="Hier die kopierte Sicherung einfügen"></textarea><div class="actions"><button class="btn" id="bimp">Wiederherstellen</button>${ST.undo ? '<button class="btn ghost" id="bundo">Letzte Änderung rückgängig</button>' : ''}</div><p class="small" id="imsg"></p>${(() => { const L = SNAP.list(); return L.length ? `<h3 style="margin-top:12px">Automatische Kopien auf diesem Gerät</h3>${L.map((c, i) => `<div class="todo" style="grid-template-columns:minmax(0,1fr) auto"><div>${c.k === '-defekt' ? 'Nicht lesbarer Stand' : 'Stand'} ${c.d ? 'vom ' + fmtDate(c.d) : ''} · ${c.n} Wörter</div><button class="btn sm ghost" data-snap="${i}">Zurückholen</button></div>`).join('')}<p class="small">Diese Kopien helfen, wenn in der App etwas schiefgeht. Werden die Browserdaten gelöscht, sind auch sie weg – dafür ist die Sicherungsdatei da.</p>` : ''; })()}</div>
      <div class="panel"><h2>Bilder und Aufnahmen</h2><p class="small">Folienbilder und Sprachaufnahmen liegen nur auf diesem Gerät und sind nicht in der normalen Sicherung. Bei Gerätewechsel oder -verlust gehen sie sonst verloren.</p><div class="actions">${dlCap ? '<button class="btn ghost" id="mdl">Bilder und Aufnahmen als Datei sichern</button>' : ''}<label class="btn ghost">Mediensicherung einlesen<input type="file" accept=".json,application/json" id="mfile" hidden></label><button class="btn ghost" id="mdel">Alle Bilder und Aufnahmen löschen</button></div><p class="small" id="mmsg"></p></div>
      <div class="panel"><h2>Neu anfangen</h2><p class="small">Löscht den ganzen Lernstand. Er lässt sich danach mit „rückgängig“ zurückholen.</p><button class="btn ghost" id="breset">Lernstand zurücksetzen</button> <span class="small" id="rmsg"></span></div>`;
     const mark = () => { ST.bakT = Date.now(); save(); };
@@ -3621,6 +3627,7 @@ function showMore() {
     $('#bcp').onclick = () => { const t = json(); const ta = $('#btx'); ta.value = t; ta.hidden = false; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { mark(); $('#bmsg').textContent = 'In die Zwischenablage kopiert. Füge es z. B. in eine Notiz oder Mail an dich ein.'; }, () => { ta.select(); mark(); $('#bmsg').textContent = 'Markierten Text kopieren und z. B. in einer Notiz speichern.'; }); };
     $('#bfile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => { $('#bin').value = t; }); };
     $('#bimp').onclick = () => { try { const o = bakJSON($('#bin').value); const s = o.state || o; const bad = backupCheck(s); if (bad) { $('#imsg').textContent = 'Diese Sicherung passt nicht: ' + bad + ' Der bisherige Lernstand bleibt erhalten.'; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(s); ST.undo = prev; save(); $('#imsg').textContent = 'Wiederhergestellt.'; showMore(); } catch (e) { $('#imsg').textContent = 'Das ist keine gültige Sicherung.'; } };
+    $$('[data-snap]').forEach(b => b.onclick = () => { const c = SNAP.list()[+b.dataset.snap]; if (!c) return; const bad = backupCheck(c.s); if (bad) { $('#imsg').textContent = 'Diese Kopie ist beschädigt: ' + bad; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(JSON.parse(JSON.stringify(c.s))); ST.undo = prev; LOADED = true; save(); showMore(); toast('Lernstand zurückgeholt.'); });
     if ($('#bundo')) $('#bundo').onclick = () => { try { const cur = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(JSON.parse(ST.undo)); ST.undo = cur; save(); showMore(); } catch (e) {} };
     let arm = false; $('#breset').onclick = () => { if (!arm) { arm = true; $('#rmsg').textContent = 'Wirklich? Nochmal tippen.'; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate({ v: 2, p: {}, vb: {}, set: ST.set, days: [], log: {}, sim: [], tr: {}, t: 0 }); ST.undo = prev; save(); showMore(); };
   } else {
@@ -4720,7 +4727,11 @@ function greetOnOpen() {
   const t0 = Date.now(); speakRaw(t);
   setTimeout(() => { if (TTSSTART >= t0) return; GREETPEND = t; const go1 = () => { document.removeEventListener('pointerdown', go1, true); document.removeEventListener('keydown', go1, true); setTimeout(() => { if (GREETPEND) { const x = GREETPEND; GREETPEND = null; sayFirst(x); } }, 350); }; document.addEventListener('pointerdown', go1, true); document.addEventListener('keydown', go1, true); }, window.__TEST ? 50 : 1500);
 }
-setTimeout(() => { try { if (DATA.length) greetOnOpen(); } catch (e) {} }, window.__TEST ? 0 : 900);
+// Stand leer, aber eine automatische Kopie mit Wörtern vorhanden: gleich anbieten (Verlust 2.12.)
+function snapOffer() { try { if (SNAP.cards(ST)) return false; const c = SNAP.list().sort((a, b) => b.n - a.n)[0]; if (!c) return false;
+  const o = ovShow(`<h2>Lernstand gefunden</h2><p>Auf diesem Gerät liegt eine Kopie deines Lernstands${c.d ? ' vom ' + fmtDate(c.d) : ''} mit ${c.n} Wörtern. Soll die App damit weitermachen?</p><div class="actions" style="justify-content:center"><button class="btn" id="snapYes">Ja, weitermachen</button><button class="btn ghost" id="snapNo">Nein</button></div>`);
+  $('#snapYes').onclick = () => { if (!backupCheck(c.s)) { ST = migrate(JSON.parse(JSON.stringify(c.s))); LOADED = true; save(); } hideOv(); go('today'); toast('Lernstand zurückgeholt.'); }; $('#snapNo').onclick = () => hideOv(); return true; } catch (e) { return false; } }
+setTimeout(() => { try { if (DATA.length && !snapOffer()) greetOnOpen(); } catch (e) {} }, window.__TEST ? 0 : 900);
 
 /* ---------- Navigation und Start ---------- */
 let view = 'today';
