@@ -1669,6 +1669,55 @@ GR.push(
  { id: 'c36', pr: 2, t: 'Mon quartier', g: 'beau, nouveau, vieux', r: 'beau, nouveau, vieux stehen vor dem Nomen. Vor einem männlichen Nomen mit Vokal oder stummem h: bel, nouvel, vieil (un bel appartement). Weiblich: belle, nouvelle, vieille. Plural: beaux, nouveaux, vieux.', x: "Nous habitons dans un {bel|beau} appartement. À côté, il y a un {vieil|vieux} hôtel et une {vieille|vieux} église. Le {nouvel|nouveau} élève s'appelle Hugo. Il a de {beaux|beau} yeux et une {nouvelle|nouveau} copine." }
 );
 
+// Einfache Anwende-Aufgaben für den Anfang (Rückmeldung 3.12.): Alltagsfrage, kurze Musterantwort, Erklärung warum
+const EASYV = { 'être': ['Je suis élève.', 'Ich bin Schüler.'], 'avoir': ["J'ai seize ans.", 'Ich bin 16 Jahre alt.'], 'pouvoir': ['Je peux parler un peu français.', 'Ich kann ein bisschen Französisch sprechen.'], 'vouloir': ['Je veux apprendre le français.', 'Ich will Französisch lernen.'], 'faire': ['Je fais du sport.', 'Ich mache Sport.'], 'aller': ["Je vais à l'école.", 'Ich gehe zur Schule.'], 'aimer': ["J'aime la musique.", 'Ich mag Musik.'], 'parler': ['Je parle allemand.', 'Ich spreche Deutsch.'], 'utiliser': ["J'utilise mon portable.", 'Ich benutze mein Handy.'], 'chercher': ['Je cherche des informations.', 'Ich suche Informationen.'], 'traduire': ['Je traduis un texte.', 'Ich übersetze einen Text.'], 'savoir': ['Je sais nager.', 'Ich kann schwimmen.'], 'venir': ["Je viens d'Allemagne.", 'Ich komme aus Deutschland.'], 'prendre': ['Je prends le bus.', 'Ich nehme den Bus.'], 'devoir': ['Je dois travailler.', 'Ich muss arbeiten.'], 'travailler': ['Je travaille à la maison.', 'Ich arbeite zu Hause.'], 'apprendre': ["J'apprends le français.", 'Ich lerne Französisch.'], 'comprendre': ['Je comprends la question.', 'Ich verstehe die Frage.'], 'penser': ["Je pense que c'est utile.", 'Ich denke, dass das nützlich ist.'], 'trouver': ['Je trouve ça intéressant.', 'Ich finde das interessant.'], 'choisir': ['Je choisis le menu.', 'Ich wähle das Menü.'], 'voir': ['Je vois mes amis.', 'Ich sehe meine Freunde.'], 'dire': ['Je dis bonjour.', 'Ich sage Hallo.'], 'écrire': ["J'écris un message.", 'Ich schreibe eine Nachricht.'], 'lire': ['Je lis un livre.', 'Ich lese ein Buch.'], 'jouer': ['Je joue au foot.', 'Ich spiele Fußball.'], 'manger': ['Je mange une pizza.', 'Ich esse eine Pizza.'], 'habiter': ["J'habite en Allemagne.", 'Ich wohne in Deutschland.'], 'aider': ["J'aide ma mère.", 'Ich helfe meiner Mutter.'], 'demander': ['Je demande le chemin.', 'Ich frage nach dem Weg.'], 'donner': ['Je donne un exemple.', 'Ich gebe ein Beispiel.'], 'mettre': ['Je mets une veste.', 'Ich ziehe eine Jacke an.'], 'partir': ['Je pars à huit heures.', 'Ich gehe um acht Uhr los.'], 'sortir': ['Je sors avec mes amis.', 'Ich gehe mit meinen Freunden aus.'], 'regarder': ['Je regarde un film.', 'Ich schaue einen Film.'], 'écouter': ["J'écoute de la musique.", 'Ich höre Musik.'], 'acheter': ["J'achète du pain.", 'Ich kaufe Brot.'], 'payer': ['Je paie avec ma carte.', 'Ich zahle mit meiner Karte.'], 'expliquer': ["J'explique le problème.", 'Ich erkläre das Problem.'], 'vérifier': ['Je vérifie la réponse.', 'Ich überprüfe die Antwort.'], 'connaître': ['Je connais Mistral.', 'Ich kenne Mistral.'], 'croire': ['Je crois que oui.', 'Ich glaube schon.'], 'préférer': ['Je préfère le sport.', 'Ich mag lieber Sport.'], 'commencer': ['Je commence à huit heures.', 'Ich fange um acht Uhr an.'], 'finir': ['Je finis mes devoirs.', 'Ich mache meine Hausaufgaben fertig.'], 'rester': ['Je reste à la maison.', 'Ich bleibe zu Hause.'], 'passer': ['Je passe un examen.', 'Ich mache eine Prüfung.'], 'créer': ['Je crée une présentation.', 'Ich erstelle eine Präsentation.'], 'poser': ['Je pose une question.', 'Ich stelle eine Frage.'] };
+const EASYP = [ // Wendungen: Muster → Frage, Antwort, Erklärung
+  [/^je voudrais|j'aimerais/i, 'Au café : qu’est-ce que tu voudrais ?', 'Im Café: Was möchtest du?', 'Je voudrais un café, s’il vous plaît.', 'Ich möchte einen Kaffee, bitte.', '„Je voudrais“ ist die höfliche Form von „ich will“. Danach kommt einfach, was du möchtest.'],
+  [/^je n'aime pas/i, 'Qu’est-ce que tu n’aimes pas ?', 'Was magst du nicht?', 'Je n’aime pas le froid.', 'Ich mag die Kälte nicht.', 'Verneinung umschließt das Verb: ne … pas → je n’aime pas. Vor einem Vokal wird ne zu n’.'],
+  [/^j'aime|^j'adore/i, 'Qu’est-ce que tu aimes ?', 'Was magst du?', 'J’aime le sport et la musique.', 'Ich mag Sport und Musik.', 'Wenn du etwas allgemein magst, steht nach „j’aime“ meist le / la / les – auch wo das Deutsche keinen Artikel hat: j’aime la musique.'],
+  [/^je préfère/i, 'Tu préfères le sport ou la musique ?', 'Magst du lieber Sport oder Musik?', 'Je préfère la musique.', 'Ich mag lieber Musik.', '„préférer“ = lieber mögen. Danach wie bei „aimer“ das Nomen mit le / la.'],
+  [/^je m'appelle/i, 'Comment tu t’appelles ?', 'Wie heißt du?', 'Je m’appelle Max.', 'Ich heiße Max.', 'Wörtlich: „Ich nenne mich …“. Nach „je m’appelle“ kommt nur dein Name.'],
+  [/seize ans|^j'ai\b/i, 'Tu as quel âge ?', 'Wie alt bist du?', 'J’ai seize ans.', 'Ich bin 16 Jahre alt.', 'Beim Alter sagt man auf Französisch „haben“: j’ai seize ans – nicht „je suis“.'],
+  [/^j'habite/i, 'Tu habites où ?', 'Wo wohnst du?', 'J’habite en Allemagne, à Stuttgart.', 'Ich wohne in Deutschland, in Stuttgart.', 'Vor Städten steht „à“, vor weiblichen Ländern „en“: à Stuttgart, en Allemagne.'],
+  [/^je suis allemand/i, 'Tu es de quelle nationalité ?', 'Welche Nationalität hast du?', 'Je suis allemand.', 'Ich bin Deutscher.', 'Nationalitäten schreibt man klein; für Mädchen: allemande.'],
+  [/^je suis élève/i, 'Qu’est-ce que tu fais dans la vie ?', 'Was machst du?', 'Je suis élève en dixième.', 'Ich bin Schüler in der 10. Klasse.', 'Bei Berufen und „élève“ steht kein un / une: je suis élève.'],
+  [/^je suis/i, 'Comment tu es ?', 'Wie bist du?', 'Je suis sportif.', 'Ich bin sportlich.', '„je suis“ = ich bin (von être, unregelmäßig).'],
+  [/^on ne peut pas/i, 'Qu’est-ce qu’on ne peut pas faire à l’école ?', 'Was darf man in der Schule nicht?', 'On ne peut pas utiliser son portable.', 'Man darf das Handy nicht benutzen.', 'ne … pas umschließt „peut“, danach kommt das Verb in der Grundform.'],
+  [/^on peut/i, 'Qu’est-ce qu’on peut faire avec Internet ?', 'Was kann man mit dem Internet machen?', 'On peut chercher des informations.', 'Man kann Informationen suchen.', 'Nach „on peut“ steht das zweite Verb in der Grundform (chercher, faire …).'],
+  [/^je pense que|^je trouve que/i, 'Le français, c’est utile ?', 'Ist Französisch nützlich?', 'Je pense que c’est utile.', 'Ich denke, dass es nützlich ist.', 'Nach „je pense que“ kommt ein ganzer Satz – mit normaler Wortstellung, nicht wie im Deutschen ans Ende.'],
+  [/^je peux/i, 'Tu peux m’aider ?', 'Kannst du mir helfen?', 'Oui, je peux t’aider.', 'Ja, ich kann dir helfen.', '„je peux“ (von pouvoir) + Verb in der Grundform.'],
+  [/^parce que/i, 'Pourquoi tu apprends le français ?', 'Warum lernst du Französisch?', 'J’apprends le français parce que c’est utile.', 'Ich lerne Französisch, weil es nützlich ist.', '„parce que“ = weil. Danach normale Wortstellung – das Verb wandert nicht ans Ende.'],
+  [/^mais$/i, 'Tu aimes le sport ?', 'Magst du Sport?', 'J’aime le sport, mais je n’aime pas le foot.', 'Ich mag Sport, aber ich mag Fußball nicht.', '„mais“ = aber. Es verbindet zwei Sätze, davor steht meist ein Komma.'],
+  [/^et$/i, 'Qu’est-ce que tu aimes ?', 'Was magst du?', 'J’aime la musique et le sport.', 'Ich mag Musik und Sport.', '„et“ = und.'],
+  [/^avec$/i, 'Tu vas au cinéma avec qui ?', 'Mit wem gehst du ins Kino?', 'Je vais au cinéma avec mes amis.', 'Ich gehe mit meinen Freunden ins Kino.', '„avec“ = mit.'],
+];
+
+
+// Kartentyp vorsichtig bestimmen – im Zweifel KEIN automatisch gebauter Satz (Analyse IX, 4)
+function cardKind(x) {
+  const f = String(x.fr || '').trim(), fl = f.toLowerCase().replace(/’/g, "'"), n = f.split(/\s+/).length, u = (x.c || '') + ' ' + (x.u || '');
+  if (/[.?!]$/.test(f) || n >= 5 || /,/.test(f)) return 'satz';
+  if (/…|\.\.\./.test(f)) return 'baustein';
+  if (/Begleiter|Pronomen|Zahlen|Kleine Wörter/.test(u) && !/^(le|la|les|un|une|des)\s+\S/.test(fl)) return 'klein';
+  if (/^(le|la|les|un|une|des)\s+[a-zàâçéèêëîïôûùüÿœæ]/.test(fl) && n <= 3 || /^l'[a-zàâçéèêëîïôûùüÿœæ]+$/.test(fl)) return 'nomen';
+  if (/ment$/.test(fl) && n === 1) return 'adverb';
+  if (/Adjektiv/.test(u) && n <= 3 && !/ment$/.test(fl)) return 'adjektiv';
+  return 'anderes';
+}
+function easySit(x) {
+  const f = String(x.fr).trim(), fl = f.toLowerCase().replace(/’/g, "'"), kind = cardKind(x);
+  for (const [re, q, qd, m, md, why] of EASYP) if (re.test(fl)) return { fr: q, de: qd, model: m, mde: md, why, p: 'Alltag' };
+  if (kind === 'satz') return { fr: 'Dis cette phrase à voix haute – sans la lire.', de: 'Sag diesen Satz laut – möglichst ohne abzulesen.', model: f, mde: x.de, why: 'Ganze Sätze lernst du am besten als Block: laut sprechen, bis sie ohne Ablesen kommen.', p: 'Alltag' };
+  const vb = typeof verbOf === 'function' ? verbOf(f) : null;
+  if (vb) { const e = EASYV[vb.v]; const je = (CONJ.form(vb.v, 'pres', 0) || { text: 'je …' }).text;
+    return { fr: 'Parle de toi : qu’est-ce que tu fais ? Qu’est-ce que tu peux ou veux faire ?', de: 'Erzähl von dir: Was machst du? Was kannst oder willst du?', model: e ? e[0] : '', mde: e ? e[1] : '', why: `Mit „je“ brauchst du die ich-Form: ${je}${CONJ.irr(vb.v) ? ' – unregelmäßig, also auswendig lernen' : ''}. Danach kommt, was du machst.`, p: 'Alltag', verb: vb.v }; }
+  if (kind === 'nomen') { const def = /^(le|la|les|l')/.test(fl), fem = /^(la|une)\s/.test(fl), pl = /^(les|des)\s/.test(fl);
+    return { fr: def ? 'Qu’est-ce que tu aimes ?' : 'Qu’est-ce que c’est ?', de: def ? 'Was magst du?' : 'Was ist das?', model: def ? `J'aime ${f}.` : (pl ? `Ce sont ${f}.` : `C'est ${f}.`), mde: def ? `Ich mag ${x.de}.` : `Das ${pl ? 'sind' : 'ist'} ${x.de}.`, why: `Lerne das Nomen immer mit Begleiter: ${f} – ${pl ? 'Mehrzahl' : fem ? 'weiblich' : /^l'/.test(fl) ? 'vor einem Vokal verkürzt (l’), das Geschlecht steht im Wörterbuch' : 'männlich'}.`, p: 'Alltag' }; }
+  if (kind === 'adjektiv') { const a = f.replace(/\s*\/.*$/, '').replace(/\(e\)$/, '');
+    return { fr: 'Comment tu trouves le français ?', de: 'Wie findest du Französisch?', model: `C'est ${a}.`, mde: `Das ist ${x.de}.`, why: '„C’est“ + Adjektiv allein (ohne Nomen) steht in der Grundform: c’est utile. Mit einem Nomen wird angeglichen: c’est une bonne idée.', p: 'Alltag' }; }
+  return null; // Adverbien, kleine Wörter, Unklares: keine automatisch gebaute Musterantwort
+}
+
 </script>
 <script>
 {
@@ -1725,9 +1774,9 @@ let LOADED = false, LOADBAD = false; // gab es auf diesem Gerät/dieser Adresse 
 // Ein vorhandener, aber unlesbarer Stand wird nie überschrieben, sondern vorher beiseitegelegt (Verlust 2.12.)
 try { const raw = localStorage.getItem(LS); if (raw) { try { const s = JSON.parse(raw); if (s) { ST = migrate(s); LOADED = true; } } catch (e) { LOADBAD = true; try { localStorage.setItem(LS + '-defekt', raw); } catch (e2) {} } } } catch (e) {}
 // Automatische Kopien im Gerät: Stand zu Beginn von heute und vom letzten Lerntag davor
-const SNAP = { cards: s => Object.keys((s && s.p) || {}).length,
-  list() { const o = []; for (const k of ['-tag', '-tag2', '-vorher', '-defekt']) { try { const raw = localStorage.getItem(LS + k); if (!raw) continue; const w = JSON.parse(raw), s = w.state || w; if (SNAP.cards(s)) o.push({ k, d: w.d || (s.t ? dstr(new Date(s.t)) : ''), n: SNAP.cards(s), s }); } catch (e) {} } return o; },
-  take() { try { if (!LOADED || !SNAP.cards(ST)) return; const cur = JSON.parse(localStorage.getItem(LS + '-tag') || 'null'); if (cur && cur.d === today()) return; if (cur && SNAP.cards(cur.state)) localStorage.setItem(LS + '-tag2', JSON.stringify(cur)); localStorage.setItem(LS + '-tag', JSON.stringify({ d: today(), state: Object.assign({}, ST, { undo: null }) })); } catch (e) {} } };
+const SNAP = { cards: s => Object.keys((s && s.p) || {}).length + Object.keys((s && s.log) || {}).length + ((s && s.sim) || []).length, /* Wörter + Lerntage + Simulationen */
+  list() { const o = []; for (const k of ['-ende', '-tag', '-tag2', '-vorher', '-defekt']) { try { const raw = localStorage.getItem(LS + k); if (!raw) continue; const w = JSON.parse(raw), s = w.state || w; if (SNAP.cards(s)) o.push({ k, d: w.d || (s.t ? dstr(new Date(s.t)) : ''), n: SNAP.cards(s), s }); } catch (e) {} } return o; },
+  take(force) { try { if (!SNAP.cards(ST)) return; if (force) { localStorage.setItem(LS + '-ende', JSON.stringify({ d: today(), state: Object.assign({}, ST, { undo: null }) })); return; } if (!LOADED) return; const cur = JSON.parse(localStorage.getItem(LS + '-tag') || 'null'); if (cur && cur.d === today()) return; if (cur && SNAP.cards(cur.state)) localStorage.setItem(LS + '-tag2', JSON.stringify(cur)); localStorage.setItem(LS + '-tag', JSON.stringify({ d: today(), state: Object.assign({}, ST, { undo: null }) })); } catch (e) {} } };
 SNAP.take();
 // Speicher dauerhaft anfordern, damit der Browser den Lernstand nicht bei Platzmangel löscht
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { STPERSIST = p; if (!p) navigator.storage.persist().then(q => { STPERSIST = q; }).catch(() => {}); }).catch(() => {}); } catch (e) {}
@@ -1740,6 +1789,10 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTAL
 // Sicherungsdatei: oben lesbar für Menschen, darunter die Daten für die App (Import liest ab der Markierung)
 const BAKMARK = '----- SICHERUNG FÜR DIE APP – NICHT VERÄNDERN -----';
 const backupFile = (head) => new File([(head ? head + '\n\n' : 'Französisch-Trainer – Sicherung des Lernstands. Zum Wiederherstellen in der App unter „Eltern & Einstellungen“ → „Lernstand wiederherstellen“ diese Datei auswählen.\n\n') + BAKMARK + '\n' + JSON.stringify({ app: 'fr-trainer', v: 2, saved: new Date().toISOString(), state: Object.assign({}, ST, { undo: null }) })], `franzoesisch-lernstand-${today()}.txt`, { type: 'text/plain' });
+// Sicherung als kompakter Code direkt in der Elternnachricht: ein Klick = Bericht + Sicherung (Rückmeldung 3.12.)
+const b64u = { enc: u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, dec: t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; } };
+async function packState() { try { if (typeof CompressionStream === 'undefined') return null; const raw = new TextEncoder().encode(JSON.stringify({ app: 'fr-trainer', v: 2, saved: new Date().toISOString(), state: Object.assign({}, ST, { undo: null }) })); const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'FRB1:' + b64u.enc(new Uint8Array(buf)); } catch (e) { return null; } }
+async function bakParse(t) { t = String(t || ''); const m = t.match(/FRB1:([A-Za-z0-9_-]+)/); if (m) { const buf = await new Response(new Blob([b64u.dec(m[1])]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); return JSON.parse(new TextDecoder().decode(buf)); } return bakJSON(t); }
 const bakJSON = t => { t = String(t || ''); const i = t.indexOf(BAKMARK); if (i >= 0) t = t.slice(i + BAKMARK.length); const j = t.indexOf('{'); return JSON.parse(j >= 0 ? t.slice(j) : t); };
 const bakDue = () => !ST.bakT || dstr(new Date(ST.bakT)) !== today(); // Sicherungsdatei jeden Lerntag anbieten (Verlust 2.12.)
 // Bericht an die Eltern – mit angehängter Sicherung, wenn das Handy Dateien teilen kann
@@ -1749,8 +1802,8 @@ async function sendReport(out) {
   const msg = await reportMsg();
   try { if (navigator.clipboard) await navigator.clipboard.writeText(msg); } catch (e) {}
   const bakBtn = () => { if (!out) return; out.insertAdjacentHTML('beforeend', '<div class="actions" style="justify-content:center"><button class="btn ghost sm" id="bakSend">Sicherungsdatei extra senden</button></div>'); $('#bakSend').onclick = () => sendBackup(out, msg); };
-  if (navigator.share) { try { await navigator.share({ text: msg, title: 'Französisch-Trainer' }); logAct('report'); if (out) out.textContent = 'Bericht geschickt.'; if (bakDue()) bakBtn(); return; } catch (e) { if (e && e.name === 'AbortError') { if (out) out.textContent = 'Nicht geschickt.'; return; } } }
-  if (out) { out.innerHTML = `<textarea readonly style="width:100%;min-height:90px">${esc(msg)}</textarea><br>Text markieren, kopieren und schicken.`; bakBtn(); }
+  if (navigator.share) { try { await navigator.share({ text: msg, title: 'Französisch-Trainer' }); logAct('report'); if (REPPACK) { ST.bakT = Date.now(); save(); } if (out) out.textContent = REPPACK ? 'Bericht mit Sicherung geschickt.' : 'Bericht geschickt.'; if (!REPPACK && bakDue()) bakBtn(); return; } catch (e) { if (e && e.name === 'AbortError') { if (out) out.textContent = 'Nicht geschickt.'; return; } } }
+  if (out) { out.innerHTML = `<textarea readonly style="width:100%;min-height:90px">${esc(msg)}</textarea><br>Text markieren, kopieren und schicken.`; if (!REPPACK) bakBtn(); }
 }
 async function sendBackup(out, head) {
   let f = null; try { f = backupFile(head ? 'Bericht:\n' + head : ''); } catch (e) {}
@@ -2340,7 +2393,8 @@ function startRound(fresh0) {
   const nN = Math.min(pl.newToday, ST.set.roundNew || 10), FI = focusIds();
   // Nachtraining zuerst: was in Simulation oder Rückfragen gefehlt hat, kommt als erstes neu dran
   const fpool = DATA.filter(x => FI.has(x.id) && !seen(x.id) && !items.includes(x));
-  const fresh = fpool.concat(items.filter(x => !seen(x.id))).sort((a, b) => (FI.has(b.id) ? 1 : 0) - (FI.has(a.id) ? 1 : 0) || a.o - b.o).slice(0, Math.max(nN, Math.min(3, DATA.filter(x => FI.has(x.id) && !seen(x.id)).length)));
+  const nm0 = ST.set.newMode || 'auto', introOK = !oralDone(today()) && (nm0 === 'auto' || +nm0 > 0); /* Nachtraining: nicht bei „0 neue Karten“ und nicht nach der mündlichen Prüfung; im Endspurt als gekennzeichnete Ausnahme (Analyse IX, 6.2) */
+  const fresh = fpool.concat(items.filter(x => !seen(x.id))).sort((a, b) => (FI.has(b.id) ? 1 : 0) - (FI.has(a.id) ? 1 : 0) || a.o - b.o).slice(0, Math.max(nN, introOK ? Math.min(3, DATA.filter(x => FI.has(x.id) && !seen(x.id)).length) : 0));
   const ends = [];
   fresh.forEach((x, i) => {
     const pos = Math.min(tasks.length, i * 3);
@@ -2401,7 +2455,7 @@ const linksHTML = x => (x.l && x.l.length) ? `<div class="note"><b>So kommt es i
 const extraHTML = x => `${x.n ? `<div class="small">ich-Form: ${esc(x.n)}</div>` : ''}${x.r ? `<div class="note"><b>So geht es weiter:</b> ${esc(x.r)}</div>` : ''}${x.a ? `<div class="note"><b>Einfache Antwort:</b> ${esc(x.a)}</div>` : ''}`;
 function introCard(A, x) {
   A.innerHTML = rprog() + `<div class="card">${metaW(x, 'Neu: sehen, hören, nachsprechen')}<div class="q">${esc(x.fr)}</div>${pron(x)}<div style="margin-top:10px;font-size:19px">${esc(x.de)}</div>${extraHTML(x)}${linksHTML(x)}
-   <div class="actions">${spkBtns(x.fr)}</div><p class="small">Hör genau hin und sprich es zweimal laut nach. Gleich fragt die App es ohne Hilfe ab.</p>${verbOf(x.fr) ? conjTable(verbOf(x.fr).v, CONJ.irr(verbOf(x.fr).v)) : ''}<div class="actions"><button class="btn" id="go">Laut nachgesprochen – weiter</button>${RQ[RI] && RQ[RI].re ? '' : '<button class="btn ghost" id="know">Kann ich schon ›</button>'}</div></div>`;
+   <div class="actions">${spkBtns(x.fr)}</div>${focusIds().has(x.id) && !plan().newToday ? '<div class="note"><b>Ausnahme:</b> Diese Wendung hat dir in einer Simulation oder Rückfrage gefehlt – deshalb kommt sie jetzt noch dazu, obwohl heute keine neuen Wörter geplant sind.</div>' : ''}<p class="small">Hör genau hin und sprich es zweimal laut nach. Gleich fragt die App es ohne Hilfe ab.</p>${verbOfAny(x.fr) ? conjTable(verbOfAny(x.fr).v, true) : ''}<div class="actions"><button class="btn" id="go">Laut nachgesprochen – weiter</button>${RQ[RI] && RQ[RI].re ? '' : '<button class="btn ghost" id="know">Kann ich schon ›</button>'}</div></div>`;
   if (ST.set.auto !== false) speak(x.fr);
   $('#go').onclick = () => { timeTask(); if (!(RQ[RI] && RQ[RI].re)) introduce(x.id); RI++; showRound(); };
   // „Kann ich schon“: gleich ohne Hilfe abfragen; richtig = Karte rückt weiter, falsch = Einführung kommt sofort (Gesamtkonzept 30.11.)
@@ -2463,7 +2517,7 @@ function feedback(x, sk, g, msg, diff, src, t, html) {
   $$('#wordArea .card button:not([data-say])').forEach(b => { if (!b.closest('#fb')) b.disabled = true; });
   const fb = $('#fb'); fb.className = 'fb ' + (g === 2 ? 'ok' : g === 1 ? 'mid' : 'bad');
   if (html) sayFirst(frPraise(g));
-  fb.innerHTML = `${html || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}${msg ? `<div>${esc(msg)}</div>` : ''}<div class="ans">${esc(x.fr)}</div>${pron(x)}<div class="small">${esc(x.de)}</div>${diff ? `<div class="diff small" style="margin-top:6px">Vergleich: ${diff}</div>` : ''}${extraHTML(x)}${g === 2 && sk !== 'rec' ? linksHTML(x) : ''}<div class="actions">${spkBtns(x.fr)}<button class="btn" id="next">Weiter</button></div>`;
+  fb.innerHTML = `${html || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}${msg ? `<div>${esc(msg)}</div>` : ''}<div class="ans">${esc(x.fr)}</div>${pron(x)}<div class="small">${esc(x.de)}</div>${diff ? `<div class="diff small" style="margin-top:6px">Vergleich: ${diff}</div>` : ''}${extraHTML(x)}${explainCard(x)}${linksHTML(x)}<div class="actions">${spkBtns(x.fr)}<button class="btn" id="next">Weiter</button></div>`;
   if (ST.set.auto !== false) speak(x.fr);
   const nb = $('#next'); nb.focus({ preventScroll: true }); nb.onclick = () => { RI++; showRound(); };
 }
@@ -2474,17 +2528,21 @@ function applyCandidates(items) {
 }
 const SITU = () => CHAINS.flatMap(c => c.q.map(q => ({ fr: q.fr, de: q.de, p: c.p })));
 const keyWords = x => words(x.fr.replace(/\([^)]*\)/g, '').replace(/\.\.\.|…/g, '')).filter(w => w.length > 2 && !STOP.has(w));
+// Anfang: einfache Alltagsfrage passend zur Wendung; Prüferfragen zur KI erst, wenn genug Wörter sicher sind (Rückmeldung 3.12.)
+const easyMode = () => { try { return plan().phase === 'P1' || DATA.filter(y => seen(y.id)).length < 200; } catch (e) { return true; } };
 function applyCard(A, x) {
-  const kw = keyWords(x); const S = SITU(); const K = KNOWN(); const S2 = S.filter(q => knownRatio(q.fr, K) >= 0.6); if (S2.length) S.splice(0, S.length, ...S2); const rel = S.filter(q => kw.some(k => words(q.fr).includes(k))); const sit = rel.length && Math.random() < .5 ? rel[Math.floor(Math.random() * rel.length)] : S[Math.floor(Math.random() * S.length)];
+  const kw = keyWords(x); let sit = easyMode() ? easySit(x) : null;
+  if (!sit) { const S = SITU(); const K = KNOWN(); const S2 = S.filter(q => knownRatio(q.fr, K) >= 0.8); if (S2.length) S.splice(0, S.length, ...S2); const rel = S.filter(q => kw.some(k => words(q.fr).includes(k))); sit = rel.length && Math.random() < .5 ? rel[Math.floor(Math.random() * rel.length)] : S[Math.floor(Math.random() * S.length)]; if (easyMode() && !rel.length) sit = { fr: 'Dis une phrase simple avec ce mot.', de: 'Sag einen einfachen Satz mit diesem Wort.', p: 'Alltag', model: (x.l || []).map(i => BYID[i]).filter(p => p && words(p.fr).length <= 8).map(p => p.fr)[0] || '', mde: '' }; }
   CUR = { t: Date.now(), kind: 'task', xk: x.k };
   A.innerHTML = rprog() + `<div class="card">${metaW(x, 'Anwenden: neue Situation')}<div class="qsub">Der Prüfer fragt (${esc(sit.p)}):</div><div class="row" style="gap:12px;align-items:flex-start"><div class="q" style="flex:1">${esc(sit.fr)}</div>${spkBtns(sit.fr)}</div><div class="small">${esc(sit.de)}</div>
    <div class="note"><b>Antworte in 1–2 Sätzen und benutze dabei:</b> ${esc(x.fr)} <span class="small">– ${esc(x.de)}</span></div>
    ${speakBox('ap')}<div class="actions"><button class="btn ghost sm" id="apNo">Nur laut gesprochen</button></div><div id="fb"></div></div>`;
   speak(sit.fr, false, true);
+  const vb = verbOf(x.fr) || (words(x.fr).length <= 3 ? verbOfAny(x.fr) : null), vforms = new Set(); /* nur Verbkarten und kurze Wendungen – nicht jedes Verb in einem langen Satz */ if (vb) { CONJ.TENSES.forEach(T => [0, 1, 2, 3, 4, 5].forEach(k => { const f = CONJ.form(vb.v, T.id, k); if (f) f.alts.forEach(a => words(a).forEach(w => vforms.add(w))); })); const AUX = { avoir: ['ai', 'as', 'a', 'avons', 'avez', 'ont'], 'être': ['suis', 'es', 'est', 'sommes', 'etes', 'êtes', 'sont'], aller: ['vais', 'vas', 'va', 'allons', 'allez', 'vont'] }; ['je', 'j', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles', 'me', 'te', 'se', 'm', 't', 's'].forEach(w => vforms.delete(w)); Object.entries(AUX).forEach(([v, l]) => { if (v !== vb.v) l.forEach(w => vforms.delete(w)); }); }
   const done = said => {
-    timeTask(); const ws = words(said || ''); const used = kw.length ? kw.filter(k => ws.some(w => w === k || lev(w, k) <= (k.length > 6 ? 2 : 1))).length / kw.length : 0;
+    timeTask(); const ws = words(said || ''); let used = kw.length ? kw.filter(k => ws.some(w => w === k || lev(w, k) <= (k.length > 6 ? 2 : 1))).length / kw.length : 0; if (vb && ws.some(w => vforms.has(w))) used = Math.max(used, 1); /* richtige konjugierte Form zählt (je suis = être) (Analyse IX, 4.3) */
     const fb = $('#fb'); fb.className = 'fb ' + (used >= .6 ? 'ok' : 'mid');
-    fb.innerHTML = `<h3>${used >= .6 ? 'Wendung benutzt!' : said ? 'Die Wendung fehlt noch oder ist anders.' : 'Laut gesprochen?'}</h3>${said ? `<div class="small">Verstanden: ${esc(said)}</div>` : ''}<div class="small">Hat deine Antwort die Frage beantwortet (auch mit anderen Worten)? Schätze selbst ein:</div>${selfBtns('apS')}`;
+    fb.innerHTML = `<h3>${used >= .6 ? 'Wendung benutzt!' : said ? 'Die Wendung fehlt noch oder ist anders.' : 'Laut gesprochen?'}</h3>${said ? `<div class="small">Verstanden: ${esc(said)}</div>` : ''}${sit.model ? `<div class="note"><b>So könnte eine einfache Antwort aussehen:</b><div class="row" style="margin-top:4px"><button class="btn ghost ico" style="width:36px;height:36px" data-say="${esc(sit.model)}" aria-label="Vorsprechen">${ICON.spk}</button><b>${esc(sit.model)}</b></div>${sit.mde ? `<div class="small">${esc(sit.mde)}</div>` : ''}${sit.why ? `<div style="margin-top:6px"><b>Warum so?</b> ${esc(sit.why)}</div>` : ''}</div>` : ''}${sit.verb ? conjTable(sit.verb, true) : ''}<div class="small">Hat deine Antwort die Frage beantwortet (auch mit anderen Worten)? Schätze selbst ein:</div>${selfBtns('apS')}`;
     bindSelf('apS', g => { const e = P(x.id); const a = e.ap = e.ap || { n: 0, ok: 0 }; a.n++; a.l = Date.now(); const usedW = !!said && used >= .6, task = g === 2, ok = task && (usedW || !said); if (usedW && task) a.ok++; else if (ok) a.self = (a.self || 0) + 1; /* „Nur laut gesprochen“ = Übung erledigt, aber kein erkannter Einsatz der Zielwendung (Gesamtprüfung VII, 3) */ const T = ST.tf = ST.tf || { n: 0, ok: 0 }; T.n++; if (ok) T.ok++; T.task = (T.task || 0) + (task ? 1 : 0); if (task && said && !usedW) toast('Aufgabe bewältigt – mit eigenen Worten. Die Zielwendung übst du beim nächsten Mal.'); if (g === 0) gradeSk(x.id, 'speak', 1, 's'); logAct('tasks'); save(); ok ? RS.r++ : RS.w++; RI++; showRound(); });
   };
   bindSpeak('ap', done);
@@ -2644,7 +2702,7 @@ function dayStatus(d) {
   const items = mix.filter(m => m[0] !== 'place' || !ST.placeDone || (L.place || 0) > 0).map(([k, n, f]) => ({ k, n, f, plan: Math.round(tm * f), used: Math.round(T_(L, ...AREAK[k]) / 60), done: !!DONE[k](L, tm * f * 60) }));
   const min = Math.round((L.sec || 0) / 60), tmin = tm;
   // Wochenauftrag zählt erst am Sonntag als versäumt – vorher ist er nur offen
-  items.forEach(i => { if (i.k === 'real' && !i.done && new Date(d + 'T12:00:00').getDay() !== 0) { i.opt = true; i.n += ' – bis Sonntag'; } });
+  items.forEach(i => { if (i.k === 'real' && !i.done && [1, 2, 3, 4].includes(new Date(d + 'T12:00:00').getDay())) { i.opt = true; i.n += ' – bis Freitag'; } /* Mo–Do freiwillig vorziehen, ab Freitag fest eingeplant, falls noch offen (Analyse IX, 13) */ });
   { const sk = (ST.log[d] || {}).skp || []; items.forEach(i => { if (!i.done && sk.includes(i.k)) i.skp = true; }); } /* bewusst ausgelassen (Analyse VIII, 14.2) */
   const req = items.filter(i => !i.opt);
   return { d, items, done: req.filter(i => i.done).length, total: req.length, min, tmin, L };
@@ -2768,13 +2826,27 @@ const LV = [[1, 'Satzteile ordnen'], [2, 'Lücke füllen'], [3, 'Verb einsetzen'
 // im Tagesprogramm: Schwierigkeitsgrad automatisch – erlaubte Grade je Phase, der am wenigsten geübte zuerst
 // Konjugation auf einen Blick (neues Verb; Gesamtrückmeldung 1.12.)
 function verbOf(fr) { const f = String(fr || '').split(' / ')[0].trim(); return (typeof VERBS !== 'undefined' ? VERBS : []).find(v => v.v === f) || null; }
+// Verb auch in gebeugten Wendungen erkennen: „je peux“, „On peut…“, „Je suis…“
+let VFORMS = null;
+function verbOfAny(fr) { const v0 = verbOf(fr); if (v0) return v0; try {
+  if (!VFORMS) { VFORMS = {}; (typeof VERBS !== 'undefined' ? VERBS : []).forEach(v => [0, 1, 2, 3, 4, 5].forEach(k => { const f = CONJ.form(v.v, 'pres', k); if (f) f.alts.forEach(a => { const w = base(a).split(/[\s']+/).pop(); if (w && w.length > 1 && !VFORMS[w]) VFORMS[w] = v; }); })); }
+  const ws = base(String(fr).split(' / ')[0]).replace(/…/g, '').split(/[\s']+/).filter(Boolean); if (ws.length > 4) return null; for (const w of ws) if (VFORMS[w]) return VFORMS[w]; } catch (e) {} return null; }
+// ausführliche Erklärung nach jeder Wort-Antwort (richtig oder falsch): warum es so heißt
+function explainCard(x) { try {
+  const parts = [], f = String(x.fr).trim(), fl = f.toLowerCase().replace(/’/g, "'");
+  const art = cardKind(x) === 'nomen'; if (art) parts.push(`<b>Begleiter:</b> ${esc(f)} ist ${/^(les|des)\b/.test(fl) ? 'Mehrzahl' : /^(la|une)\b/.test(fl) ? 'weiblich (la / une)' : /^l'/.test(fl) ? 'vor einem Vokal verkürzt (l’) – Geschlecht mitlernen' : 'männlich (le / un)'}. Nomen immer mit Begleiter lernen.`);
+  if (typeof EASYP !== 'undefined') for (const e of EASYP) if (e[0].test(fl)) { parts.push(`<b>Warum so?</b> ${esc(e[5])} <div class="small">Beispiel: <b>${esc(e[3])}</b> – ${esc(e[4])}</div>`); break; }
+  if (cardKind(x) === 'adjektiv' && (/\(e\)$/.test(f) || /^\S+ \/ \S+$/.test(f))) parts.push('<b>Männlich / weiblich:</b> Bei vielen Adjektiven bekommt die weibliche Form ein -e: grand → grande. Es gibt aber Ausnahmen (beau → belle).');
+  const vb = verbOfAny(f); const tab = vb ? conjTable(vb.v, true) : '';
+  return (parts.length ? `<div class="note">${parts.join('<div style="margin-top:6px"></div>')}</div>` : '') + tab;
+} catch (e) { return ''; } }
 function conjTable(vv, open) {
   try {
     const pres = [0, 1, 2, 3, 4, 5].map(k => CONJ.form(vv, 'pres', k)).filter(Boolean), pc = CONJ.form(vv, 'pc', 0), fu = CONJ.form(vv, 'fut', 0), ir = CONJ.irr(vv);
     if (pres.length < 6) return '';
     return `<details class="conjBox" ${open ? 'open' : ''} style="margin-top:12px"><summary><b>Konjugation von „${esc(vv)}“</b>${ir ? ' · <span style="color:var(--red)">unregelmäßig</span>' : ''}</summary>
      <table style="margin-top:6px">${pres.map((f, k) => `<tr><td class="small">${esc(CONJ.PRD[k])}</td><td><b>${esc(f.text)}</b></td><td><button class="btn ghost ico" style="width:38px;height:38px" data-say="${esc(f.alts[0])}" aria-label="Vorsprechen">${ICON.spk}</button></td></tr>`).join('')}</table>
-     <div class="small" style="margin-top:6px">${pc ? `Vergangenheit: <b>${esc(pc.text)}</b>` : ''}${fu ? ` · Zukunft: <b>${esc(fu.text)}</b>` : ''}</div>
+     ${pc || fu ? `<details style="margin-top:6px"><summary class="small">Weitere Zeiten</summary><div class="small">${pc ? `Vergangenheit: <b>${esc(pc.text)}</b>` : ''}${fu ? ` · Zukunft: <b>${esc(fu.text)}</b>` : ''}</div></details>` : ''}
      ${ir ? '<div class="small">Unregelmäßig heißt: Diese Formen muss man auswendig lernen – am besten laut, alle sechs hintereinander.</div>' : '<div class="small">Regelmäßig: Die anderen Verben mit derselben Endung gehen genauso.</div>'}</details>`;
   } catch (e) { return ''; }
 }
@@ -2961,7 +3033,7 @@ function showVerb() {
     const all = [0, 1, 2, 3, 4, 5].map(i => [CONJ.PRD[i], CONJ.form(v.v, t, i)]).filter(a => a[1]);
     const fb = $('#vfb'); fb.className = 'fb ' + (g === 2 ? 'ok' : g === 1 ? 'mid' : 'bad');
     if (msg) sayFirst(frPraise(g));
-    fb.innerHTML = `${msg || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}<div class="ans">${esc(f.text)}</div><details style="margin-top:8px" ${g < 2 || !Object.keys(ST.vb).some(kk => kk.startsWith(v.v + '|') && kk !== key) ? 'open' : ''}><summary>Alle Formen (${esc(T.de)})</summary><table>${all.map(a => `<tr><td class="small">${esc(a[0])}</td><td>${esc(a[1].text)}</td><td><button class="btn ghost ico" style="width:40px;height:40px" data-say="${esc(a[1].alts[0])}" aria-label="Vorsprechen">${ICON.spk}</button></td></tr>`).join('')}</table></details><div class="actions">${spkBtns(f.alts[0])}<button class="btn" id="vnext">Weiter</button></div>`;
+    fb.innerHTML = `${msg || praiseHead(g, g === 2 ? 'Richtig!' : g === 1 ? 'Fast!' : 'Noch nicht.')}<div class="ans">${esc(f.text)}</div><details style="margin-top:8px" open><summary>Alle Formen (${esc(T.de)})</summary><table>${all.map(a => `<tr><td class="small">${esc(a[0])}</td><td>${esc(a[1].text)}</td><td><button class="btn ghost ico" style="width:40px;height:40px" data-say="${esc(a[1].alts[0])}" aria-label="Vorsprechen">${ICON.spk}</button></td></tr>`).join('')}</table></details><div class="actions">${spkBtns(f.alts[0])}<button class="btn" id="vnext">Weiter</button></div>`;
     speak(f.alts[0]); $('#vshow').disabled = true; $('#vnext').onclick = () => { if (flowOn() && ((ST.log[today()] || {}).verb || 0) >= VDAY) { sentView = 'satz'; go('sent', 'satz'); } else showVerb(); }; $('#vnext').focus({ preventScroll: true });
   };
   $('#vshow').onclick = () => done(0);
@@ -3626,7 +3698,7 @@ function showMore() {
     if (dlCap) $('#bdl').onclick = () => { dlCap.save({ filename: `franzoesisch-lernstand-${today()}.json`, data: json() }).then(() => { mark(); $('#bmsg').textContent = 'Gespeichert.'; }, () => { $('#bmsg').textContent = 'Nicht gespeichert – nutze „Sicherung kopieren“.'; }); };
     $('#bcp').onclick = () => { const t = json(); const ta = $('#btx'); ta.value = t; ta.hidden = false; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { mark(); $('#bmsg').textContent = 'In die Zwischenablage kopiert. Füge es z. B. in eine Notiz oder Mail an dich ein.'; }, () => { ta.select(); mark(); $('#bmsg').textContent = 'Markierten Text kopieren und z. B. in einer Notiz speichern.'; }); };
     $('#bfile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => { $('#bin').value = t; }); };
-    $('#bimp').onclick = () => { try { const o = bakJSON($('#bin').value); const s = o.state || o; const bad = backupCheck(s); if (bad) { $('#imsg').textContent = 'Diese Sicherung passt nicht: ' + bad + ' Der bisherige Lernstand bleibt erhalten.'; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(s); ST.undo = prev; save(); $('#imsg').textContent = 'Wiederhergestellt.'; showMore(); } catch (e) { $('#imsg').textContent = 'Das ist keine gültige Sicherung.'; } };
+    $('#bimp').onclick = async () => { try { const o = await bakParse($('#bin').value); const s = o.state || o; const bad = backupCheck(s); if (bad) { $('#imsg').textContent = 'Diese Sicherung passt nicht: ' + bad + ' Der bisherige Lernstand bleibt erhalten.'; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(s); ST.undo = prev; save(); $('#imsg').textContent = 'Wiederhergestellt.'; showMore(); } catch (e) { $('#imsg').textContent = 'Das ist keine gültige Sicherung.'; } };
     $$('[data-snap]').forEach(b => b.onclick = () => { const c = SNAP.list()[+b.dataset.snap]; if (!c) return; const bad = backupCheck(c.s); if (bad) { $('#imsg').textContent = 'Diese Kopie ist beschädigt: ' + bad; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(JSON.parse(JSON.stringify(c.s))); ST.undo = prev; LOADED = true; save(); showMore(); toast('Lernstand zurückgeholt.'); });
     if ($('#bundo')) $('#bundo').onclick = () => { try { const cur = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate(JSON.parse(ST.undo)); ST.undo = cur; save(); showMore(); } catch (e) {} };
     let arm = false; $('#breset').onclick = () => { if (!arm) { arm = true; $('#rmsg').textContent = 'Wirklich? Nochmal tippen.'; return; } const prev = JSON.stringify(Object.assign({}, ST, { undo: null })); ST = migrate({ v: 2, p: {}, vb: {}, set: ST.set, days: [], log: {}, sim: [], tr: {}, t: 0 }); ST.undo = prev; save(); showMore(); };
@@ -3648,6 +3720,13 @@ function backupCheck(s) {
   if (s.t && s.t > Date.now() + 2 * DAY) return 'das Datum liegt in der Zukunft.';
   { const lists = new Set(['days', 'sim', 'ans', 'fb', 'fch', 'focus', 'kt', 'retry', 'talk'].concat(Object.keys(ST || {}).filter(k => Array.isArray(ST[k])))); for (const k of lists) if (s[k] != null && !Array.isArray(s[k])) return `der Teil „${k}“ hat ein falsches Format.`; } /* vollständige Formatprüfung vor dem Import (Analyse VIII, 16.1) */
   if (s.flow != null && typeof s.flow !== 'object') return 'das Tagesprogramm ist beschädigt.';
+  { const obj = v => v && typeof v === 'object' && !Array.isArray(v); /* verschachtelte Daten prüfen (Analyse IX, 11) */
+    for (const k of ['p', 'log', 'set', 'tr', 'vb']) if (s[k] != null && !obj(s[k])) return `der Teil „${k}“ hat ein falsches Format.`;
+    if (s.flow && ['skip', 'fin'].some(k => s.flow[k] != null && !Array.isArray(s.flow[k]))) return 'das Tagesprogramm ist beschädigt.';
+    if ((s.sim || []).some(x => !obj(x))) return 'eine Prüfungssimulation ist beschädigt.';
+    if ((s.days || []).some(d => typeof d !== 'string')) return 'die Liste der Lerntage ist beschädigt.';
+    for (const [id, e] of Object.entries(s.p || {})) { if (!obj(e)) return 'eine Lernkarte ist beschädigt.'; for (const sk of ['rec', 'hear', 'speak', 'write']) if (e[sk] != null && (!obj(e[sk]) || typeof (e[sk].b || 0) !== 'number')) return 'eine Lernkarte ist beschädigt.'; }
+    for (const L of Object.values(s.log || {})) if (!obj(L)) return 'ein Lerntag ist beschädigt.'; }
   return null; }
 
 /* ---------- Elternansicht: Lernstand und erledigte Tagesaufgaben ---------- */
@@ -3744,7 +3823,7 @@ function weekly() { // kurze Wochenzusammenfassung mit Empfehlungen für das nä
 function report() {
   snapshot();
   const pl = plan(), tg = pl.tg;
-  const days = Array.from({ length: 14 }, (_, i) => dstr(new Date(Date.now() - i * DAY))).map(d => { const s = dayStatus(d); return { d, min: s.min, tmin: s.tmin, done: s.done, total: s.total, it: s.items.map(i => [i.n, i.done ? 1 : i.skp ? 2 : i.opt ? 3 : 0]), n: s.L.new || 0, q: s.L.q || 0, act: !!ST.log[d] }; });
+  const days = Array.from({ length: 14 }, (_, i) => dstr(new Date(Date.now() - i * DAY))).map(d => { const s = dayStatus(d), L0 = ST.log[d] || {}, fz = L0.sum, fd = !!L0.flowDone, sk = s.items.filter(i => i.skp).length; /* abgeschlossene Tage: eingefrorene Zusammenfassung; ausgelassene Teile zählen nie als erledigt (Analyse IX, 8) */ return { d, min: s.min, tmin: s.tmin, done: fz ? fz.done : fd ? s.total - sk : s.done, total: fz ? fz.total : s.total, skp: fz ? fz.skp : sk, fin: fd, it: s.items.map(i => [i.n, i.done ? 1 : i.skp ? 2 : i.opt ? 3 : 0]), n: s.L.new || 0, q: s.L.q || 0, act: !!ST.log[d] }; });
   let streak = 0, d0 = new Date(); if (!ST.days.includes(dstr(d0))) d0 = new Date(d0 - DAY); while (ST.days.includes(dstr(d0))) { streak++; d0 = new Date(d0 - DAY); }
   const pct = sk => tg.length ? Math.round(100 * tg.filter(x => skb(x.id, sk) >= 3).length / tg.length) : 0;
   let a = 0, s = 0; Object.values(ST.p).forEach(e => { if (e.src) { a += e.src.a || 0; s += e.src.s || 0; } });
@@ -3753,7 +3832,7 @@ function report() {
   const fc = forecast();
   const SS = SC(), sch = { sc: schScores(), vs: SWV.filter(x => SS.v[x.id]).length, vok: SWV.filter(x => SS.v[x.id] && SS.v[x.id].write && SS.v[x.id].write.b >= 3).length, prs: (SS.prs || []).slice(-3).map(x => ({ d: x.d, kind: x.kind, set: x.set, parts: x.parts, auto: x.auto, kw: x.kw, kwL: x.kwL, kwP: x.kwP, dL: x.dL, of: x.of, ofNoD: x.ofNoD, tot: x.tot, partL: x.partL, autoP: x.autoP, cond: x.cond, abort: x.abort, flex: x.flex, gid: x.gid })) /* Korrekturstatus und Prüfungsbedingungen mit übertragen (Gesamtprüfung 13.5) */, tx: (SS.txt || []).length };
   const ext = { et: ET(), bd: BASIS.filter(b => basDone(b.id)).length, lad: Object.values(ST.lad || {}), goal: (ST.log[today()] || {}).goal, gok: goalOk(), fb: (ST.fb || []).length };
-  return { sch, ext, v: 1, t: Date.now(), tm: [Math.round(tmA('intro')), Math.round(tmA('recall')), Math.round(tmA('task')), measured() ? 1 : 0], fc: fc.total, fcl: fc.lo, fch: fc.hi, soll: CORE().length, coreSeen: CORE().filter(x => seen(x.id)).length, slow: Object.values(ST.log).reduce((a, L) => a + (L.slow || 0), 0), wmin: Math.round(((ST.log[today()] || {}).wsec || 0) / 60), start: ST.days.slice().sort()[0] || today(), left: pl.left, phase: pl.phase, goal: (GOALS[goalKey()] || GOALS.auto)[0], tg: tg.length, rem: pl.rem, intro: tg.length - pl.rem, perDay: pl.perDay, quota: pl.quota, pace: +pl.pace.toFixed(1), eta: pl.eta, mins: pl.mins, streak, days,
+  return { tiers: tierData(), sch, ext, v: 1, t: Date.now(), tm: [Math.round(tmA('intro')), Math.round(tmA('recall')), Math.round(tmA('task')), measured() ? 1 : 0], fc: fc.total, fcl: fc.lo, fch: fc.hi, soll: CORE().length, coreSeen: CORE().filter(x => seen(x.id)).length, slow: Object.values(ST.log).reduce((a, L) => a + (L.slow || 0), 0), wmin: Math.round(((ST.log[today()] || {}).wsec || 0) / 60), start: ST.days.slice().sort()[0] || today(), left: pl.left, phase: pl.phase, goal: (GOALS[goalKey()] || GOALS.auto)[0], tg: tg.length, rem: pl.rem, intro: tg.length - pl.rem, perDay: pl.perDay, quota: pl.quota, pace: +pl.pace.toFixed(1), eta: pl.eta, mins: pl.mins, streak, days,
     prof: (() => { const w = sk => tg.filter(x => needOf(x).includes(sk)); const q = (l, sk) => l.length ? Math.round(100 * l.filter(x => skb(x.id, sk) >= 3).length / l.length) : 0; return [['Hören und verstehen', q(w('hear'), 'hear')], ['Mündlich abrufen', q(w('speak'), 'speak')], ['Schriftlich abrufen (Prüfungskern)', q(w('write'), 'write')], ['Wendungen mündlich abrufbar', q(tg.filter(x => x.k === 'p' && needOf(x).includes('speak')), 'speak')]]; })(),
     self: a + s ? Math.round(100 * s / (a + s)) : 0,
     verbs: CONJ.TENSES.slice(0, 4).map(t => [t.de, vb.filter(([k, r]) => VCORE.includes(k.split('|')[0]) && k.split('|')[1] === t.id && r.b >= 2).length, VERBS.filter(v => VCORE.includes(v.v)).reduce((n, v) => n + [0, 1, 2, 3, 4, 5].filter(k => CONJ.form(v.v, t.id, k)).length, 0)]),
@@ -3777,6 +3856,7 @@ async function decodeReport(text) {
   return JSON.parse(await new Response(ds).text());
 }
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `vor ${m} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : `vor ${Math.round(m / 1440)} Tagen`; };
+let REPPACK = false; // steckt die Sicherung in der Nachricht?
 async function reportMsg() { const R = report(), code = await encodeReport(R), td = R.days[0], L = ST.log[today()] || {}, wk = R.days.slice(0, 7);
   // gut lesbar im Messenger; der Code für die Elternansicht steht deutlich getrennt am Ende (Rückmeldung 30.11.)
   const A = CORE().filter(x => x.pk === 1), skp = (td.it || []).filter(i => i[1] === 2).map(i => i[0]);
@@ -3788,22 +3868,23 @@ async function reportMsg() { const R = report(), code = await encodeReport(R), t
     `📅 Diese Woche: an ${(n => n === 1 ? 'einem Tag' : n + ' Tagen')(wk.filter(d => d.min >= 5).length)} geübt, ${wk.reduce((a, d) => a + d.min, 0)} Minuten`,
     `🗣️ Echte Gespräche diese Woche: ${talkWeek()} von ${TALKW}`,
     skp.length ? `– Heute ausgelassen: ${skp.join(', ')}` : '', '',
-    '— Nur für die Elternansicht der App (bei Bedarf unter Eltern → „Bericht einfügen“): —', code];
+    '— Ab hier nur für die App (nicht lesen nötig) —', code];
+  const pack = await packState(); if (pack && pack.length < 60000) { lines.push('', 'Sicherung des Lernstands – zum Wiederherstellen diese ganze Nachricht kopieren und in der App unter „Eltern & Einstellungen“ → „Lernstand wiederherstellen“ einfügen:', pack); REPPACK = true; } else REPPACK = false;
   return lines.filter((l, i) => l !== '' || (i > 0 && lines[i - 1] !== '')).join('\n'); }
 function parentHTML(R, remote) {
   const td = R.days[0], ph = PHASE[R.phase] || PHASE.X;
-  const onPlan = !R.rem ? 'Lernziel komplett eingeführt' : !R.eta ? 'Tempo erst nach drei Lerntagen messbar' : R.eta <= INTRO_END ? `im Plan (fertig eingeführt ca. ${fmtDate(R.eta)})` : `Rückstand: beim jetzigen Tempo erst am ${fmtDate(R.eta)} fertig eingeführt`;
+  const onPlan = !R.rem ? 'Lernziel komplett eingeführt' : !R.eta ? 'Tempo erst nach drei Lerntagen messbar' : R.eta <= INTRO_END ? `im Plan (fertig eingeführt ca. ${fmtDate(R.eta)})` : `ganzer Kern bis ${fmtDate(INTRO_END)} nicht erreichbar – realistisch: ${R.tiers ? R.tiers.reach : 'Teilziel A'} (siehe „Prüfungskern in Teilzielen“)`;
   const wk = R.days.slice(0, 7), wkDone = wk.filter(d => d.total && d.done === d.total).length, wkMin = wk.reduce((a, d) => a + d.min, 0);
   const partner = [...new Set((R.partner || []).concat(PST.partner))].sort(), weekStart = dstr(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * DAY)), pWeek = partner.filter(d => d >= weekStart).length;
   const man = Object.assign({}, PST.goals, remote ? {} : tr('goals'));
   const bar = v => `<div class="bar"><i style="width:${Math.min(100, v)}%;background:var(--blue)"></i></div>`;
   return `<div class="card" style="min-height:0"><div class="meta"><span>${remote ? `Bericht vom ${new Date(R.t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} (${ago(R.t)})` : 'Live auf diesem Gerät'}</span><span>Phase ${esc(ph[0])}</span></div>
     <div class="count"><div class="big" style="color:${td.total && td.done === td.total ? 'var(--ok)' : 'var(--red)'}">${td.done}/${td.total}</div><div><h2>Tagesaufgaben ${remote && td.d !== today() ? 'am ' + fmtDate(td.d) : 'heute'} erledigt</h2><div class="small">${td.min} von ${td.tmin} Minuten aktiv geübt · ${td.n} von ${td.q} neuen Karten · Trainingsende ${fmtDate(DEADLINE)}</div></div></div>
-    <table style="margin-top:10px"><tbody>${td.it.map(([n, d]) => `<tr><td>${d === 1 ? '✓' : d === 2 ? '–' : d === 3 ? '○' : '✗'}</td><td>${esc(n)}${d === 2 ? ' <span class="small">(heute ausgelassen)</span>' : d === 3 ? ' <span class="small">(freiwillig, bis Sonntag)</span>' : d === 0 ? ' <span class="small">(offen)</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
+    <table style="margin-top:10px"><tbody>${td.it.map(([n, d]) => `<tr><td>${d === 1 ? '✓' : d === 2 ? '–' : d === 3 ? '○' : '✗'}</td><td>${esc(n)}${d === 2 ? ' <span class="small">(heute ausgelassen)</span>' : d === 3 ? ' <span class="small">(freiwillig, ab Freitag fest)</span>' : d === 0 ? ' <span class="small">(offen)</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
    ${R.sch && (isW(R.phase) || R.sch.vs) ? `<div class="panel"><h2>Schriftliche Prüfung am ${fmtDate(WEXAM)}</h2><table><tbody><tr><td></td><td class="small">Training (letzter Versuch)</td><td class="small">beim ersten Versuch</td></tr>${[['A Hörverstehen', 'hv'], ['B Leseverstehen', 'lv'], ['C Wortschatz und Grammatik', 'gr'], ['D Text schreiben', null], ['E Sprachmittlung', 'sm']].map(([n, k]) => { const v = k ? R.sch.sc[k] : null, f = k && R.sch.sc.first ? R.sch.sc.first[k] : null; return `<tr><td>${n}</td>${!k ? '<td colspan="2"><b>Bewertung durch Lehrkraft</b></td>' : `<td><b>${v == null ? '–' : v + ' %'}</b></td><td>${f == null ? '–' : f + ' %'}</td>`}</tr>`; }).join('')}</tbody></table><p class="small">Training: automatisch geprüft, Stichwortantworten nur vorläufig. Aussagekräftiger sind der erste Versuch bei unbekannten Aufgaben und vor allem die Probeprüfungen mit Korrektur durch die Lehrkraft.</p><p class="small">Wortschatz: ${R.sch.vs} von ${SWV.length} eingeführt, ${R.sch.vok} schriftlich sicher · ${R.sch.tx} eigene Texte geschrieben${R.sch.prs.length ? ' · Probeprüfungen: ' + R.sch.prs.map(p => `${fmtDate(p.d)} ${p.abort ? 'abgebrochen' : finalOf(p) != null ? finalOf(p) + '/' + (p.of || 50) + ' (von der Lehrkraft bestätigt)' : p.tot + '/' + (p.ofNoD || 40) + ' vorläufig, automatisch'}${p.partL ? ` · korrigiert: ${Object.keys(p.partL).map(k => k.toUpperCase()).join(', ')}` : ''}${p.cond && p.cond !== 'durchgehend unter Prüfungsbedingungen' ? ' · ' + p.cond : ''}`).join('; ') : ''}</p></div>` : ''}
-   ${coreTiersHTML()}
+   ${coreTiersHTML(R)}
    <div class="panel"><h2>Die letzten 14 Tage</h2><p class="small">Diese Woche: ${wkDone} von 7 Tagen vollständig, ${wkMin} Minuten insgesamt (geschätzte aktive Übungszeit), ${R.streak} Tage in Folge geübt.</p>
-    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${R.days.slice().reverse().map(d => { if (R.start && d.d < R.start) return `<div style="text-align:center;border-radius:10px;padding:6px 2px;background:var(--blue2)"><div class="small">${+d.d.slice(8)}.${+d.d.slice(5, 7)}.</div><b>–</b><div class="small">vor Start</div></div>`; const full = d.total && d.done === d.total, part = d.done > 0 || d.min > 0; return `<div style="text-align:center;border-radius:10px;padding:6px 2px;background:${full ? 'var(--okbg)' : part ? 'var(--midbg)' : 'var(--badbg)'}"><div class="small">${+d.d.slice(8)}.${+d.d.slice(5, 7)}.</div><b>${full ? '✓' : d.done + '/' + d.total}</b><div class="small">${d.min}′</div></div>`; }).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${R.days.slice().reverse().map(d => { if (R.start && d.d < R.start) return `<div style="text-align:center;border-radius:10px;padding:6px 2px;background:var(--blue2)"><div class="small">${+d.d.slice(8)}.${+d.d.slice(5, 7)}.</div><b>–</b><div class="small">vor Start</div></div>`; const full = d.total && d.done === d.total, part = d.done > 0 || d.min > 0; return `<div style="text-align:center;border-radius:10px;padding:6px 2px;background:${full ? 'var(--okbg)' : part ? 'var(--midbg)' : 'var(--badbg)'}"><div class="small">${+d.d.slice(8)}.${+d.d.slice(5, 7)}.</div><b>${full ? '✓' : d.done + '/' + d.total}</b><div class="small">${d.min}′</div>${d.skp ? `<div class="small">${d.skp} ausgel.</div>` : ''}</div>`; }).join('')}</div>
     <div class="legend" style="margin-top:8px"><span><i style="background:var(--okbg)"></i>alles erledigt</span><span><i style="background:var(--midbg)"></i>teilweise</span><span><i style="background:var(--badbg)"></i>nicht geübt</span></div></div>
    <div class="panel"><h2>Lernplan</h2><table><tbody><tr><td>Lernziel</td><td>${esc(R.goal)}: ${R.intro} von ${R.tg} Karten eingeführt</td></tr><tr><td>Tempo</td><td>Ø ${R.pace} neue Karten pro Tag (nötig: ${R.perDay})</td></tr><tr><td>Stand</td><td><b>${esc(onPlan)}</b></td></tr><tr><td>Tägliche Zeit</td><td>${R.mins} Minuten eingestellt${R.wmin !== undefined ? `, heute ${R.wmin} Min. davon für Wörter` : ''}</td></tr>${R.tm ? `<tr><td>Gemessenes Tempo</td><td>neue Karte ${R.tm[0]} s · Abruf ${R.tm[1]} s · Wiederholung ${R.tm[2]} s${R.tm[3] ? '' : ' (noch geschätzt)'}</td></tr><tr><td>Soll</td><td>Prüfungskern ${R.soll} Karten, davon ${R.coreSeen} eingeführt oder bekannt</td></tr><tr><td>Ist-Prognose</td><td>${R.fcl}–${R.fch} Karten bis ${fmtDate(INTRO_END)}</td></tr>${R.slow ? `<tr><td>Lange Aufgaben</td><td>${R.slow}× über 90 Sekunden – Hinweis auf schwierige Karten</td></tr>` : ''}` : ''}</tbody></table></div>
    <div class="panel"><h2>Kompetenzprofil</h2><p class="small">Anteil der Karten im Lernziel, die diese Fertigkeit brauchen und mindestens Fach 3 erreicht haben. ${R.self ? `${R.self} % der mündlichen Bewertungen sind Selbsteinschätzungen.` : ''}</p>${R.prof.map(([n, v]) => `<div class="stat"><span>${esc(n)}</span><b>${v} %</b>${bar(v)}</div>`).join('')}${R.ql ? `<h3 style="margin-top:14px">Lernqualität</h3>${qualHTML(R.ql)}${remote ? '' : '<p class="small">Aufnahmen anhören: auf diesem Gerät unter Stand → Aufnahmen vergleichen.</p>'}` : ''}
@@ -3888,15 +3969,21 @@ function evidenceHTML() {
    <p class="small">Wer hat beurteilt? Stufe 3–4: automatische Prüfung · Stufe 5: Wendung automatisch erkannt, Gelingen selbst eingeschätzt – kein bestätigter Transfer · „Kann ich bereits“ (nur Selbstangabe): ${self} Karten · Simulationen fachkundig bewertet: ${fs} von ${sims.length} · Rückmeldungen einer Lehrkraft: ${fb}.</p></div>`;
 }
 
-// Prüfungskern in erreichbare Teilziele gegliedert, mit ehrlicher Zeitrechnung (Analyse VIII, 3)
-function coreTiersHTML() { try {
-  const C = CORE(), T = [[1, 'A – unverzichtbar', 'Grundwortschatz, Satzbau, Rückfragen, Kern der Präsentation'], [2, 'B – Prüfungssicherung', 'Begründen, Alltagsdialoge, Vertiefung'], [3, 'C – Erweiterung', 'genauere Argumente, mehr Wortschatz']];
-  const rows = T.map(([p, n, d]) => { const xs = C.filter(x => x.pk === p), sn = xs.filter(x => seen(x.id)).length, ok = xs.filter(x => evLevel(x) >= 3).length; return `<tr><td><b>${n}</b><div class="small">${d}</div></td><td>${xs.length}</td><td>${sn}</td><td>${ok}</td></tr>`; }).join('');
-  const rest = C.filter(x => !seen(x.id)).length, mins = ST.set.mins || 30, cap = forecast(mins).total;
-  let need = null; for (const m of [45, 60, 90, 120, 150]) { if (forecast(m).total >= rest) { need = m; break; } }
-  const A = C.filter(x => x.pk === 1), AB = C.filter(x => x.pk <= 2), reach = cap >= C.length ? 'den ganzen Kern' : cap >= AB.filter(x => !seen(x.id)).length ? 'Teilziel A und B' : cap >= A.filter(x => !seen(x.id)).length ? 'Teilziel A' : 'einen Teil von Teilziel A';
+// Prüfungskern in Teilzielen: Daten werden auf dem Lerngerät berechnet und im Bericht mitgeschickt (Analyse IX, 3.5 und 9)
+function tierData() { try {
+  const C = CORE(), mins = ST.set.mins || 30, fc = forecast(mins), add = fc.add || 0;
+  const tiers = [1, 2, 3].map(p => { const xs = C.filter(x => x.pk === p); return { p, n: xs.length, seen: xs.filter(x => seen(x.id)).length, ok: xs.filter(x => evLevel(x) >= 3).length }; });
+  const miss = k => tiers.filter(t => t.p <= k).reduce((a, t) => a + t.n - t.seen, 0);
+  const reach = add >= miss(3) ? 'den ganzen Kern' : add >= miss(2) ? 'Teilziel A und B' : add >= miss(1) ? 'Teilziel A' : `etwa ${Math.round(100 * ((tiers[0].seen + add) / tiers[0].n))} % von Teilziel A`;
+  let need = null; if (add < miss(3)) for (const m of [45, 60, 90, 120, 150]) { if ((forecast(m).add || 0) >= miss(3)) { need = m; break; } }
+  return { tiers, mins, add, reach, need, end: INTRO_END };
+} catch (e) { return null; } }
+function coreTiersHTML(R) { try {
+  const D = (R && R.tiers) || tierData(); if (!D) return '';
+  const N = { 1: ['A – unverzichtbar', 'Grundwortschatz, Satzbau, Rückfragen, Kern der Präsentation'], 2: ['B – Prüfungssicherung', 'Begründen, Alltagsdialoge, Vertiefung'], 3: ['C – Erweiterung', 'genauere Argumente, mehr Wortschatz'] };
+  const rows = D.tiers.map(t => `<tr><td><b>${N[t.p][0]}</b><div class="small">${N[t.p][1]}</div></td><td>${t.n}</td><td>${t.seen}</td><td>${t.ok}</td></tr>`).join('');
   return `<div class="panel"><h2>Prüfungskern in Teilzielen</h2><table><thead><tr><th>Teilziel</th><th>Karten</th><th>eingeführt</th><th>selbstständig richtig</th></tr></thead><tbody>${rows}</tbody></table>
-   <p class="small">Mit ${mins} Minuten am Tag lassen sich bis ${fmtDate(INTRO_END)} nach der Rechnung der App etwa <b>${cap}</b> neue Karten einführen – realistisch ist damit <b>${reach}</b>. ${rest > cap ? (need ? `Für den ganzen Kern wären etwa ${need} Minuten am Tag nötig.` : 'Den ganzen Kern bis dahin einzuführen, ist auch mit deutlich mehr Zeit kaum machbar.') : ''} Die App lernt immer in der Reihenfolge A → B → C. Die Werte sind eine grobe Planung aus Annahmen der App, keine Messung – nach 7 und 14 Lerntagen passen sie sich an die tatsächliche Geschwindigkeit an.</p></div>`;
+   <p class="small">Mit ${D.mins} Minuten am Tag lassen sich bis ${fmtDate(D.end)} nach der Rechnung der App etwa <b>${D.add}</b> weitere Karten einführen – realistisch ist damit <b>${D.reach}</b>. ${D.need ? `Für den ganzen Kern wären etwa ${D.need} Minuten am Tag nötig.` : ''} Die App lernt in der Reihenfolge A → B → C. Grobe Planung aus Annahmen der App, keine Messung; sie passt sich an das tatsächliche Tempo an.</p></div>`;
 } catch (e) { return ''; } }
 
 /* ---------- Schriftliche Prüfung (ab 1.2.2027 bis 5.5.2027): Teile A–E, allgemeiner Wortschatz, Probeprüfung ---------- */
@@ -4564,7 +4651,7 @@ const flowOn = () => ST.flow && ST.flow.d === today() && ST.flow.on;
 function flowFocus() { document.body.classList.toggle('focus', !!flowOn()); }
 function flowSteps() {
   const st = dayStatus(today()), sk = (ST.flow && ST.flow.skip) || [], fin = (ST.flow && ST.flow.fin) || [];
-  const out = st.items.filter(i => !i.opt).map(i => ({ k: i.k, n: i.n.replace(' – bis Sonntag', ''), plan: i.plan, used: i.used, done: i.done || sk.includes(i.k) || fin.includes(i.k) }));
+  const out = st.items.filter(i => !i.opt).map(i => ({ k: i.k, n: i.n.replace(' – bis Freitag', ''), plan: i.plan, used: i.used, done: i.done || sk.includes(i.k) || fin.includes(i.k) }));
   const rd = retryDue().length; if (rd || (ST.flow && ST.flow.retry)) out.unshift({ k: 'retry', n: `Nachtraining (${rd} Frage${rd === 1 ? '' : 'n'})`, plan: 0, used: 0, done: !rd || sk.includes('retry') });
   if (ST.flow && rd) ST.flow.retry = 1;
   return out;
@@ -4645,7 +4732,9 @@ function flowBetween(doneStep) {
 }
 // Abschluss mit aufmunternder Nachricht
 function flowFinish() {
-  const L = ST.log[today()] = ST.log[today()] || {}; ST.flow.on = false; ST.flow.done = true; L.flowDone = 1; save(); flowBar();
+  const L = ST.log[today()] = ST.log[today()] || {}; ST.flow.on = false; ST.flow.done = true; L.flowDone = 1;
+  try { DMC = {}; const st = dayStatus(today()), fin = ST.flow.fin || [], it = st.items.filter(i => !i.opt); L.sum = { total: it.length, done: it.filter(i => !i.skp && (i.done || fin.includes(i.k))).length, skp: it.filter(i => i.skp).length, min: st.min, goal: !!L.goalOk }; } catch (e) {} /* unveränderliche Tageszusammenfassung (Analyse IX, 8.1) */
+  save(); try { SNAP.take(true); } catch (e) {} flowBar();
   const st = dayStatus(today()), min = st.min, pl = plan();
   let streak = 0, d0 = new Date(); while (ST.days.includes(dstr(d0))) { streak++; d0 = new Date(d0 - DAY); }
   const head = pick(['Bravo !', 'Bien joué !', 'Super boulot !', 'Chapeau !', 'Génial !', 'Mission accomplie !']); { const Lg = ST.log[today()] || {}, gf = goalFr(Lg.goal); sayFirst(head + ' C’est fini pour aujourd’hui. ' + (gf ? (Lg.goalOk ? `Objectif atteint : ${gf}. Tu peux être fier de toi !` : `Ton objectif était : ${gf}. Tu as bien travaillé – demain, on continue.`) : 'Tu as bien travaillé.') + ' À demain !'); }
@@ -4656,7 +4745,7 @@ function flowFinish() {
   const did = [(L.chain || 0) ? `${L.chain === 1 ? 'eine Prüferfrage' : L.chain + ' Prüferfragen'} beantwortet` : '', (L.pres || 0) ? 'einen Teil deiner Präsentation frei erzählt' : '', (L.dia || 0) ? 'ein Gespräch geführt und reagiert' : '', (L.sim || 0) ? 'eine Prüfungssimulation gemacht' : '', (L.aus || 0) + (L.verb || 0) ? 'eigene Sätze gebaut' : '', (L.kt || 0) ? 'einen eigenen Text geschrieben' : ''].filter(Boolean);
   if (did.length) extra.unshift('Heute auf Französisch geübt: ' + did.join(', ') + '.');
   const g = dayGoal(), gOk = goalOk();
-  const o = ovShow(`<div class="confetti" aria-hidden="true">${conf}</div><div class="flowTick big2">🎉</div><h2 style="font-size:30px">${head}</h2><p style="font-size:19px"><b>Tagesprogramm abgeschlossen!</b></p><p>✓ Tageslernzeit erreicht<br>${gOk ? '✓' : '○'} Lernziel geübt: ${esc(g.t)}${gOk ? '' : ' – morgen üben wir das noch einmal'}.</p><p>${pick(lines)}</p>${extra.length ? `<p class="small">${extra.join(' · ')}</p>` : ''}${bakDue() ? `<div class="fb info" style="text-align:left">Einmal pro Woche: Schick deinen Eltern den Bericht – mit Sicherung deines Lernstands. Dann geht nichts verloren.</div>` : ''}<div class="actions" style="justify-content:center">${bakDue() ? '<button class="btn" id="fwRep">Bericht an Eltern schicken</button><button class="btn ghost" id="fwEnd">Fertig</button>' : '<button class="btn" id="fwEnd">Fertig</button><button class="btn ghost" id="fwRep">Bericht an Eltern</button>'}</div><p class="small" id="fwRm"></p>`);
+  const o = ovShow(`<div class="confetti" aria-hidden="true">${conf}</div><div class="flowTick big2">🎉</div><h2 style="font-size:30px">${head}</h2><p style="font-size:19px"><b>Tagesprogramm abgeschlossen!</b></p><p>✓ Tageslernzeit erreicht<br>${gOk ? '✓' : '○'} Lernziel geübt: ${esc(g.t)}${gOk ? '' : ' – morgen üben wir das noch einmal'}.</p><p>${pick(lines)}</p>${extra.length ? `<p class="small">${extra.join(' · ')}</p>` : ''}${bakDue() ? `<div class="fb info" style="text-align:left">Einmal pro Woche: Schick deinen Eltern den Bericht – mit Sicherung deines Lernstands. Dann geht nichts verloren.</div>` : ''}<div class="actions" style="justify-content:center">${bakDue() ? '<button class="btn" id="fwRep">Bericht + Sicherung an Eltern schicken</button><button class="btn ghost" id="fwEnd">Fertig</button>' : '<button class="btn" id="fwEnd">Fertig</button><button class="btn ghost" id="fwRep">Bericht an Eltern</button>'}</div><p class="small" id="fwRm"></p>`);
   o.classList.add('party');
   $('#fwEnd').onclick = () => { hideOv(); go('today'); }; $('#fwRep').onclick = () => sendReport($('#fwRm'));
 }
