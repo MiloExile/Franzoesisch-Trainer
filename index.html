@@ -1906,19 +1906,25 @@ document.addEventListener('change', e => { const i = e.target; if (!i.dataset ||
 
 /* ---------- Antworten sprechen: Diktat, Tastaturmikrofon oder Selbsteinschätzung ---------- */
 // Spracheingabe direkt in der App (Web Speech API, Französisch fest eingestellt) – keine Tastaturumstellung nötig
+// Spracherkennung mit Geduld: Pausen beenden die Antwort nicht. Endet die Erkennung von selbst, startet sie neu,
+// solange noch nicht lange still war. Fertig ist es erst nach längerer Stille oder wenn man nochmal aufs Mikrofon tippt (Rückmeldung 4.12.)
+const MICPAUSE = window.__TEST ? { first: 400, between: 200, max: 5000 } : { first: 12000, between: 6000, max: 90000 };
 function makeWebDict() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
   try { if (ST && ST.set && ST.set.noMic === today()) return null; } catch (e) {}
-  let rec = null, cbP, cbF, cbS, cbE;
+  let rec = null, cbP, cbF, cbS, cbE, want = false, started = false, t0 = 0, last = 0, lastFin = '';
+  const spawn = (res, rej) => {
+    rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.onstart = () => { if (!started) { started = true; cbS && cbS({ state: 'listening' }); res && res(); } };
+    rec.onresult = e => { let fin = '', tmp = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } if (tmp || fin) last = Date.now(); if (tmp && cbP) cbP({ text: tmp }); fin = fin.trim(); if (fin && fin !== lastFin && cbF) { lastFin = fin; cbF({ text: fin }); } };
+    rec.onerror = ev => { const code = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture' ? 'not_granted' : ev.error; if (code === 'no-speech' || code === 'aborted') return; /* Stille ist kein Fehler – es wird neu gestartet */ want = false; if (code === 'not_granted') { try { ST.set.noMic = today(); save(); } catch (e) {} } cbE && cbE({ code }); if (!started) rej && rej({ code }); };
+    rec.onend = () => { const now = Date.now(), quiet = now - (last || t0), lim = last ? MICPAUSE.between : MICPAUSE.first;
+      if (want && started && quiet < lim && now - t0 < MICPAUSE.max) { try { spawn(); return; } catch (e) {} }
+      want = false; started = false; cbS && cbS({ state: 'idle' }); };
+    rec.start(); };
   return { web: true, onPartial: f => { cbP = f; }, onFinal: f => { cbF = f; }, onState: f => { cbS = f; }, onError: f => { cbE = f; },
-    start() { return new Promise((res, rej) => { try {
-      rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-      rec.onstart = () => { cbS && cbS({ state: 'listening' }); res(); };
-      rec.onresult = e => { let fin = '', tmp = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } if (tmp && cbP) cbP({ text: tmp }); if (fin && cbF) cbF({ text: fin }); };
-      rec.onerror = ev => { const code = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture' ? 'not_granted' : ev.error; if (code === 'not_granted') { try { ST.set.noMic = today(); save(); } catch (e) {} } cbE && cbE({ code }); rej({ code }); };
-      rec.onend = () => { cbS && cbS({ state: 'idle' }); };
-      rec.start(); } catch (e) { rej({ code: 'start' }); } }); },
-    stop() { try { rec && rec.stop(); } catch (e) {} return Promise.resolve(); } };
+    start() { return new Promise((res, rej) => { try { want = true; started = false; t0 = Date.now(); last = 0; lastFin = ''; spawn(res, rej); } catch (e) { want = false; rej({ code: 'start' }); } }); },
+    stop() { want = false; try { rec && rec.stop(); } catch (e) {} return Promise.resolve(); } };
 }
 let dict = null, MIC = null;
 setTimeout(() => { if (!dict) { dict = makeWebDict(); if (dict) wireDict(); } }, 0);
@@ -1930,7 +1936,7 @@ function wireDict() {
   dict.onState && dict.onState(({ state }) => {
     if (!alive()) return; const m = MIC;
     m.on = state === 'listening'; m.b.classList.toggle('rec', m.on);
-    if (m.on) m.err = false; if (!m.err) m.L.textContent = m.on ? 'Ich höre zu … sprich jetzt Französisch.' : (m.text ? '' : 'Nichts erkannt – tippe nochmal aufs Mikrofon.');
+    if (m.on) m.err = false; if (!m.err) m.L.textContent = m.on ? 'Ich höre zu … Pausen sind kein Problem. Wenn du fertig bist, tipp nochmal aufs Mikrofon.' : (m.text ? '' : 'Nichts erkannt – tippe nochmal aufs Mikrofon.');
     if (!m.on && m.text) { const t = m.text; m.text = ''; // falsch erkannt? 5 Sekunden Zeit zum Korrigieren, sonst automatisch übernehmen
       m.L.innerHTML = `Erkannt: „${esc(t)}“ <button class="btn ghost sm" id="${m.id}Fix">Korrigieren</button>`; let fixed = false;
       const fx = document.getElementById(m.id + 'Fix'); if (fx) fx.onclick = () => { fixed = true; m.fixed = true; const k = document.getElementById(m.id + 'K'), i = document.getElementById(m.id + 'I'); if (k) k.open = true; if (i) { i.value = t; i.focus(); } m.L.textContent = 'Korrigiere den Text und tippe auf „Prüfen“.'; };
@@ -2068,8 +2074,25 @@ function check(ans, fr, alts, opt = {}) {
 }
 // Gesprochene Antwort mit Zieltext vergleichen (automatische Transkription)
 const genderPair = (a, b) => { if (a.length > b.length) [a, b] = [b, a]; return a.length > 1 && (b === a + 'e' || (a.endsWith('x') && b === a.slice(0, -1) + 'se') || (a.endsWith('f') && b === a.slice(0, -1) + 've') || (a.endsWith('er') && b === a.slice(0, -2) + 'ere') || (/(en|on|el)$/.test(a) && b === a + a.slice(-1) + 'e')); };
-let HOMO = 0;
+// Füllwörter und Laute („euh“, „ähm“ …) sind kein Fehler; ähnlich klingende Wörter zählen, mit Aussprache-Hinweis (Rückmeldung 4.12.)
+const FILLER = /(^|\s)(euh+|heu+|hum+|hm+|mm+h?|mh+|bah|ben|bof|äh+m?|ähm+|öh+m?|eh+m?|em+|ah|oh)(?=\s|$)/gi;
+function phonKey(w) { let x = String(w).toLowerCase().replace(/[’']/g, '').replace(/é|er$|ez$/g, 'E').replace(/[èêë]/g, 'e');
+  x = noAcc(x).replace(/ph/g, 'f').replace(/qu/g, 'k').replace(/ç/g, 's').replace(/c(?=[eiyE])/g, 's').replace(/c/g, 'k').replace(/gu(?=[eiE])/g, 'g').replace(/g(?=[eiyE])/g, 'j')
+   .replace(/eaux?|aux?/g, 'o').replace(/ai|ei/g, 'e').replace(/oi/g, 'wa').replace(/ou/g, 'U').replace(/(an|en|am|em)(?![aeiouyE])/g, 'A').replace(/(on|om)(?![aeiouyE])/g, 'O').replace(/(ain|ein|in|im|un)(?![aeiouyE])/g, 'I')
+   .replace(/h/g, '').replace(/y/g, 'i').replace(/(.)\1+/g, '$1').replace(/(es|e|s|t|d|x|z|p)$/, '');
+  return x; }
+function soundAlike(said, target) { const tw = base(target).split(/[\s']+/).filter(w => w.length >= 4 && !STOP.has(w)), pairs = [];
+  const out = base(said).split(' ').map(w => { if (w.length < 3 || tw.includes(w) || STOP.has(w)) return w; const pw = phonKey(w); const hit = tw.find(t => { const pt = phonKey(t); return pt === pw || (pt.length >= 5 && lev(pt, pw) <= 1 && !pt.startsWith(pw) && !pw.startsWith(pt)); }); /* angehängter Laut (allemand → allemande) ist ein echter Unterschied */ if (hit) { pairs.push([w, hit]); return hit; } return w; });
+  return { said: out.join(' '), pairs }; }
 function oralCheck(target, said, sound) {
+  let s = String(said || ''); if (!new RegExp(FILLER.source, 'i').test(base(target))) s = s.replace(FILLER, ' ').replace(/\s+/g, ' ').trim();
+  const sa = soundAlike(s, target), r = oralCheck0(target, sa.pairs.length ? sa.said : s, sound);
+  if (sa.pairs.length && r && r.g >= 1) { const uniq = [...new Map(sa.pairs.map(p => [p[1], p])).values()];
+    r.html = `<div class="note" style="margin-bottom:8px"><b>Aussprache:</b> Die App hat ${uniq.map(([w, t]) => `„${esc(w)}“ statt „${esc(t)}“`).join(', ')} verstanden. Das zählt – es klang ähnlich genug. So klingt es richtig: ${uniq.map(([, t]) => `<button class="btn ghost sm" data-say="${esc(t)}">${ICON.spk} ${esc(t)}</button>`).join(' ')}</div>` + (r.html || '');
+    r.pron = uniq; }
+  return r; }
+let HOMO = 0;
+function oralCheck0(target, said, sound) {
   if (sound) { const tw0 = words(target); [['ils', 'il'], ['elles', 'elle']].forEach(([pl, sg]) => { if (tw0.includes(sg) && !tw0.includes(pl)) said = said.replace(new RegExp('\\b' + pl + '\\b', 'gi'), sg); else if (tw0.includes(pl) && !tw0.includes(sg)) said = said.replace(new RegExp('\\b' + sg + '\\b', 'gi'), pl); }); } // il/ils, elle/elles klingen gleich
   { const tl = ' ' + base(target) + ' '; if (/ cette /.test(tl) && !/ c' ?est | c est /.test(tl) && /\bc'\s?est\b/i.test(said)) { said = said.replace(/\bc'\s?est\b/gi, 'cette'); HOMO = 1; } else HOMO = 0; } /* gleich klingend: c'est / cette (Spracherkennung) */
   { const cmp = v => base(v).toLowerCase().replace(/[\s'’…-]/g, ''); const hit = target.split(/\s\/\s/).find(v => cmp(v) && (cmp(v) === cmp(said) || (sound && base(said).split(' ').length > base(v).split(' ').length && cmp(v).length >= 6 && lev(cmp(v), cmp(said)) <= 1))); if (hit) said = hit; } /* gleiche Buchstaben, nur anders getrennt erkannt: „pour voir“ = „pouvoir“ */
@@ -2099,68 +2122,90 @@ function oralCheck(target, said, sound) {
 }
 
 /* ---------- Aufgabenanweisungen zusätzlich auf Französisch (geschrieben und gesprochen) ---------- */
+// Französische Aufgabenstellungen: vollständig, mit denselben Informationen wie das Deutsche (Rückmeldung 4.12.)
+const TOPIC_FR = { 'KI-Funktionsweise': 'le fonctionnement de l’IA', 'Bildung': 'l’école et l’éducation', 'Unternehmen': 'l’entreprise Mistral', 'Zukunft': 'l’avenir', 'Grenzen': 'les limites', 'Umwelt': 'l’environnement', 'Arbeitswelt': 'le monde du travail', 'Datensäule': 'les données', 'Eigener Vergleich': 'ta propre comparaison', 'Ethik und Medien': 'l’éthique et les médias', 'Europa und Deutschland': 'l’Europe et l’Allemagne', 'Finanzierung': 'le financement', 'Infrastruktur': 'l’infrastructure', 'Leitfrage Souveränität': 'la question de la souveraineté', 'Modellpolitik': 'les modèles de Mistral', 'Persönliche Nutzung': 'ton utilisation personnelle', 'Produkt': 'le produit', 'Staat und Militär': 'l’État et l’armée', 'Technologiesäule': 'la technologie', 'Themenwahl': 'le choix du sujet', 'Transferfragen': 'des questions générales', 'Alltag': 'la vie quotidienne' };
+const nSur = t => { const m = t.match(/\((\d+) von (\d+)\)/); return m ? ` (${m[1]} sur ${m[2]})` : ''; };
 const INSTR_FR = [
- [/^Hör zu und tippe die Bedeutung an\./, 'Écoute et choisis le bon sens.'],
+ [/^Hör zu und tippe die Bedeutung an\./, 'Écoute et touche le bon sens.'],
+ [/^Das sagst du auf Französisch \(Satz .*\)\. Hör zu und sprich laut nach\./, t => { const m = t.match(/Satz (\d+) von (\d+)/); return `Voici ce que tu dis en français${m ? ` (phrase ${m[1]} sur ${m[2]})` : ''}. Écoute et répète à voix haute.`; }],
+ [/^Mach eine Frage daraus\./, 'Transforme-la en question.'],
+ [/^Hör zu\. Was bedeutet das\?/, 'Écoute. Qu’est-ce que ça veut dire ?'],
  [/^Sag auf Französisch: /, 'Dis-le en français.'],
  [/^Bilde den Satz auf Französisch: /, 'Fais la phrase en français.'],
- [/^Hör die Frage und antworte laut/, 'Écoute la question et réponds à voix haute. Une phrase suffit.'],
+ [/^Hör die Frage und antworte laut/, 'Écoute la question et réponds à voix haute – une phrase suffit.'],
  [/^Situation: /, 'Lis la situation et réponds.'],
- [/^Wie lief das Gespräch\?/, "Comment s'est passée la conversation ?"],
- [/^Ziel: Danach kannst du /, "Voici ton objectif pour aujourd'hui."],
- [/^Neue Wörter \(.*\): anhören und laut nachsprechen\./, 'Nouveaux mots : écoute et répète à voix haute.'],
+ [/^Wie lief das Gespräch\?/, 'Comment s’est passée la conversation ?'],
+ [/^Wie lief deine Antwort\?/, 'Comment s’est passée ta réponse ?'],
+ [/^Ziel: Danach kannst du /, t => { try { const g = t.replace(/^Ziel: Danach kannst du /, '').replace(/\.?\s*✓?\s*$/, '').trim(); const fr = GOALFR[g] || (dayGoal() && dayGoal().t === g ? goalFr(dayGoal()) : ''); return fr ? 'Objectif : après ça, tu sais ' + fr + '.' : 'Voici ton objectif : après ça, tu sauras faire ce qui est écrit au-dessus.'; } catch (e) { return 'Voici ton objectif pour aujourd’hui.'; } }],
+ [/^Neue Wörter \(.*\): anhören und laut nachsprechen\./, t => `Nouveaux mots${nSur(t)} : écoute et répète à voix haute.`],
  [/^Die Regel dazu – ganz kurz\./, 'La règle, en bref.'],
- [/^Hör zu \(.*\): Was bedeutet der Satz\?/, "Écoute : qu'est-ce que la phrase veut dire ?"],
- [/^Bau deinen eigenen Satz/, 'Construis ta propre phrase : choisis un élément par ligne.'],
+ [/^Hör zu \(.*\): Was bedeutet der Satz\?/, t => `Écoute${nSur(t)} : qu’est-ce que la phrase veut dire ?`],
+ [/^Bau deinen eigenen Satz/, 'Construis ta propre phrase : touche un élément par ligne.'],
  [/^Mini-Gespräch: Hör die Frage/, 'Mini-dialogue : écoute la question et réponds avec ta phrase.'],
- [/^Argument aufbauen/, 'Construis un argument : opinion, raison, exemple, limite.'],
- [/^Diese Wörter brauchst du für die Antwort/, 'Tu as besoin de ces mots pour répondre. Écoute et répète.'],
- [/^Fragewörter, die oft vorkommen/, 'Les mots interrogatifs les plus fréquents.'],
- [/^Reagieren: Wähle eine Reaktion/, 'Réagis : choisis une réaction, dis-la à voix haute et pose une question.'],
- [/^Satzbau: Tippe die Bausteine/, 'Mets les éléments dans le bon ordre.'],
- [/^Verbform \(.*\): Setze /, 'Conjugue le verbe au présent.'],
- [/^Hör die Frage .*ohne Text\. Was wird gefragt\?/, "Écoute la question. Qu'est-ce qu'on te demande ?"],
- [/^Reagiere selbst/, 'Réagis toi-même : demande, sois d’accord, contredis ou propose quelque chose.'],
- [/^1\. Hör zu: Was bedeutet das\?/, "Écoute : qu'est-ce que ça veut dire ?"],
- [/^2\. Jetzt umgekehrt/, 'Maintenant, dis-le en français, sans regarder.'],
+ [/^Argument aufbauen/, 'Construis un argument : opinion – raison – exemple – limite.'],
+ [/^Diese Wörter brauchst du für die Antwort/, 'Tu as besoin de ces mots pour répondre : écoute-les et dis-les à voix haute.'],
+ [/^Fragewörter, die oft vorkommen/, 'Les mots interrogatifs qu’on entend souvent :'],
+ [/^Reagieren: Wähle eine Reaktion/, 'Réagis : choisis une réaction, dis-la à voix haute et pose une question en retour.'],
+ [/^Satzbau: Tippe die Bausteine/, 'Construction de phrase : touche les éléments dans le bon ordre.'],
+ [/^Verbform \(.*\): Setze „(.+)“ im Präsens ein/, t => { const m = t.match(/„(.+)“/); return `Forme verbale${nSur(t)} : conjugue « ${m ? m[1] : 'le verbe'} » au présent.`; }],
+ [/^Hör die Frage .*ohne Text\. Was wird gefragt\?/, 'Écoute la question, sans texte. Qu’est-ce qu’on te demande ?'],
+ [/^Reagiere selbst/, 'Réagis toi-même : pose une question, sois d’accord, contredis ou propose quelque chose.'],
+ [/^1\. Hör zu: Was bedeutet das\?/, '1. Écoute : qu’est-ce que ça veut dire ?'],
+ [/^2\. Jetzt umgekehrt/, '2. Maintenant dans l’autre sens : dis-le en français à voix haute, sans regarder.'],
  [/^Bring die Satzteile in die richtige Reihenfolge\./, 'Mets les parties de la phrase dans le bon ordre.'],
- [/^Ergänze den Satzanfang zu einem eigenen/, 'Complète le début de phrase avec tes propres mots.'],
- [/^Eröffne das Gespräch/, 'Commence la conversation : salue, explique pourquoi, pose une question ou propose quelque chose.'],
- [/^Neues Wort: lesen, anhören, einmal abschreiben\./, 'Nouveau mot : lis, écoute et recopie-le une fois.'],
+ [/^Ergänze den Satzanfang zu einem eigenen/, 'Complète le début de phrase pour faire ta propre phrase, qui a du sens.'],
+ [/^Eröffne das Gespräch/, 'Commence la conversation : salue, dis pourquoi tu es là, pose une première question ou fais une première proposition.'],
+ [/^Neues Wort: lesen, anhören, einmal abschreiben\./, 'Nouveau mot : lis-le, écoute-le et recopie-le une fois.'],
+ [/^Neues Verb – schau dir zuerst alle Formen an/, 'Nouveau verbe : regarde d’abord toutes les formes et dis-les une fois à voix haute.'],
  [/^Sag es auf Französisch\./, 'Dis-le en français.'],
- [/^Schreib auf Französisch – mit Artikel und Akzenten\./, "Écris en français, avec l'article et les accents."],
+ [/^Schreib auf Französisch – mit Artikel und Akzenten\./, 'Écris-le en français, avec l’article et les accents.'],
  [/^Schreib es auf Französisch\./, 'Écris-le en français.'],
+ [/^Schreib 4–6 eigene Sätze auf Französisch/, 'Écris quatre à six phrases à toi en français. Sans traducteur – le dictionnaire est permis.'],
  [/^Setz das Verb in der richtigen Form ein/, 'Mets le verbe à la bonne forme, au présent.'],
  [/^Setz das fehlende Wort ein\./, 'Complète avec le mot qui manque.'],
- [/^Was bedeutet das\?/, "Qu'est-ce que ça veut dire ?"],
+ [/^Was bedeutet das\?/, 'Qu’est-ce que ça veut dire ?'],
  [/^Welches Wort hörst du\?/, 'Quel mot entends-tu ?'],
- [/^Der Prüfer fragt nach\./, "L'examinateur pose une autre question. Écoute et réponds tout de suite."],
- [/^Der Prüfer fragt/, "L'examinateur te pose une question."],
- [/^Antworte jetzt laut auf Französisch/, 'Maintenant, réponds en français à voix haute, en deux ou trois phrases.'],
+ [/^Der Prüfer fragt nach\./, 'L’examinateur pose une autre question. Écoute et réponds tout de suite.'],
+ [/^Der Prüfer fragt \((.+)\):/, t => { const p = (t.match(/\((.+)\)/) || [])[1]; return `L’examinateur te pose une question sur ${TOPIC_FR[p] || 'ton sujet'} :`; }],
+ [/^Der Prüfer fragt/, 'L’examinateur te pose une question.'],
+ [/^Antworte jetzt laut auf Französisch/, 'Maintenant, réponds à voix haute en français, en deux ou trois phrases.'],
  [/^Hör dir eine einfache Antwort an/, 'Écoute une réponse simple et répète-la morceau par morceau.'],
- [/^Was hast du gerade gesagt\?/, "Qu'est-ce que tu viens de dire ?"],
+ [/^Was hast du gerade gesagt\?/, 'Qu’est-ce que tu viens de dire ?'],
+ [/^Antworte kurz auf Deutsch/, 'Réponds brièvement en allemand – à l’écrit ou à voix haute.'],
+ [/^Antworte kurz auf Französisch\. Du darfst Wörter aus dem Text/, 'Réponds brièvement en français. Tu peux utiliser des mots du texte.'],
+ [/^Antworte kurz laut darauf\./, 'Réponds brièvement, à voix haute.'],
  [/^Antworte kurz/, 'Réponds brièvement : un mot ou une expression courte suffit.'],
- [/^Ergänze den Satzanfang laut/, 'Complète le début de phrase à voix haute, avec tes mots ou comme dans le modèle.'],
+ [/^Ergänze den Satzanfang laut/, 'Complète le début de phrase à voix haute, avec tes propres mots ou comme dans le modèle.'],
  [/^Ersetze den letzten Baustein/, 'Change la dernière partie et dis toute la phrase à voix haute.'],
  [/^Vergleiche: So könnte man antworten\./, 'Compare : voici une réponse possible.'],
  [/^Konntest du antworten\?/, 'Est-ce que tu as pu répondre ?'],
- [/^Was fehlte genau\?/, "Qu'est-ce qui manquait exactement ?"],
- [/^Wie lief deine Antwort\?/, "Comment s'est passée ta réponse ?"],
- [/^Woran lag es\?/, "Pourquoi ? L'appli va t'entraîner exactement là-dessus."],
- [/^Setze die richtige Form ein\./, "Mets la bonne forme. Entre parenthèses, tu vois ce qu'on cherche."],
- [/^Lies zuerst die Situation und die Aufgaben/, "Lis d'abord la situation et les questions. Comme ça, tu sais à quoi faire attention."],
+ [/^Was fehlte genau\?/, 'Qu’est-ce qui manquait exactement ?'],
+ [/^Woran lag es\?/, 'Pourquoi ? L’appli va t’entraîner exactement là-dessus.'],
+ [/^Setze die richtige Form ein\./, 'Mets la bonne forme. Entre parenthèses, tu vois ce qu’on cherche.'],
+ [/^Lies zuerst die Situation und die Aufgaben/, 'Lis d’abord la situation et les questions. Comme ça, tu sais à quoi faire attention.'],
+ [/^Lies zuerst, worum es geht/, 'Lis d’abord de quoi il s’agit. C’est en allemand – tu as besoin de ce contenu pour les questions de l’examinateur.'],
  [/^Erstes Hören/, 'Première écoute : coche ce que tu sais déjà.'],
  [/^Zweites Hören/, 'Deuxième écoute : complète et vérifie.'],
- [/^Wie in der Prüfung: Wähle eine der zwei Aufgaben\./, "Comme à l'examen : choisis un des deux sujets."],
+ [/^Wie in der Prüfung: Wähle eine der zwei Aufgaben\./, 'Comme à l’examen : choisis un des deux sujets.'],
  [/^Markiere alle Punkte/, 'Coche tous les points qui doivent être dans ton texte.'],
+ [/^Verbinde die Sätze zu einer Antwort mit einem passenden Verbindungswort/, 'Relie les phrases pour faire une réponse, avec un mot de liaison qui convient.'],
  [/^Verbinde die Sätze/, 'Relie les phrases, ajoute une introduction et une conclusion.'],
  [/^Überprüfe deinen Text/, 'Vérifie ton texte : longueur, points demandés, verbes, articles, accents.'],
- [/^Aufgabe: Hör den Satz, lies mit/, 'Écoute la phrase, lis en même temps et répète-la à voix haute.'],
- [/^Aufgabe: Hör dir jetzt den ganzen Teil an/, 'Écoute maintenant toute la partie et lis en même temps. Retiens les mots-clés en bleu.'],
- [/^Aufgabe: Erzähle diesen Teil/, 'Raconte cette partie de ta présentation en français, librement. Les mots-clés en bleu t’aident.'],
- [/^Aufgabe: Sag diesen Satz aus deiner Präsentation laut mit anderen Worten/, 'Dis cette phrase avec d’autres mots. Le sens reste le même.'],
- [/^Aufgabe: Sag laut einen Satz, mit dem du/, 'Dis une phrase pour passer à la partie suivante.'],
+ [/^Beantworte die Frage auf Deutsch\./, 'Réponds à la question en allemand.'],
+ [/^Formuliere den Gedanken selbst auf Französisch/, 'Exprime cette idée toi-même en français. Il y a beaucoup de bonnes solutions.'],
+ [/^Halte die ganze Präsentation frei/, 'Fais toute ta présentation librement, comme à l’examen : d’un seul tenant, avec tes mots-clés et ton support visuel.'],
+ [/^Vrai ou faux\? Danach: Tippe den Satz im Text an/, 'Vrai ou faux ? Ensuite, touche la phrase du texte qui le prouve.'],
+ [/^Öffne den Beitrag und hör oder lies ihn einmal ganz/, 'Ouvre le document et écoute-le ou lis-le une fois en entier – sans sous-titres si possible.'],
+ [/^Flexibilitätstraining/, 'Entraînement à la flexibilité : de temps en temps, l’appli te pose une question. À l’examen, les questions viennent seulement après la présentation – tu t’entraînes à ça à l’étape 6 et dans la simulation.'],
+ [/^Deine Aufgabe: (.+)/, t => `Ta tâche : ${t.replace(/^Deine Aufgabe: /, '')}`],
+ [/^Aufgabe: Hör den Satz, lies mit/, 'Écoute la phrase, lis en même temps et répète-la à voix haute – autant de fois que tu veux.'],
+ [/^Aufgabe: Hör dir jetzt den ganzen Teil an/, 'Écoute maintenant toute la partie et lis en même temps. Retiens les mots-clés en bleu – ensuite, tu racontes la partie avec leur aide.'],
+ [/^Aufgabe: Erzähle diesen Teil.*Danach schätz/, 'Raconte cette partie de ta présentation à voix haute en français – librement, sans lire. Les mots-clés en bleu t’aident. Ensuite, évalue-toi.'],
+ [/^Aufgabe: Erzähle diesen Teil/, 'Raconte cette partie de ta présentation à voix haute en français – librement, sans lire. Les mots-clés en bleu t’aident.'],
+ [/^Aufgabe: Sag diesen Satz aus deiner Präsentation laut mit anderen Worten/, 'Dis cette phrase de ta présentation à voix haute, avec d’autres mots. Le sens reste le même – comme ça, tu parles librement à l’examen.'],
+ [/^Aufgabe: Sag laut einen Satz, mit dem du/, 'Dis à voix haute une phrase pour passer d’une partie de ta présentation à la suivante.'],
 ];
-const instrFr = de => { const t = (de || '').replace(/\s+/g, ' ').trim(); const m = INSTR_FR.find(([rx]) => rx.test(t)); return m ? m[1] : null; };
+const instrFr = de => { const t = (de || '').replace(/\s+/g, ' ').trim(); const m = INSTR_FR.find(([rx]) => rx.test(t)); if (!m) return null; try { return typeof m[1] === 'function' ? m[1](t) : m[1]; } catch (e) { return null; } };
 let LASTINSTR = ''; const INSTRT = {};
 // Französisch zuerst sprechen, das Vorlesen der Aufgabe wartet darauf (Anweisungen, Lob, Ansagen) – zum Mithören nebenbei
 const sayFirst = fr => { if (!fr || ST.set.instrSay === false || (window.__TEST && !window.__INSTRTEST)) return; const g0 = SPKGEN; const p = (INSTRP || Promise.resolve()).then(() => g0 === SPKGEN ? speakRaw(fr) : null); INSTRP = p; p.then(() => { if (INSTRP === p) INSTRP = null; }); };
@@ -2535,7 +2580,7 @@ function applyCard(A, x) {
   if (!sit) { const S = SITU(); const K = KNOWN(); const S2 = S.filter(q => knownRatio(q.fr, K) >= 0.8); if (S2.length) S.splice(0, S.length, ...S2); const rel = S.filter(q => kw.some(k => words(q.fr).includes(k))); sit = rel.length && Math.random() < .5 ? rel[Math.floor(Math.random() * rel.length)] : S[Math.floor(Math.random() * S.length)]; if (easyMode() && !rel.length) sit = { fr: 'Dis une phrase simple avec ce mot.', de: 'Sag einen einfachen Satz mit diesem Wort.', p: 'Alltag', model: (x.l || []).map(i => BYID[i]).filter(p => p && words(p.fr).length <= 8).map(p => p.fr)[0] || '', mde: '' }; }
   CUR = { t: Date.now(), kind: 'task', xk: x.k };
   A.innerHTML = rprog() + `<div class="card">${metaW(x, 'Anwenden: neue Situation')}<div class="qsub">Der Prüfer fragt (${esc(sit.p)}):</div><div class="row" style="gap:12px;align-items:flex-start"><div class="q" style="flex:1">${esc(sit.fr)}</div>${spkBtns(sit.fr)}</div><div class="small">${esc(sit.de)}</div>
-   <div class="note"><b>Antworte in 1–2 Sätzen und benutze dabei:</b> ${esc(x.fr)} <span class="small">– ${esc(x.de)}</span></div>
+   <div class="note"><b>Antworte in 1–2 Sätzen und benutze dabei:</b> ${esc(x.fr)} <span class="small">– ${esc(x.de)}</span><div class="small" lang="fr" style="margin-top:4px">🇫🇷 <i>Réponds en une ou deux phrases et utilise : ${esc(x.fr)}</i></div></div>
    ${speakBox('ap')}<div class="actions"><button class="btn ghost sm" id="apNo">Nur laut gesprochen</button></div><div id="fb"></div></div>`;
   speak(sit.fr, false, true);
   const vb = verbOf(x.fr) || (words(x.fr).length <= 3 ? verbOfAny(x.fr) : null), vforms = new Set(); /* nur Verbkarten und kurze Wendungen – nicht jedes Verb in einem langen Satz */ if (vb) { CONJ.TENSES.forEach(T => [0, 1, 2, 3, 4, 5].forEach(k => { const f = CONJ.form(vb.v, T.id, k); if (f) f.alts.forEach(a => words(a).forEach(w => vforms.add(w))); })); const AUX = { avoir: ['ai', 'as', 'a', 'avons', 'avez', 'ont'], 'être': ['suis', 'es', 'est', 'sommes', 'etes', 'êtes', 'sont'], aller: ['vais', 'vas', 'va', 'allons', 'allez', 'vont'] }; ['je', 'j', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles', 'me', 'te', 'se', 'm', 't', 's'].forEach(w => vforms.delete(w)); Object.entries(AUX).forEach(([v, l]) => { if (v !== vb.v) l.forEach(w => vforms.delete(w)); }); }
@@ -2905,9 +2950,10 @@ function satzOrder() {
   $('#undo').onclick = () => { built.pop(); draw(); };
   $('#ok').onclick = () => { const s = built.map(k => sh[k].t).join(' '); satzDone(s === toks.join(' ') ? 2 : 0, null, x.fr); };
 }
-function satzGap() {
-  const x = pickSentence(), w = x.fr.split(' '), cand = w.map((t, i) => ({ t: t.replace(/[.,?!:;]$/, ''), i })).filter(o => o.t.length > 3 && !STOP.has(noAcc(o.t.toLowerCase().replace(/^[a-z]'/, ''))));
-  if (!cand.length) return satzGap();
+// Lücke nur mit einem Wort, das schon eingeführt (gelernt) wurde (Rückmeldung 4.12.)
+function satzGap(tries = 0) {
+  const K = knownWords(), x = pickSentence(), w = x.fr.split(' '), cand = w.map((t, i) => ({ t: t.replace(/[.,?!:;»…]+$/, ''), i })).filter(o => o.t.length > 3 && !STOP.has(noAcc(o.t.toLowerCase().replace(/^[a-z]'/, ''))) && words(o.t).every(ww => K.has(ww)));
+  if (!cand.length) return tries < 25 ? satzGap(tries + 1) : satzOrder();
   const g = pick(cand), shown = w.map((t, i) => i === g.i ? t.replace(g.t, '_____') : t).join(' ');
   $('#satzCard').innerHTML = `<div class="card"><div class="qsub">Setz das fehlende Wort ein.</div><div style="font-size:19px">${esc(x.de)}</div><div class="q" style="font-size:24px">${esc(shown)}</div><form id="gf" class="row" style="flex-wrap:nowrap"><input type="text" id="gi" lang="fr" autocomplete="off" autocapitalize="off"><button class="btn">Prüfen</button></form><div id="sfb"></div></div>`;
   $('#gi').focus({ preventScroll: true });
@@ -2919,9 +2965,10 @@ function verbForms() { if (VF) return VF; VF = {}; VERBS.forEach(v => { const { 
 // ganzer Satz statt nur des fehlenden Worts geschrieben: zählt, wenn das Wort darin richtig steht – mit klarem Hinweis
 function gapWhole(v, t) { const ws = base(v).split(/[\s']+/).filter(Boolean); if (ws.length < 3) return null; const tt = noAcc(base(t)); return ws.some(w => noAcc(w) === tt) ? { g: 2, msg: `Richtig: „${t}“. Tipp: In die Lücke gehört nur das fehlende Wort – den ganzen Satz musst du nicht schreiben.` } : null; }
 function satzVerb() {
-  const vf = verbForms(); const cands = [];
+  const vf = verbForms(); const cands = []; const KV = new Set(DATA.filter(y => seen(y.id)).map(y => verbOf(y.fr)).filter(Boolean).map(v => v.v).concat(Object.keys(ST.vb || {}).map(k => k.split('|')[0]))); /* nur Verben, die schon eingeführt oder im Verbtraining geübt wurden */
   const SEEN = satzSeen();
-  sentPool().forEach(x => { x.fr.split(' ').forEach((t, i) => { const c = t.replace(/[.,?!:;»…]+$/, ''); const key = c.toLowerCase().replace(/^[jlmnstcd]'/, ''); if (/^pla[iî]t$/.test(noAcc(key)) || key === 'plait') return; /* „s'il vous plaît“ ist eine feste Wendung, keine Verbübung */ if (vf[key] && !['est', 'a', 'ai', 'as', 'ont', 'sont', 'va', 'vais'].includes(key)) cands.push({ x, i, form: key, inf: vf[key].inf, full: c }); }); });
+  sentPool().forEach(x => { x.fr.split(' ').forEach((t, i) => { const c = t.replace(/[.,?!:;»…]+$/, ''); const key = c.toLowerCase().replace(/^[jlmnstcd]'/, ''); if (/^pla[iî]t$/.test(noAcc(key)) || key === 'plait') return; /* „s'il vous plaît“ ist eine feste Wendung, keine Verbübung */ if (vf[key] && KV.has(vf[key].inf) && !['est', 'a', 'ai', 'as', 'ont', 'sont', 'va', 'vais'].includes(key)) cands.push({ x, i, form: key, inf: vf[key].inf, full: c }); }); });
+  if (!cands.length) return satzOrder(); /* noch kein passendes bekanntes Verb */
   const fresh = cands.filter(o => !SEEN.has(o.x.fr)); const c = pick(fresh.length >= 5 ? fresh : cands); satzMark(c.x.fr); const w = c.x.fr.split(' ');
   const shown = w.map((t, i) => i === c.i ? t.replace(new RegExp(c.form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[.,?!:;»…]*$)', 'i'), `_____ (${c.inf})`) : t).join(' ');
   if (!shown.includes('_____')) return satzGap(); /* nie einen Satz ohne Lücke zeigen */
