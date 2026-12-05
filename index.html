@@ -4389,15 +4389,26 @@ function showDia() {
   $('#examArea').innerHTML = `<div class="card"><div class="meta"><span><b>${esc(D.t)}</b></span><span>Zug ${dT + 1} von ${L.length}${dHelp ? '' : ' · ohne Hilfen'}${DSTUFE[dlg().s].fresh ? (dRep ? ' · Wiederholung (bekannt)' : ' · Prüfungstraining (neu)') : ''}</span></div>${dT === 0 && !dOpen ? `<div class="fb info" style="margin:0 0 12px"><b>Situation:</b> ${esc(D.sit)}</div>` : ''}
    <div id="dturn"><div class="row"><button class="btn red ico" id="dp" aria-label="Hören">${ICON.spk}</button><button class="btn ghost ico" data-say="${esc(p)}" data-slow="1" aria-label="Langsam">${ICON.slow}</button><button class="btn ghost sm" id="dtx">Text zeigen</button>${dHelp ? '<button class="btn ghost sm" id="dde">Deutsch</button>' : ''}</div>
    <div class="q" id="dq" style="font-size:22px" hidden>${esc(p)}</div><div class="small" id="dd" hidden>${esc(de)}</div>
-   ${twist && dHelp ? '<div class="warn"><b>Überraschung!</b> Reagiere auf die neue Lage.</div>' : ''}${dHelp ? `<div class="qsub" style="margin-top:12px">Deine Aufgabe: <b>${esc(fn)}</b></div>` : '<div class="qsub" style="margin-top:12px">Reagiere selbst: nachfragen, zustimmen, widersprechen oder etwas vorschlagen.</div>'}${speakBox('dm')}<div class="actions"><button class="btn" id="dsk" style="flex:1">Fertig geantwortet</button></div></div><div id="dmod"></div></div>`;
+   ${twist && dHelp ? '<div class="warn"><b>Überraschung!</b> Reagiere auf die neue Lage.</div>' : ''}${dHelp ? `<div class="qsub" style="margin-top:12px">Deine Aufgabe: <b>${esc(fn)}</b></div>` : '<div class="qsub" style="margin-top:12px">Reagiere selbst: nachfragen, zustimmen, widersprechen oder etwas vorschlagen.</div>'}${dHelp ? `<details style="margin-top:6px"><summary>Beispiel zeigen (zählt als Hilfe)</summary><div class="ans">${esc(m)}</div></details>` : ''}${speakBox('dm')}<div class="actions"><button class="btn" id="dsk" style="flex:1">Fertig geantwortet</button></div></div><div id="dmod"></div></div>`;
   const play = () => speak(p, false, true); setTimeout(play, 200); $('#dp').onclick = play;
   $('#dtx').onclick = () => { $('#dq').hidden = false; DHINT++; }; if ($('#dde')) $('#dde').onclick = () => { $('#dd').hidden = false; DHINT++; };
   if (!window.__DHL) { window.__DHL = 1; $('#examArea').addEventListener('toggle', e => { if (examView === 'dia' && dI >= 0 && e.target.open && e.target.tagName === 'DETAILS') DHINT++; }, true); $('#examArea').addEventListener('click', e => { if (examView === 'dia' && dI >= 0 && e.target.closest('[data-reveal]')) DHINT++; }, true); } /* jede aufgedeckte Hilfe zählt (Analyse X, 6.1) */
-  // Verzweigung: Das Gegenüber reagiert auf das, was du gemacht hast, bevor es im Gespräch weitergeht
-  const react = (mv, said) => { $('#dturn').hidden = true; const r = pick(REACT[mv]); const RC = tr('moves'); RC[mv] = (RC[mv] || 0) + 1; DMV = mv; $('#dmod').innerHTML = `<div class="fb info">${said ? `<div class="small">Deine Antwort (Transkription): „${esc(said)}“</div>` : ''}<div class="small">Dein Gegenüber reagiert:</div><div class="row"><button class="btn ghost ico" data-say="${esc(r[0])}" aria-label="Hören">${ICON.spk}</button><span class="ans" id="drx" ${dHelp ? '' : 'hidden'}>${esc(r[0])}</span>${dHelp ? '' : '<button class="btn ghost sm" data-reveal="drx">Text</button>'}</div>${dHelp ? `<div class="small">${esc(r[1])}</div>` : ''}<p class="small">Antworte kurz laut darauf.</p><button class="btn ghost sm" id="dfix">Das habe ich nicht gemeint</button><details><summary>Muster für deinen Zug</summary><div class="ans">${esc(m)}</div>${spkBtns(m)}</details><div class="actions"><button class="btn" id="dn">Weiter</button></div></div>`; speak(r[0], false, true); $('#dn').onclick = () => { dT++; if ((mv === 'prop' || mv === 'no') && !DREPLAN && PLANTH.has(DIATH[D.t]) && dLines.length - dT >= 2) { DREPLAN = 1; dLines = dLines.slice(0, dT).concat(replanFor(said)); } logAct('dia'); showDia(); }; $('#dfix').onclick = () => { const RC = tr('moves'); RC[DMV] = Math.max(0, (RC[DMV] || 1) - 1); choose(said); }; };
-  const choose = said => { if (said && String(said).trim()) DHINT++; /* ohne Transkription (Technik) ist die Auswahl keine Hilfe (Analyse XI, 4) */ $('#dturn').hidden = true; $('#dmod').innerHTML = `<div class="fb info"><b>Was hast du gerade gesagt?</b><div class="actions" style="flex-direction:column;align-items:stretch">${[['ok', 'Ich habe zugestimmt'], ['part', 'Zugestimmt, aber mit Einwand'], ['no', 'Ich habe abgelehnt'], ['ask', 'Ich habe nachgefragt'], ['prop', 'Ich habe etwas vorgeschlagen']].map(([k, l]) => `<button class="btn ghost" data-mv="${k}">${l}</button>`).join('')}</div>${said && String(said).trim() ? `<div class="small">Eine mögliche Antwort war:</div><div class="ans">${esc(m)}</div>${spkBtns(m)}` : `<details><summary>Mögliche Antwort zeigen (zählt als Hilfe)</summary><div class="ans">${esc(m)}</div>${spkBtns(m)}</details>`}</div>`; /* ohne Transkription: Muster erst auf Wunsch – dann zählt es als Hilfe (Analyse 4.12. V3, 11) */
-    $$('[data-mv]').forEach(b => b.onclick = () => react(b.dataset.mv, said)); };
-  const model = said => { $('#dsk').disabled = true; const mv = moveOf(said); if (mv) return react(mv, said); choose(said); };
+  // Rückmeldung nach jedem Zug (Rückmeldung 5.12., grundlegend überarbeitet): kein Einordnen „Was hast du gesagt?“ und keine allgemeinen Reaktionen mehr.
+  // Erkannter Text → passende Musterantwort zum Hören → kurze Selbstkontrolle → das Gegenüber macht im Gespräch weiter.
+  const model = said => {
+    $('#dsk').disabled = true; $('#dturn').hidden = true; const t = said && String(said).trim() ? String(said).trim() : '';
+    const mv = t ? moveOf(t) : null; if (mv) { const RC = tr('moves'); RC[mv] = (RC[mv] || 0) + 1; DMV = mv; }
+    $('#dmod').innerHTML = `<div class="fb info"><div class="small">Dein Gegenüber hat gesagt:</div><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:flex-start">${spkBtns(p)}<span>${esc(p)}${dHelp ? `<div class="small">${esc(de)}</div>` : ''}</span></div>
+      ${t ? `<div class="small" style="margin-top:10px">Erkannt hat das Handy: „${esc(t)}“</div>` : ''}
+      <div class="small" style="margin-top:10px">So kannst du antworten (${esc(fn)}):</div><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:flex-start">${spkBtns(m)}<span class="ans" style="margin:0">${esc(m)}</span></div>
+      <p style="margin:12px 0 6px"><b>Hast du etwas Passendes gesagt?</b> Es muss nicht genau so sein.</p>
+      <div class="actions"><button class="btn" id="dyes" style="flex:1">Ja, passt</button><button class="btn ghost" id="dno" style="flex:1">Nein, nicht geschafft</button></div><div id="dagain"></div></div>`;
+    const next = () => { dT++; if (mv && (mv === 'prop' || mv === 'no') && !DREPLAN && PLANTH.has(DIATH[D.t]) && dLines.length - dT >= 2) { DREPLAN = 1; dLines = dLines.slice(0, dT).concat(replanFor(t)); toast('Dein Gegenüber geht auf deinen Vorschlag ein.'); } logAct('dia'); showDia(); };
+    $('#dyes').onclick = next;
+    $('#dno').onclick = () => { DHINT++; /* nicht geschafft zählt wie eine Hilfe: das Gespräch gilt dann nicht als „ohne Hilfen“ */ $('#dyes').disabled = $('#dno').disabled = true;
+      $('#dagain').innerHTML = `<p class="small" style="margin-top:10px">Kein Problem. Hör die Antwort an und sprich sie einmal laut nach.</p>${speakBox('dm2')}<div class="actions"><button class="btn" id="dgo" style="flex:1">Weiter im Gespräch</button></div>`;
+      bindSpeak('dm2', () => {}); $('#dgo').onclick = next; speak(m, false, true); };
+  };
   bindSpeak('dm', model); $('#dsk').onclick = () => model(null);
 }
 /* Simulation wie in der Prüfung: Vortrag ~4 Min. ohne Unterbrechung, ~1 Min. unbekannte Rückfragen, ~5 Min. Dialog ohne Hilfen */
@@ -4709,7 +4720,7 @@ const PKEY = 'fr-trainer-parent';
 let PST = { reports: [], partner: [], goals: {} };
 try { PST = Object.assign(PST, JSON.parse(localStorage.getItem(PKEY) || '{}')); } catch (e) {}
 const psave = () => { try { localStorage.setItem(PKEY, JSON.stringify(PST)); } catch (e) {} };
-let parentSrc = 'here';
+let parentSrc = null; // null: neuester empfangener Bericht, falls vorhanden (Rückmeldung 5.12.)
 const GOALDEF = [
   ['p5', 'Präsentation etwa 5 Minuten frei und verständlich'],
   ['pv', 'Jeden Präsentationsabschnitt mit anderen Formulierungen erklären'],
@@ -4848,7 +4859,7 @@ async function reportMsg() { const R = report(), code = await encodeReport(R), t
     `${td.min >= td.tmin ? '✅' : '⏳'} Heute: ${td.min} von ${td.tmin} Minuten geübt, ${td.done} von ${td.total} Teilen erledigt`,
     L.goal ? `🎯 Lernziel: ${L.goal.t} – ${L.goalOk ? 'geübt' : 'noch nicht geübt'}` : '',
     `🆕 Neue Wörter/Wendungen heute: ${L.new || 0}`,
-    `📚 Eingeführt insgesamt: ${R.intro} von ${R.tg} (Teilziel A: ${A.filter(x => seen(x.id)).length} von ${A.length})`,
+    `📚 Eingeführt: ${R.intro} Karten (Lernziel nach jetzigem Tempo: ${R.tg}; Teilziel A: ${A.filter(x => seen(x.id)).length} von ${A.length})`,
     `📅 Diese Woche: an ${(n => n === 1 ? 'einem Tag' : n + ' Tagen')(wk.filter(d => d.min >= 5).length)} geübt, ${wk.reduce((a, d) => a + d.min, 0)} Minuten`,
     `🗣️ Echte Gespräche diese Woche: ${talkWeek()} von ${TALKW}`,
     skp.length ? `– Heute ausgelassen: ${skp.join(', ')}` : '', '',
@@ -4887,6 +4898,7 @@ function parentHTML(R, remote) {
 async function showParent() {
   const A = $('#moreArea');
   const latest = PST.reports.at(-1);
+  if (parentSrc === null) parentSrc = latest ? 'rep' : 'here';
   A.innerHTML = `<div class="panel"><h2>Elternansicht</h2><p class="small">Ohne Anmeldung liegt der Lernstand auf dem Handy Ihres Sohnes. Entweder schauen Sie dort direkt nach, oder er schickt Ihnen über „Bericht senden“ einen Code, den Sie hier auf Ihrem Gerät einfügen.</p>
     <div class="row"><label class="chip"><input type="radio" name="psrc" value="here" ${parentSrc === 'here' ? 'checked' : ''}>Dieses Gerät</label><label class="chip"><input type="radio" name="psrc" value="rep" ${parentSrc === 'rep' ? 'checked' : ''}>Empfangener Bericht${latest ? ' (' + ago(latest.t) + ')' : ''}</label></div>
     <details ${parentSrc === 'rep' && !latest ? 'open' : ''}><summary>Bericht einfügen</summary><textarea id="pin" placeholder="Nachricht mit dem Code hier einfügen"></textarea><div class="actions"><button class="btn" id="pimp">Anzeigen</button><span class="small" id="pmsg"></span></div></details>
@@ -4907,7 +4919,9 @@ async function showParent() {
   const R = parentSrc === 'rep' ? latest : report();
   const V = $('#pview');
   if (!R) { V.innerHTML = '<div class="card"><div class="empty">Noch kein Bericht empfangen.</div></div>'; return; }
-  V.innerHTML = parentHTML(R, parentSrc === 'rep');
+  const lastHere = ST.days.slice().sort().at(-1);
+  const here = parentSrc === 'here' && (latest || !lastHere || lastHere < dstr(new Date(Date.now() - 2 * DAY))) ? `<div class="warn" style="margin-bottom:12px"><b>Achtung: Das ist der Stand auf diesem Gerät</b>${lastHere ? ` (hier zuletzt geübt am ${fmtDate(lastHere)})` : ''} – nicht automatisch der Stand Ihres Sohnes. Er übt auf seinem eigenen Handy; seinen aktuellen Stand sehen Sie hier nur über „Bericht einfügen“.${latest ? `<div style="margin-top:6px">Neuester empfangener Bericht vom ${new Date(latest.t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}: ${latest.intro} Karten eingeführt. <button class="btn sm" id="prep">Bericht anzeigen</button></div>` : ''}</div>` : '';
+  V.innerHTML = here + parentHTML(R, parentSrc === 'rep'); if ($('#prep')) $('#prep').onclick = () => { parentSrc = 'rep'; showParent(); };
   $('#ptr').onclick = () => { const d = today(); if (parentSrc === 'rep') { if (!PST.partner.includes(d)) PST.partner.push(d); psave(); } else { const p = tr('partner'); p.d = p.d || []; if (!p.d.includes(d)) p.d.push(d); save(); } showParent(); };
   $$('[data-mg]').forEach(c => c.onchange = () => { if (parentSrc === 'rep') { PST.goals[c.dataset.mg] = c.checked; psave(); } else { tr('goals')[c.dataset.mg] = c.checked; save(); } showParent(); });
 }
@@ -5993,43 +6007,47 @@ function kbRender() { if (!KB) return;
   const r1 = rows[0].map(k => key(k)).join(''), r2 = rows[1].map(k => key(k)).join(''), r3 = rows[2].map(k => key(k, k === '⇧' || k === '⌫' ? 1.5 : 1, k === '⇧' || k === '⌫' ? KBC.fn : KBC.key)).join('');
   KB.innerHTML = `<div style="display:flex">${r1}</div><div style="display:flex;padding:0 ${KBN ? 0 : 5}%">${r2}</div><div style="display:flex">${r3}</div>
    <div style="display:flex">${key(KBN ? 'ABC' : '?123', 1.5, KBC.fn)}${key(',', 1, KBC.fn)}${key("'", 1, KBC.fn)}${key('leer', 4.6)}${key('.', 1, KBC.fn)}${key(enter, 1.5, KBC.enter)}</div>`; }
+function kbLabels() { if (!KB) return; KB.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; if (k.length !== 1 && k !== '⇧') return; const sp = b.firstElementChild && b.firstElementChild.tagName === 'SPAN' ? b.firstElementChild.outerHTML : ''; b.innerHTML = sp + esc(kbLabel(k)); if (k === '⇧') b.style.color = KBSH ? KBC.sel : KBC.txt; }); } /* schneller als alles neu zu bauen (Rückmeldung 5.12.: Tastatur zu träge) */
 function kbInsert(t) { const el = KBT; if (!el) return; const s = el.selectionStart != null ? el.selectionStart : el.value.length, e = el.selectionEnd != null ? el.selectionEnd : el.value.length; const ml = el.maxLength > 0 ? el.maxLength : Infinity; if (el.value.length - (e - s) + t.length > ml) return; el.value = el.value.slice(0, s) + t + el.value.slice(e); try { el.selectionStart = el.selectionEnd = s + t.length; } catch (x) {} el.dispatchEvent(new Event('input', { bubbles: true })); }
 function kbBefore() { const el = KBT; if (!el) return ''; const s = el.selectionStart != null ? el.selectionStart : el.value.length; return el.value.slice(0, s); }
 // Großschreibung am Satzanfang wie Gboard (nur wenn nicht Feststelltaste)
-function kbAutoCap() { if (KBSH === 2 || KBN || !KBT || ST.set.kbCap === false) return; const b = kbBefore(); const want = (KBT.tagName === 'TEXTAREA' && !b.trim().length) || /[.!?…]\s+$/.test(b) || /\n\s*$/.test(b) ? 1 : 0; /* einzeilige Antwortfelder (Lücken, Vokabeln) nicht am Anfang großschreiben */ if (want !== KBSH) { KBSH = want; kbRender(); } }
+function kbAutoCap() { if (KBSH === 2 || KBN || !KBT || ST.set.kbCap === false) return; const b = kbBefore(); const want = (KBT.tagName === 'TEXTAREA' && !b.trim().length) || /[.!?…]\s+$/.test(b) || /\n\s*$/.test(b) ? 1 : 0; /* einzeilige Antwortfelder (Lücken, Vokabeln) nicht am Anfang großschreiben */ if (want !== KBSH) { KBSH = want; kbLabels(); } }
 function kbDelete() { const el = KBT; if (!el) return; const s = el.selectionStart, e = el.selectionEnd; if (s !== e) { el.value = el.value.slice(0, s) + el.value.slice(e); el.selectionStart = el.selectionEnd = s; } else if (s > 0) { const n = /[\uD800-\uDBFF][\uDC00-\uDFFF]$/.test(el.value.slice(0, s)) ? 2 : 1; el.value = el.value.slice(0, s - n) + el.value.slice(s); el.selectionStart = el.selectionEnd = s - n; } else return; el.dispatchEvent(new Event('input', { bubbles: true })); }
 // Tastendruck: Gboard setzt das Zeichen beim Loslassen; Löschen sofort und mit Wiederholung
 function kbKey(k) { const el = KBT; if (!el) return;
-  if (k === '⇧') { const now = Date.now(); if (KBSH === 2) KBSH = 0; else if (KBSH === 1 && now - KBLASTSH < 350) KBSH = 2; else KBSH = KBSH ? 0 : 1; KBLASTSH = now; return kbRender(); }
+  if (k === '⇧') { const now = Date.now(); if (KBSH === 2) KBSH = 0; else if (KBSH === 1 && now - KBLASTSH < 350) KBSH = 2; else KBSH = KBSH ? 0 : 1; KBLASTSH = now; return kbLabels(); }
   if (k === '?123' || k === 'ABC' || k === '123' || k === 'abc') { KBN = !KBN; kbRender(); if (!KBN) kbAutoCap(); return; }
   if (k === '⌫') { kbDelete(); return kbAutoCap(); }
   if (k === 'leer') { const now = Date.now(), b = kbBefore(); if (now - KBLASTSP < 600 && / $/.test(b) && /[\p{L}\p{N}]$/u.test(b.slice(0, -1))) { kbDelete(); kbInsert('. '); KBLASTSP = 0; } else { kbInsert(' '); KBLASTSP = now; } return kbAutoCap(); }
   KBLASTSP = 0;
   if (k === '↵') { kbInsert('\n'); return kbAutoCap(); }
   if (k === 'OK') { const ev = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }); el.dispatchEvent(ev); el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true })); setTimeout(() => { if (document.activeElement === el) { el.blur(); kbHide(); } }, 80); return; } /* OK schließt immer (Analyse 4.12. V4, 15) */
-  kbInsert(KBSH && k.length === 1 ? k.toUpperCase() : k); if (KBSH === 1) { KBSH = 0; kbRender(); } kbAutoCap(); }
+  kbInsert(KBSH && k.length === 1 ? k.toUpperCase() : k); if (KBSH === 1) { KBSH = 0; kbLabels(); } kbAutoCap(); }
 // Vorschau über der Taste und Auswahlleiste beim langen Drücken
-function kbPopHide() { const p = document.getElementById('kbpop'); if (p) p.remove(); }
-function kbPreview(b, k) { kbPopHide(); if (kbIsFn(k) || k === 'leer') return; const r = b.getBoundingClientRect(), p = document.createElement('div'); p.id = 'kbpop';
-  p.style.cssText = `position:fixed;z-index:10000;left:${r.left + r.width / 2 - 26}px;top:${r.top - 62}px;width:52px;height:56px;border-radius:8px;background:${KBC.pop};color:${KBC.txt};font:30px system-ui,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.4)`;
-  p.textContent = kbLabel(k); document.body.appendChild(p); }
+let KBPV = null;
+function kbPopHide() { const p = document.getElementById('kbpop'); if (p) p.remove(); if (KBPV) KBPV.style.display = 'none'; }
+function kbPreview(b, k) { kbPopHide(); if (kbIsFn(k) || k === 'leer') return; const r = b.getBoundingClientRect();
+  if (!KBPV) { KBPV = document.createElement('div'); KBPV.id = 'kbprev'; KBPV.style.cssText = `position:fixed;z-index:10000;left:0;top:0;width:52px;height:56px;border-radius:8px;background:${KBC.pop};color:${KBC.txt};font:30px system-ui,Roboto,sans-serif;display:none;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.4);will-change:transform`; document.body.appendChild(KBPV); }
+  KBPV.textContent = kbLabel(k); KBPV.style.transform = `translate(${r.left + r.width / 2 - 26}px,${r.top - 62}px)`; KBPV.style.display = 'flex'; }
 function kbAlts(k) { if (KBN) return KBALT[k] || null; const a = KBALT[k] ? KBALT[k].slice() : []; if (KBSUP[k]) a.unshift(KBSUP[k]); return a.length ? a : null; }
-function kbAltShow(b, k, alts) { kbPopHide(); const r = b.getBoundingClientRect(), w = 40, W = w * alts.length, vw = window.innerWidth || 360; let left = Math.max(4, Math.min(vw - W - 4, r.left + r.width / 2 - w / 2)); const p = document.createElement('div'); p.id = 'kbpop';
+function kbAltShow(b, k, alts) { kbPopHide(); const op = document.getElementById('kbpop'); if (op) op.remove(); const r = b.getBoundingClientRect(), w = 40, W = w * alts.length, vw = window.innerWidth || 360; let left = Math.max(4, Math.min(vw - W - 4, r.left + r.width / 2 - w / 2)); const p = document.createElement('div'); p.id = 'kbpop';
   p.style.cssText = `position:fixed;z-index:10000;left:${left}px;top:${r.top - 58}px;display:flex;border-radius:8px;background:${KBC.pop};box-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none;overflow:hidden`;
   p.innerHTML = alts.map((a, i) => `<span data-alt="${esc(a)}" style="width:${w}px;height:50px;display:flex;align-items:center;justify-content:center;font:24px system-ui,Roboto,sans-serif;color:${i === 0 ? '#202124' : KBC.txt};background:${i === 0 ? KBC.sel : 'transparent'}">${esc(KBSH && a.length === 1 ? a.toUpperCase() : a)}</span>`).join('');
   document.body.appendChild(p); KBP.alt = { alts, left, w, i: 0, el: p }; }
 function kbAltSel(x) { const A = KBP && KBP.alt; if (!A) return; const i = Math.max(0, Math.min(A.alts.length - 1, Math.floor((x - A.left) / A.w))); if (i === A.i) return; A.i = i; [...A.el.children].forEach((c, j) => { c.style.background = j === i ? KBC.sel : 'transparent'; c.style.color = j === i ? '#202124' : KBC.txt; }); }
 function kbStopDel() { if (KBDEL) { clearTimeout(KBDEL.t); KBDEL = null; } }
 function kbDown(e) { e.preventDefault(); const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; try { b.setPointerCapture && b.setPointerCapture(e.pointerId); } catch (x) {}
-  if (KBP && KBP.b !== b) kbCancel();
-  b.style.background = KBC.press; kbVib(); KBP = { b, k, id: e.pointerId, alt: null, t: null };
-  if (k === '⌫') { kbKey('⌫'); let n = 0; const rep = () => { kbKey('⌫'); n++; KBDEL.t = setTimeout(rep, n < 8 ? 90 : n < 20 ? 55 : 30); }; KBDEL = { t: setTimeout(rep, 450) }; return; }
-  kbPreview(b, k); const alts = kbAlts(k); if (alts) KBP.t = setTimeout(() => { if (KBP && KBP.b === b) { kbVib(); kbAltShow(b, k, alts); } }, 380); }
+  if (KBP && KBP.b !== b) kbRelease();
+  b.style.background = KBC.press; KBP = { b, k, id: e.pointerId, alt: null, t: null, sh: KBSH };
+  if (k === '⌫') { kbKey('⌫'); kbVib(); let n = 0; const rep = () => { kbKey('⌫'); n++; KBDEL.t = setTimeout(rep, n < 8 ? 90 : n < 20 ? 55 : 30); }; KBDEL = { t: setTimeout(rep, 450) }; return; }
+  if (k !== '⇧') kbPreview(b, k);
+  kbKey(k); /* sofort beim Antippen schreiben – fühlt sich schneller an (Rückmeldung 5.12.) */
+  kbVib();
+  const alts = kbAlts(k); if (alts) KBP.t = setTimeout(() => { if (KBP && KBP.b === b) { kbDelete(); const sh = KBP.sh; if (sh === 1) { KBSH = 1; kbLabels(); } kbVib(); kbAltShow(b, k, alts); } }, 380); }
 function kbMove(e) { if (!KBP || !KBP.alt || e.pointerId !== KBP.id) return; kbAltSel(e.clientX); }
 function kbRelease() { if (!KBP) return null; const P = KBP; clearTimeout(P.t); kbStopDel(); P.b.style.background = P.b.dataset.bg || KBC.key; kbPopHide(); KBP = null; return P; }
-function kbUp(e) { e.preventDefault(); const P = kbRelease(); if (!P || P.k === '⌫') return;
-  if (P.alt) { const c = P.alt.alts[P.alt.i]; if (c) { KBLASTSP = 0; kbInsert(KBSH && c.length === 1 ? c.toUpperCase() : c); if (KBSH === 1) { KBSH = 0; kbRender(); } kbAutoCap(); } return; }
-  kbKey(P.k); }
+function kbUp(e) { e.preventDefault(); const P = kbRelease(); if (!P || !P.alt) return;
+  const c = P.alt.alts[P.alt.i]; if (c) { KBLASTSP = 0; kbInsert(KBSH && c.length === 1 ? c.toUpperCase() : c); if (KBSH === 1) { KBSH = 0; kbLabels(); } kbAutoCap(); } }
 function kbCancel() { kbRelease(); }
 function kbShow(el) { const same = KBT === el; KBT = el; if (!same) { KBN = false; KBSH = 0; } kbBuild(); kbRender(); kbAutoCap(); KB.style.display = 'block'; const h = KB.offsetHeight; document.body.style.paddingBottom = h + 'px'; setTimeout(() => { const r = el.getBoundingClientRect(); if (r.bottom > window.innerHeight - h - 8) window.scrollBy({ top: r.bottom - (window.innerHeight - h) + 16, behavior: 'smooth' }); }, 30); }
 function kbHide() { kbRelease(); if (KB) KB.style.display = 'none'; document.body.style.paddingBottom = ''; KBT = null; }
