@@ -2270,7 +2270,7 @@ const A0X = {
  1701: ['Les devoirs, c’est facile ?', 'Sind Hausaufgaben leicht?', 'Ce n’est pas facile.', 'Das ist nicht leicht.'],
  1698: ['Qu’est-ce qu’il y a dans ta ville ?', 'Was gibt es in deiner Stadt?', 'Il y a un cinéma et une piscine.', 'Es gibt ein Kino und ein Schwimmbad.'],
  1699: ['Il y a un stade dans ton village ?', 'Gibt es ein Stadion in deinem Dorf?', 'Non, il n’y a pas de stade.', 'Nein, es gibt kein Stadion.'],
- 1702: ['Qu’est-ce qu’on peut faire ici ?', 'Was kann man hier machen?', 'On peut faire du vélo.', 'Man kann Fahrrad fahren.'],
+ 1702: ['Qu’est-ce qu’on peut faire dans ta ville ?', 'Was kann man in deiner Stadt machen?', 'On peut aller à la piscine ou au cinéma.', 'Man kann ins Schwimmbad oder ins Kino gehen.'],
  1706: ['Tu viens au cinéma ce soir ?', 'Kommst du heute Abend ins Kino?', 'Je ne peux pas, je dois réviser.', 'Ich kann nicht, ich muss lernen.'],
  1708: ['Qu’est-ce que tu vas faire demain ?', 'Was machst du morgen?', 'Je vais aller chez ma grand-mère.', 'Ich gehe zu meiner Oma.'],
  1751: ["Comment tu t'appelles ?", 'Wie heißt du?', "Je m'appelle Max.", 'Ich heiße Max.'],
@@ -3660,8 +3660,6 @@ function dayMix(d, L = ST.log[d] || {}, minsO) {
   if (!tm) return DMC[key] = { mix: [], tm: 0, ph };
   // Einstufung bekommt eigene Zeit (Analyse V6.2, 10.1), nicht am Testtag
   if (mix.some(m => m[0] === 'place')) { if (ST.placeDone || etd) mix = mix.filter(m => m[0] !== 'place'); else { const pf = Math.min(.25, 5 / tm); mix = [['place', 'Einstufung: Bekanntes überspringen (5 Min.)', pf]].concat(mix.filter(m => m[0] !== 'place').map(m => [m[0], m[1], m[2] * (1 - pf)])); } }
-  // Präsentation: mittwochs und samstags eine längere Einheit von 10 Minuten mit vollständigem Vortrag (Analyse 7.12., 6), an den übrigen Tagen kurz
-  if (/^P/.test(ph) && [3, 6].includes(new Date(d + 'T12:00:00').getDay())) { const pi = mix.findIndex(m => m[0] === 'pres'); if (pi >= 0) { const pf = Math.min(.4, 10 / tm); if (mix[pi][2] < pf) { const rest = 1 - mix[pi][2], k = (1 - pf) / (rest || 1); mix = mix.map((m, i) => i === pi ? [m[0], 'Präsentation: längere Einheit, möglichst ganzer Vortrag (10 Min.)', pf] : [m[0], m[1], m[2] * k]); } } }
   // vollständige Simulation als unteilbare Einheit von etwa 15 Minuten an festen Wochentagen (Analyse V6.2, 14.1)
   const sim = mix.find(m => m[0] === 'sim'); if (sim) { const wd = new Date(d + 'T12:00:00').getDay(), simDay = [2, 4, 6].includes(wd), ORK = ['pres', 'hear', 'dia', 'oral'];
     if (simDay && tm >= 20) { const sf = Math.min(.75, 15 / tm); mix = mix.filter(m => m !== sim).map(m => [m[0], m[1], m[2] * (1 - sf) / (1 - sim[2])]).concat([[sim[0], sim[1], sf]]); }
@@ -4159,7 +4157,7 @@ function presVocab(S) { // Abgleich Vortrag ↔ Kartei (Analyse V4, 14)
   return `<p class="small">${cards.length} Karten der Kartei kommen in deinem Vortrag vor, ${open.length} davon noch nicht gelernt.${open.length ? ` <button class="btn ghost sm" id="pvf">Diese zuerst lernen</button>` : ''}</p>${miss.length ? `<p class="small"><b>Nicht in der Kartei</b> (${miss.length}${miss.length === 25 ? '+' : ''}): ${esc(miss.join(', '))}. Diese Wörter musst du im Vortrag sicher sagen können – mit der Lehrkraft klären oder durch einfachere ersetzen.</p>` : ''}${gap.length ? `<p class="small" style="color:var(--bad)"><b>Inhaltlich zu klären:</b> ${esc(gap.join(', '))}</p>` : ''}`;
 }
 // im Tagesprogramm wählt die App den Übungsschritt passend zur Phase (am wenigsten heute geübter zuerst)
-function autoPStep() { if (readiness() < 40) return 1; if ([3, 6].includes(new Date().getDay()) && /^P/.test(plan().phase) && readiness() >= 60 && !(tr('pres').log || []).some(l => l.d === today() && l.step === 6)) return 6; /* lange Einheit: ganzer Vortrag (Analyse 7.12., 6) */ const ph = plan().phase, A = { P1: [1, 2], P2: [2, 3], P3: [2, 3, 4, 5], P4: [5, 6, 4], P5: [6], X: [6] }[ph] || [2]; const lg = (tr('pres').log || []).filter(l => l.d === today()); return A.slice().sort((a, b) => lg.filter(l => l.step === a).length - lg.filter(l => l.step === b).length)[0]; }
+function autoPStep() { if (readiness() < 40) return 1; const ph = plan().phase, A = { P1: [1, 2], P2: [1, 2], P3: [2, 4, 5], P4: [4, 5, 6], P5: [6], X: [6] }[ph] || [2]; const lg = (tr('pres').log || []).filter(l => l.d === today()); return A.slice().sort((a, b) => lg.filter(l => l.step === a).length - lg.filter(l => l.step === b).length)[0]; }
 const presData = () => (tr('pres').sec && tr('pres').sec.length) ? tr('pres').sec : PRES;
 /* Präsentation: sieben Übungsschritte */
 const PSTEP = [[1, 'Satz für Satz verstehen und nachsprechen'], [2, 'Mit Hilfen nacherzählen'], [3, 'Anders formulieren'], [4, 'Übergänge'], [5, 'Zufällige Reihenfolge'], [6, 'Ganze Präsentation mit Zeit'], [7, 'Übung: mit Unterbrechungen']];
