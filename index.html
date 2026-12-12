@@ -91,7 +91,7 @@ th{font-size:13px;color:var(--mute)}
 details summary{cursor:pointer;min-height:36px}
 @media(max-width:600px){table{font-size:14px}.card{min-height:260px}}
 #flowBar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:8px;align-items:center;padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--blue);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
-#flowBar .fbTxt{flex:1;min-width:0;font-size:14px}#flowBar{flex-wrap:wrap}#flowBar .fbHard{white-space:nowrap}#hardFab{position:fixed;right:max(4vw,12px);bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line,#ccc);box-shadow:0 2px 8px rgba(0,0,0,.12)}body.hasFlow main{padding-bottom:calc(var(--fbh,90px) + 30px)}
+#flowBar .fbTxt{flex:1;min-width:0;font-size:14px}#flowBar{flex-wrap:wrap}#flowBar .fbHard{white-space:nowrap}#hardFab{position:fixed;right:max(4vw,12px);bottom:calc(76px + env(safe-area-inset-bottom));z-index:40}#hardFab .btn{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:13px}body.hasFlow main{padding-bottom:calc(var(--fbh,90px) + 30px)}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
 #flowOv{position:fixed;inset:0;z-index:60;background:rgba(10,16,48,.55);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
 .flowCard{background:var(--card);color:var(--ink);border-radius:24px;padding:28px 22px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative;z-index:2}
@@ -329,11 +329,11 @@ const GRAM = [
  { id: 'art', t: 'Artikel', de: 'un/une = ein(e), le/la/les = der/die/das, des = Plural von un/une. Nach Verneinung wird un/une/des zu de: Je n\'ai pas de voiture.', ex: ['un livre / le livre / des livres', 'une école / l\'école', 'Il n\'y a pas de solution.'],
    q: [ { p: '___ entreprise française (eine)', a: ['une'] }, { p: '___ vacances sont importantes. (Die)', a: ['les'] }, { p: 'Il n\'y a pas ___ problème.', a: ['de'] }, { p: 'J\'aime ___ école. (die)', a: ["l'"] }, { p: 'Ma mère achète ___ légumes. (–, Plural)', a: ['des'] } ] },
  { id: 'neg', t: 'Verneinung', de: 'ne … pas um das konjugierte Verb. Im Passé composé um das Hilfsverb. Weitere: ne … jamais (nie), ne … plus (nicht mehr), ne … rien (nichts).', ex: ['Je ne suis pas d\'accord.', 'Je n\'ai pas compris.', 'Je ne mange jamais de viande.'],
-   q: [ { p: 'Verneine: Je suis d\'accord.', a: ["je ne suis pas d'accord"] }, { p: 'Verneine: J\'ai compris.', a: ["je n'ai pas compris"] }, { p: 'Mit „nie“: Je regarde la télé le matin.', a: ["je ne regarde jamais la télé le matin"] }, { p: 'Mit „nicht mehr“: Il habite à Paris.', a: ["il n'habite plus à paris"] }, { p: 'Mit „nichts“: Je comprends.', a: ['je ne comprends rien'] } ] },
+   q: [ { p: 'Verneine: Je suis d\'accord.', a: ["je ne suis pas d'accord"] }, { p: 'Verneine: J\'ai compris.', a: ["je n'ai pas compris"] }, { p: 'Verneine mit „nie“: Je regarde la télé le matin.', a: ["je ne regarde jamais la télé le matin"] }, { p: 'Verneine mit „nicht mehr“: Il habite à Paris.', a: ["il n'habite plus à paris"] }, { p: 'Verneine mit „nichts“: Je comprends.', a: ['je ne comprends rien'] } ] },
  { id: 'pron', t: 'Objektpronomen', de: 'le/la/les ersetzen ein Objekt ohne Präposition, lui/leur eines mit à. Sie stehen vor dem Verb: Je l\'utilise souvent.', ex: ['J\'utilise mon vélo. → Je l\'utilise.', 'Je parle au prof. → Je lui parle.', 'Je vérifie les réponses. → Je les vérifie.'],
    q: [ { p: 'J\'aime ce film. → Je ___ aime.', a: ["l'"] }, { p: 'Je vérifie les résultats. → Je ___ vérifie.', a: ['les'] }, { p: 'Je pose une question au prof. → Je ___ pose une question.', a: ['lui'] }, { p: 'Le prof aide les élèves. → Le prof ___ aide.', a: ['les'] }, { p: 'Je réponds à mes parents. → Je ___ réponds.', a: ['leur'] } ] },
  { id: 'quest', t: 'Fragen stellen', de: 'Drei Wege: Intonation (Tu viens ?), est-ce que (Est-ce que tu viens ?), Umstellung (Viens-tu ?). Fragewörter: pourquoi, comment, où, quand, combien, qui, que.', ex: ['Pourquoi apprends-tu le français ?', 'Est-ce que tu fais du sport ?', 'Qu\'est-ce que tu en penses ?'],
-   q: [ { p: 'Mit est-ce que: Tu aimes le foot.', a: ['est-ce que tu aimes le foot'] }, { p: 'Frag nach dem Grund: Tu as choisi ce pull.', a: ['pourquoi as-tu choisi ce pull', 'pourquoi est-ce que tu as choisi ce pull', 'pourquoi tu as choisi ce pull'] }, { p: 'Frag nach dem Ort: Ton cousin habite ___ ? (wo)', a: ['où'] }, { p: '___ ça coûte ? (wie viel)', a: ['combien'] }, { p: '___ tu en penses ? (Was …)', a: ["qu'est-ce que"] } ] },
+   q: [ { p: 'Frage mit est-ce que: Tu aimes le foot.', a: ['est-ce que tu aimes le foot'] }, { p: 'Frag nach dem Grund: Tu as choisi ce pull.', a: ['pourquoi as-tu choisi ce pull', 'pourquoi est-ce que tu as choisi ce pull', 'pourquoi tu as choisi ce pull'] }, { p: 'Frag nach dem Ort: Ton cousin habite ___ ? (wo)', a: ['où'] }, { p: '___ ça coûte ? (wie viel)', a: ['combien'] }, { p: '___ tu en penses ? (Was …)', a: ["qu'est-ce que"] } ] },
  { id: 'adj', t: 'Adjektive angleichen', de: 'Adjektive richten sich nach Geschlecht und Zahl: weiblich meist +e, Plural +s. Die meisten stehen nach dem Nomen.', ex: ['un film français / une chanson française', 'des villes américaines', 'un grand magasin / une grande maison'],
    q: [ { p: 'une entreprise ___ (französisch)', a: ['française'] }, { p: 'des touristes ___ (amerikanisch)', a: ['américains'] }, { p: 'une ville ___ (europäisch)', a: ['européenne'] }, { p: 'Ma sœur est ___ (unabhängig, weiblich)', a: ['indépendante'] }, { p: 'les élèves ___ (sympathisch)', a: ['sympas', 'sympathiques'] } ] },
  { id: 'prep', t: 'Präpositionen und Verbanschlüsse', de: 'Viele Verben haben eine feste Präposition: dépendre de, participer à, essayer de, réussir à, aider à, décider de. de + le = du, à + le = au.', ex: ['Cela dépend du prix.', 'J\'essaie de comprendre.', 'Ma sœur m\'aide à réviser.'],
@@ -353,6 +353,22 @@ const GRAM = [
  { id: 'tps', t: 'Zeiten richtig wählen', de: 'Passé composé für einzelne Ereignisse, Imparfait für Beschreibung und Gewohnheit früher, Futur proche für Pläne, Conditionnel für Wünsche und höfliche Vorschläge.', ex: ['J\'ai visité Paris. (einmal)', 'Avant, j\'habitais à Berlin. (Beschreibung)', 'Je vais faire un stage. (Plan)', 'Je voudrais… / On pourrait… (höflich)'],
    q: [ { p: 'Gestern ___ (tester) un nouveau jeu. (je, einmalig)', a: ["j'ai testé"] }, { p: 'Avant, notre chien ___ (s\'appeler) Max.', a: ["s'appelait"] }, { p: 'Demain, je ___ (parler) à mon prof. (nahe Zukunft)', a: ['vais parler'] }, { p: 'On ___ (pouvoir, höflich) aller au cinéma.', a: ['pourrait'] } ] },
 ];
+// Arbeitsanweisung je Thema – steht über jeder Übung, damit sie ohne Vorwissen verständlich ist (Auftrag 11.12.)
+const GRAMHOW = {
+ satz: 'Ergänze den Satz auf Französisch. In Klammern steht auf Deutsch, was in die Lücke gehört.',
+ art: 'Setz den passenden Artikel ein: le, la, l’, les, un, une, des oder de. In Klammern steht der deutsche Artikel als Hilfe.',
+ neg: 'Schreib den ganzen Satz verneint. „Verneine“ = ne … pas, „nie“ = ne … jamais, „nicht mehr“ = ne … plus, „nichts“ = ne … rien.',
+ pron: 'Der Satzteil nach dem Verb wird durch ein Pronomen ersetzt (le, la, l’, les, lui oder leur). Schreib nur das Pronomen in die Lücke.',
+ quest: 'Mach aus dem Satz eine Frage, so wie es vorne steht – oder setz das Fragewort ein, das in Klammern auf Deutsch steht.',
+ adj: 'Setz das Adjektiv in der richtigen Form ein (männlich oder weiblich, Einzahl oder Mehrzahl). In Klammern steht es auf Deutsch.',
+ prep: 'Setz die fehlende Präposition ein, zum Beispiel à, de, au oder de la.',
+ comp: 'Vergleiche: Setz die fehlenden Wörter ein (plus … que, moins … que, aussi … que oder meilleur). Bei zwei Lücken schreib beide Wörter, z. B. „plus que“.',
+ rel: 'Setz das passende Relativpronomen ein: qui, que oder où.',
+ si: 'Setz das Verb aus der Klammer in der richtigen Form ein. In der Klammer steht auch die Zeit.',
+ poss: 'Setz den passenden Begleiter ein (mon, ma, mes, notre, nos, leur, leurs …). In Klammern steht er auf Deutsch.',
+ qty: 'Setz die fehlende Mengenangabe ein. Nach beaucoup, trop und assez steht nur de bzw. d’.',
+ imp: 'Setz das Verb in der Befehlsform (Imperativ) ein. Vorne steht, welches Verb und welche Person.',
+ tps: 'Setz das Verb aus der Klammer in der passenden Zeit ein. Der Hinweis in Klammern hilft dir.' };
 
 // Satzbau Stufe 5–7 (Analyse Trainer 10) und Aussprache (Analyse Trainer 7.2, Wortschatz 11)
 const UMF = [ // Umformen: n = Verneinung, q = Frage, pc = Vergangenheit, fp = nahe Zukunft – Alltagssätze statt KI (Wunsch 4.12., Version 6.26)
@@ -830,7 +846,7 @@ const MINI = [
   ["Bien sûr. On part à {H} et quart.", 'Natürlich. Wir fahren um Viertel nach {H_de} los.', 'Nachfragen', "D'accord. Et on se retrouve où ?"],
   ["Devant la mairie.", 'Vor der „mairie“.', 'Nachfragen', "Qu'est-ce que ça veut dire, « la mairie » ?"],
   ["C'est le bâtiment de la ville. En allemand, c'est « Rathaus ».", 'Das ist das Gebäude der Stadt, auf Deutsch „Rathaus“.', 'Danken', "Ah, d'accord ! Merci beaucoup. À demain !"] ] },
- { t: 'Kurzgespräch: Meinung sagen', sit: 'Dein Austauschpartner fragt dich nach deiner Meinung. Ihr seid nicht einer Meinung.', x: 1, sl: {
+ { t: 'Kurzgespräch: Meinung sagen', sit: 'Dein Austauschpartner fragt dich, was du über ein Thema denkst. Er sieht es anders als du – ihr diskutiert kurz.', x: 1, sl: {
    TOP: [["les portables à l'école", 'Handys in der Schule', "Je trouve que c'est pratique, mais pas en classe."], ["l'uniforme à l'école", 'Schuluniformen', "Je n'aime pas l'uniforme, parce que je préfère mes vêtements."], ["les devoirs le week-end", 'Hausaufgaben am Wochenende', "Je ne suis pas d'accord, parce que le week-end, je veux faire du sport."]] }, l: [
   ["Qu'est-ce que tu en penses, {TOP} ?", 'Was hältst du von {TOP_de}?', 'Meinung mit Begründung', "{TOP_2}"],
   ["Moi, je ne suis pas d'accord avec toi.", 'Ich bin nicht deiner Meinung.', 'Auf Meinung reagieren', "Ah bon ? Pourquoi ? Qu'est-ce que tu en penses ?"],
@@ -2608,6 +2624,131 @@ Object.assign(BX, {
  1280: ['Le prof veut un exposé sur la France.', 'Der Lehrer will ein Referat über Frankreich.', "On doit faire un exposé ensemble. On se partage le travail ?", 'Wir müssen zusammen ein Referat machen. Teilen wir die Arbeit auf?'],
  1283: ['Qu’est-ce que tu veux faire plus tard ?', 'Was willst du später machen?', "Je voudrais devenir informaticien. J'aime les ordinateurs.", 'Ich möchte Informatiker werden. Ich mag Computer.'],
 });
+// Fragen mit klarem Bezug – jede Frage aus sich heraus verständlich (Auftrag 11.12.)
+Object.assign(BX, {
+ 224: ['On a vu un film au cinéma hier. Tu as aimé le film ?', 'Wir haben gestern im Kino einen Film gesehen. Hat er dir gefallen?', 'Non, il était mauvais.', 'Nein, er war schlecht.'],
+ 489: ['Ton ami regarde tes photos. Qui est-ce, sur la photo ?', 'Dein Freund schaut deine Fotos an. Wer ist das auf dem Foto?', "C'est mon correspondant français, Hugo.", 'Das ist mein französischer Austauschpartner Hugo.'],
+ 816: ['J’ai mal à la tête. Il y a une pharmacie près d’ici ?', 'Ich habe Kopfschmerzen. Gibt es hier in der Nähe eine Apotheke?', "Oui, il y en a une près d'ici.", 'Ja, es gibt eine in der Nähe.'],
+ 817: ['On va au stade à pied ?', 'Gehen wir zu Fuß zum Stadion?', "Non, c'est loin d'ici. On prend le bus.", 'Nein, das ist weit weg. Wir nehmen den Bus.'],
+ 1095: ['On va au musée ? On peut aller là-bas en bus.', 'Gehen wir ins Museum? Wir können mit dem Bus dorthin fahren.', 'Tu veux dire le bus numéro trois ?', 'Meinst du den Bus Nummer drei?'],
+ 1148: ['Ta présentation commence par Mistral. Et ensuite ?', 'Deine Präsentation beginnt mit Mistral. Und danach?', 'Ensuite, je vais expliquer les trois piliers.', 'Danach erkläre ich die drei Säulen.'],
+ 1149: ['Et à la fin de ta présentation ?', 'Und am Ende deiner Präsentation?', 'Enfin, je vais vous donner mon avis.', 'Zum Schluss sage ich meine Meinung.'],
+ 1156: ['Ta question était : l’IA est-elle utile ? Et ta réponse ?', 'Deine Frage war: Ist KI nützlich? Und deine Antwort?', 'Ma réponse à la question est : oui, mais pas complètement.', 'Meine Antwort auf die Frage ist: ja, aber nicht ganz.'],
+ 1712: ['Pour aller à Paris : le train ou la voiture ?', 'Um nach Paris zu fahren: Zug oder Auto?', "Le train, c'est plus rapide que la voiture.", 'Der Zug ist schneller als das Auto.'],
+ 1713: ['Pour aller à la gare : le bus ou le taxi ?', 'Um zum Bahnhof zu kommen: Bus oder Taxi?', "Le bus, c'est moins cher que le taxi.", 'Der Bus ist billiger als das Taxi.'],
+});
+Object.assign(AX, {
+ 1723: ['Pour aller à Lyon : le train ou le bus ?', 'Um nach Lyon zu fahren: Zug oder Bus?', 'Le train est plus rapide que le bus.', 'Der Zug ist schneller als der Bus.'],
+ 1724: ['Pour aller à l’école : le vélo ou la voiture ?', 'Um zur Schule zu kommen: Fahrrad oder Auto?', 'Le vélo est moins cher que la voiture.', 'Das Fahrrad ist billiger als das Auto.'],
+});
+// Fragen mit Situation, damit klar ist, worum es geht (Rückmeldung 12.12.)
+[[A0X, 163, 'Décris ton caractère : tu es comment ?', 'Beschreib deinen Charakter: Wie bist du?'], [AX, 1696, 'Décris ton caractère : tu es comment ?', 'Beschreib deinen Charakter: Wie bist du?'],
+ [BX, 5, 'Ce soir, il y a un film français à la télé. Tu connais ce film ?', 'Heute Abend kommt ein französischer Film im Fernsehen. Kennst du den Film?'],
+ [BX, 6, 'Une chanson passe à la radio. Tu aimes cette chanson ?', 'Im Radio läuft ein Lied. Magst du das Lied?'],
+ [BX, 56, 'Ta mère cherche votre chat. Où est le chat ?', 'Deine Mutter sucht eure Katze. Wo ist die Katze?'],
+ [BX, 79, 'On voulait aller au cinéma, mais le cinéma est fermé.', 'Wir wollten ins Kino, aber das Kino ist geschlossen.'],
+ [BX, 1260, 'On voulait voir un film, mais le cinéma est complet.', 'Wir wollten einen Film sehen, aber das Kino ist ausverkauft.'],
+ [A0X, 1782, 'On voulait aller au concert, mais le concert est complet !', 'Wir wollten aufs Konzert, aber es ist ausverkauft!'],
+ [BX, 1789, 'Au magasin, la vendeuse dit : « Ça fait vingt euros. »', 'Im Laden sagt die Verkäuferin: „Das macht zwanzig Euro.“'],
+ [AX, 1251, 'On sort ce soir : cinéma ou restaurant ?', 'Wir gehen heute Abend aus: Kino oder Restaurant?'],
+ [A0X, 1726, 'Au restaurant, le serveur demande : « Vous êtes combien ? »', 'Im Restaurant fragt der Kellner: „Wie viele Personen sind Sie?“'],
+ [A0X, 1727, 'Au restaurant, le serveur demande : « Vous êtes combien ? »', 'Im Restaurant fragt der Kellner: „Wie viele Personen sind Sie?“'],
+ [BX, 1273, 'Au restaurant : « Bonsoir, vous êtes combien ? »', 'Im Restaurant: „Guten Abend, wie viele Personen sind Sie?“'],
+ [AX, 1707, 'Au café, le serveur demande : « Vous désirez ? »', 'Im Café fragt der Kellner: „Was möchten Sie?“'],
+ [BX, 1278, 'Au guichet de la gare : « Bonjour, vous désirez ? »', 'Am Bahnschalter: „Guten Tag, was wünschen Sie?“'],
+ [BX, 1786, 'À la boulangerie : « Bonjour, vous désirez ? »', 'In der Bäckerei: „Guten Tag, was möchten Sie?“'],
+ [BX, 1787, 'Dans un magasin de vêtements : « Je peux vous aider ? »', 'In einem Kleidergeschäft: „Kann ich Ihnen helfen?“'],
+ [BX, 1276, 'Dans la rue, une dame te demande : « Vous cherchez quelque chose ? »', 'Auf der Straße fragt dich eine Frau: „Suchen Sie etwas?“'],
+ [AX, 35, 'Dans la rue, ton ami te demande : « Tu cherches quelque chose ? »', 'Auf der Straße fragt dich dein Freund: „Suchst du etwas?“'],
+ [BX, 469, 'Au restaurant : « Vous avez choisi ? »', 'Im Restaurant: „Haben Sie gewählt?“'],
+ [BX, 470, 'Au restaurant : « Vous désirez autre chose ? »', 'Im Restaurant: „Möchten Sie noch etwas?“'],
+ [BX, 843, 'Au restaurant : « Vous prenez un dessert ? »', 'Im Restaurant: „Nehmen Sie einen Nachtisch?“'],
+ [BX, 1275, 'Au restaurant : « Le repas était bon ? »', 'Im Restaurant: „Hat das Essen geschmeckt?“'],
+ [BX, 462, 'À la caisse : « Vous payez par carte ? »', 'An der Kasse: „Zahlen Sie mit Karte?“'],
+].forEach(([o, id, q, d]) => { if (o && o[id]) { o[id] = o[id].slice(); o[id][0] = q; o[id][1] = d; } });
+
+// Aufgabenwortschatz (Auftrag 11.12., Version 6.31): Wörter, die in Dialogen, Hörtexten, Satz-, Grammatik- und Anwendungsaufgaben vorkommen,
+// aber noch keine eigene Lernkarte hatten. Sie werden vor der jeweiligen Aufgabe eingeführt („Erst die Wörter“) und dann normal wiederholt.
+// [Französisch, Deutsch, a = selbst sagen (m) oder nur verstehen (r)]
+const GLOSS = [
+ // Gespräch, Ausrufe
+ ['ah', 'ah, ach', 'r'], ['oh', 'oh', 'r'], ['hmm', 'hm', 'r'], ['bof', 'na ja, geht so', 'm'], ['zut', 'Mist!', 'm'], ['allô', 'hallo (am Telefon)', 'm'], ['salut', 'hallo, tschüss', 'm'], ['bonsoir', 'guten Abend', 'm'],
+ ['bienvenue', 'willkommen', 'r'], ['voici', 'hier ist / hier sind', 'r'], ['voilà', 'da ist / bitte schön', 'm'], ['volontiers', 'gern', 'm'], ['avec plaisir', 'gern, mit Vergnügen', 'm'], ['parfait', 'perfekt', 'm'], ['sinon', 'sonst', 'm'],
+ ['sûrement', 'sicher, bestimmt', 'r'], ['partout', 'überall', 'r'], ['dehors', 'draußen', 'm'], ['longtemps', 'lange (Zeit)', 'm'], ['jusqu’à', 'bis', 'm'], ['autour de', 'um … herum, ungefähr', 'r'], ['autant', 'so viel', 'r'], ['au lieu de', 'statt', 'm'], ['au début', 'am Anfang', 'm'],
+ ['par rapport à', 'im Vergleich zu', 'r'], ['ce mois-ci', 'diesen Monat', 'm'], ['la fois', 'das Mal', 'm'], ['le moment', 'der Moment', 'm'], ['en ce moment', 'zurzeit', 'm'], ['debout', 'stehend', 'r'], ['tranquille', 'ruhig', 'r'], ['pareil / pareille', 'gleich, genauso', 'm'],
+ ['Ce n’est pas grave.', 'Das ist nicht schlimm.', 'm'], ['Ça vaut la peine.', 'Das lohnt sich.', 'r'], ['Ça me dérange.', 'Das stört mich.', 'm'], ['Plus on est de fous, plus on rit.', 'Je mehr, desto lustiger.', 'r'], ['Ça pose un problème.', 'Das ist ein Problem.', 'r'], ['bête', 'dumm', 'r'], ['bizarre', 'komisch, seltsam', 'r'],
+ ['compliqué / compliquée', 'kompliziert', 'm'], ['embêtant / embêtante', 'ärgerlich, blöd', 'm'], ['stressant / stressante', 'stressig', 'm'], ['fatigant / fatigante', 'anstrengend', 'r'], ['dur / dure', 'hart, schwer', 'm'], ['poli / polie', 'höflich', 'r'], ['gentil / gentille', 'nett, lieb', 'm'], ['mystérieux / mystérieuse', 'geheimnisvoll', 'm'],
+ ['curieux / curieuse', 'neugierig', 'm'], ['sportif / sportive', 'sportlich', 'm'], ['timide', 'schüchtern', 'm'], ['furieux / furieuse', 'wütend', 'r'], ['fâché / fâchée', 'sauer, verärgert', 'm'], ['partant / partante', 'dabei (bei einer Idee)', 'm'], ['pressé / pressée', 'in Eile', 'r'], ['joli / jolie', 'hübsch', 'm'], ['sombre', 'dunkel', 'm'], ['gris / grise', 'grau', 'r'],
+ ['sain / saine', 'gesund', 'm'], ['positif / positive', 'positiv', 'm'], ['vide', 'leer', 'r'], ['principal / principale', 'Haupt-', 'r'], ['officiel / officielle', 'offiziell', 'r'], ['spécial / spéciale', 'besonders, speziell', 'r'], ['final / finale', 'End-, Abschluss-', 'r'], ['clair / claire', 'klar', 'm'], ['électrique', 'elektrisch', 'r'], ['couvert / couverte', 'überdacht (Hallen-)', 'm'], ['mouillé / mouillée', 'nass', 'm'],
+ ['épicé / épicée', 'scharf gewürzt', 'r'], ['salé / salée', 'salzig, herzhaft', 'm'], ['âgé / âgée', 'alt (Menschen)', 'm'], ['belge', 'belgisch', 'r'], ['italien / italienne', 'italienisch', 'r'], ['génératif / générative', 'generativ (KI, die Texte erzeugt)', 'r'], ['long / longue', 'lang', 'm'], ['court / courte', 'kurz', 'm'],
+ // Menschen
+ ['le garçon', 'der Junge', 'm'], ['la fille', 'die Tochter, das Mädchen', 'm'], ['le cousin / la cousine', 'der Cousin / die Cousine', 'm'], ['les gens', 'die Leute', 'm'], ['le professeur', 'der Lehrer', 'm'], ['le docteur', 'der Arzt', 'r'], ['l’infirmière / l’infirmier', 'die Krankenpflegerin / der Krankenpfleger', 'r'], ['l’entraîneur', 'der Trainer', 'r'],
+ ['le client / la cliente', 'der Kunde / die Kundin', 'r'], ['le voyageur', 'der Reisende', 'r'], ['le joueur', 'der Spieler', 'm'], ['le fondateur', 'der Gründer', 'r'], ['le partenaire', 'der Partner', 'r'], ['l’association', 'der Verein', 'm'], ['la société', 'die Firma', 'r'],
+ // Schule, Arbeit, Medien
+ ['la question', 'die Frage', 'm'], ['la réponse', 'die Antwort', 'm'], ['la solution', 'die Lösung', 'm'], ['le problème', 'das Problem', 'm'], ['l’erreur', 'der Fehler', 'm'], ['la règle', 'die Regel', 'm'], ['la conclusion', 'der Schluss (eines Referats)', 'm'], ['les verbes', 'die Verben', 'm'], ['les dialogues', 'die Dialoge', 'm'], ['le dictionnaire', 'das Wörterbuch', 'm'],
+ ['la liste', 'die Liste', 'm'], ['la liste d’attente', 'die Warteliste', 'm'], ['le progrès', 'der Fortschritt', 'm'], ['l’examen final', 'die Abschlussprüfung', 'm'], ['l’interview', 'das Interview', 'r'], ['l’annonce', 'die Anzeige', 'm'], ['l’adresse e-mail', 'die E-Mail-Adresse', 'm'], ['un e-mail', 'eine E-Mail', 'm'], ['le point', 'der Punkt', 'm'], ['l’arobase', 'das @-Zeichen', 'm'],
+ ['le site (web)', 'die Webseite', 'm'], ['le numéro', 'die Nummer', 'm'], ['le nom', 'der Name', 'm'], ['le code (wifi)', 'das (WLAN-)Passwort', 'm'], ['le wifi', 'das WLAN', 'm'], ['le téléphone', 'das Telefon', 'm'], ['téléphoner', 'telefonieren', 'm'], ['la batterie', 'der Akku', 'm'], ['la coque', 'die Handyhülle', 'm'], ['internet', 'das Internet', 'm'],
+ ['l’ordinateur', 'der Computer', 'm'], ['l’informatique', 'die Informatik', 'm'], ['l’intelligence artificielle', 'die künstliche Intelligenz', 'm'], ['le système', 'das System', 'm'], ['l’image', 'das Bild', 'm'], ['le logo', 'das Logo', 'r'], ['le graphique', 'die Grafik', 'm'], ['la comparaison', 'der Vergleich', 'r'], ['l’entreprise', 'das Unternehmen', 'm'], ['la start-up', 'das Start-up', 'r'],
+ ['le modèle', 'das Modell', 'm'], ['l’assistant', 'der Assistent', 'r'], ['le chatbot', 'der Chatbot', 'r'], ['l’avantage', 'der Vorteil', 'm'], ['l’inconvénient', 'der Nachteil', 'm'], ['l’interdiction', 'das Verbot', 'm'], ['tricher', 'schummeln', 'm'], ['copier', 'abschreiben, kopieren', 'm'], ['voter', 'wählen (bei einer Wahl)', 'm'],
+ ['la langue', 'die Sprache', 'm'], ['l’accent', 'der Akzent', 'm'], ['la conversation', 'das Gespräch', 'r'], ['la proposition', 'der Vorschlag', 'm'], ['l’invitation', 'die Einladung', 'm'], ['le secret', 'das Geheimnis', 'm'], ['le malentendu', 'das Missverständnis', 'm'], ['le cliché', 'das Klischee', 'm'], ['l’histoire', 'die Geschichte', 'm'], ['la vie', 'das Leben', 'm'], ['l’influence', 'der Einfluss', 'r'],
+ ['le truc', 'das Ding', 'm'], ['le séjour', 'der Aufenthalt', 'm'], ['la fin', 'das Ende', 'm'], ['la séance', 'die Vorstellung (Kino)', 'm'], ['la comédie', 'die Komödie', 'm'], ['le film d’horreur', 'der Horrorfilm', 'm'], ['la science-fiction', 'Science-Fiction', 'm'], ['la bande-annonce', 'der Trailer', 'r'], ['l’action', 'die Aktion', 'm'],
+ // Wohnen, Alltag
+ ['la douche', 'die Dusche', 'm'], ['prendre sa douche', 'duschen', 'm'], ['la fenêtre', 'das Fenster', 'm'], ['le couloir', 'der Flur', 'r'], ['l’étage', 'der Stock, die Etage', 'm'], ['le chauffage', 'die Heizung', 'r'], ['la lumière', 'das Licht', 'm'], ['le bruit', 'der Lärm', 'm'], ['le bâtiment', 'das Gebäude', 'm'], ['la cabane', 'die Hütte', 'm'], ['le papier', 'das Papier', 'r'],
+ ['le verre', 'das Glas', 'm'], ['l’assiette', 'der Teller', 'm'], ['le tablier', 'die Schürze', 'm'], ['le paquet', 'das Päckchen', 'r'], ['le paquet cadeau', 'die Geschenkverpackung', 'm'], ['les fleurs', 'die Blumen', 'm'], ['la casquette', 'die Kappe', 'm'], ['le maillot de bain', 'die Badehose, der Badeanzug', 'm'], ['le casque', 'der Helm', 'm'], ['la cabine', 'die Umkleidekabine', 'r'],
+ ['la carte postale', 'die Postkarte', 'm'], ['le coin', 'die Ecke', 'm'], ['le panneau', 'das Schild, die Anzeigetafel', 'r'], ['les bouchons', 'der Stau', 'r'], ['l’essence', 'das Benzin', 'm'], ['le taxi', 'das Taxi', 'm'], ['le TGV', 'der Schnellzug (TGV)', 'm'], ['le trajet', 'die Fahrt, der Weg', 'r'], ['le chemin', 'der Weg', 'm'], ['la ligne', 'die Linie', 'm'], ['le guichet', 'der Schalter', 'm'],
+ ['le distributeur', 'der Geldautomat', 'm'], ['le kilomètre', 'der Kilometer', 'm'], ['le bateau', 'das Schiff, das Boot', 'm'], ['la promenade', 'der Spaziergang', 'm'], ['la grève', 'der Streik', 'r'], ['le lac', 'der See', 'm'], ['le nord', 'der Norden', 'r'], ['le sud', 'der Süden', 'r'], ['l’Atlantique', 'der Atlantik', 'r'], ['les nuages', 'die Wolken', 'r'], ['le degré', 'das Grad', 'r'], ['pleuvoir – il pleut', 'regnen – es regnet', 'm'],
+ ['l’intérieur', 'drinnen', 'm'], ['l’activité', 'die Aktivität', 'm'], ['la bibliothèque', 'die Bibliothek', 'm'], ['le stade', 'das Stadion', 'm'], ['la pause', 'die Pause', 'm'], ['la quinzaine', 'etwa fünfzehn', 'm'], ['le kilo', 'das Kilo', 'm'], ['la hauteur', 'die Höhe', 'r'], ['la peur', 'die Angst', 'm'], ['avoir peur', 'Angst haben', 'm'], ['la chance', 'die Chance, das Glück', 'm'],
+ ['l’accident', 'der Unfall', 'm'], ['la fièvre', 'das Fieber', 'm'], ['les pastilles', 'die Lutschtabletten', 'r'], ['l’ordonnance', 'das Rezept (vom Arzt)', 'r'], ['tousser', 'husten', 'r'], ['monter', 'steigen', 'r'], ['avoir faim', 'Hunger haben', 'm'], ['avoir soif', 'Durst haben', 'm'],
+ // Essen
+ ['le chocolat chaud', 'der Kakao', 'm'], ['le jus d’orange', 'der Orangensaft', 'm'], ['la confiture', 'die Marmelade', 'm'], ['le beurre', 'die Butter', 'm'], ['les œufs', 'die Eier', 'm'], ['la farine', 'das Mehl', 'm'], ['les oignons', 'die Zwiebeln', 'm'], ['la tomate', 'die Tomate', 'm'], ['la carotte', 'die Karotte', 'm'], ['la banane', 'die Banane', 'm'],
+ ['la salade', 'der Salat', 'm'], ['la sauce', 'die Soße', 'm'], ['le steak', 'das Steak', 'm'], ['le burger', 'der Burger', 'm'], ['le plat', 'das Gericht', 'm'], ['la mousse au chocolat', 'die Schokoladenmousse', 'm'], ['le camembert', 'Camembert (Käse)', 'm'], ['le comté', 'Comté (Käse)', 'm'], ['la ratatouille', 'Ratatouille (Gemüsegericht)', 'r'],
+ ['la dinde', 'die Pute', 'r'], ['les huîtres', 'die Austern', 'r'], ['la bûche de Noël', 'der Weihnachts-Baumstammkuchen', 'r'], ['les Käsespätzle', 'Käsespätzle', 'm'], ['allergique', 'allergisch', 'm'], ['cuisiner', 'kochen', 'm'],
+ // Freizeit
+ ['le karaoké', 'Karaoke', 'm'], ['le bowling', 'Bowling', 'm'], ['le badminton', 'Badminton', 'm'], ['le tennis', 'Tennis', 'm'], ['le jogging', 'Joggen', 'm'], ['l’escalade', 'das Klettern', 'm'], ['l’entraînement', 'das Training', 'm'], ['la compétition', 'der Wettkampf', 'r'], ['la médaille', 'die Medaille', 'r'], ['le shopping', 'das Shoppen', 'm'], ['l’uniforme', 'die Schuluniform', 'm'],
+ // Verben
+ ['dormir', 'schlafen', 'm'], ['nager', 'schwimmen', 'm'], ['skier', 'Ski fahren', 'r'], ['danser', 'tanzen', 'm'], ['bouger', 'sich bewegen', 'm'], ['fumer', 'rauchen', 'm'], ['louer', 'mieten, leihen', 'm'], ['vivre', 'leben', 'm'], ['ranger', 'aufräumen', 'm'], ['laisser', 'lassen', 'm'], ['apporter', 'mitbringen', 'm'], ['offrir', 'schenken', 'm'],
+ ['éteindre', 'ausschalten', 'm'], ['quitter', 'verlassen', 'r'], ['trier', 'trennen (Müll)', 'r'], ['consommer', 'verbrauchen', 'm'], ['recevoir', 'bekommen', 'm'], ['rappeler', 'zurückrufen', 'm'], ['renseigner', 'Auskunft geben', 'r'], ['prévenir', 'Bescheid geben', 'm'], ['informer', 'informieren', 'm'], ['retenir', 'behalten, mitnehmen', 'm'], ['poser une question', 'eine Frage stellen', 'm'],
+ ['accompagner', 'begleiten', 'r'], ['remercier', 'danken', 'r'], ['revenir', 'zurückkommen', 'm'], ['remettre', 'verschieben', 'm'], ['fixer', 'festlegen', 'r'], ['vendre', 'verkaufen', 'm'], ['ronfler', 'schnarchen', 'r'], ['rouler', 'fahren (Fahrzeug)', 'r'], ['manquer', 'fehlen', 'm'], ['se reposer', 'sich ausruhen', 'm'], ['s’ennuyer', 'sich langweilen', 'm'], ['s’habituer', 'sich gewöhnen', 'm'],
+ ['se fatiguer', 'müde werden', 'r'], ['fêter', 'feiern', 'm'], ['connaître', 'kennen', 'm'], ['conseiller', 'empfehlen, raten', 'm'], ['réussir', 'schaffen, bestehen', 'm'], ['rencontrer', 'treffen', 'm'], ['entendre', 'hören', 'm'], ['écrire', 'schreiben', 'm'], ['attirer', 'anziehen, anlocken', 'r'], ['désirer', 'wünschen', 'r'], ['régulièrement', 'regelmäßig', 'm'],
+ ['en attendant', 'in der Zwischenzeit', 'm'], ['attention !', 'Achtung!', 'm'], ['faire attention', 'aufpassen', 'm'], ['l’application', 'die App', 'm'], ['la compréhension', 'das Verständnis', 'r'], ['dessus', 'darauf, damit', 'r'], ['grave', 'schlimm', 'm'], ['l’IA', 'die KI', 'm'], ['le pilier', 'die Säule', 'r'], ['le résultat', 'das Ergebnis', 'm'], ['sympathique', 'sympathisch', 'm'], ['rire', 'lachen', 'r'], ['particulièrement', 'besonders', 'r'], ['la dixième', 'die zehnte (Klasse)', 'm'], ['le premier (1er) mars', 'der erste März', 'm'], ['le Rathaus = la mairie', 'das Rathaus', 'r'],
+ // Teil A (Hören, ohne Wörterbuch): Wörter aus den Hörtexten und Aufgaben (Wunsch 11.12.) – angehängt, Reihenfolge nie ändern
+ ['l’agence de voyage', 'das Reisebüro', 'r', 'lashangs dö woajash'], ['l’aquarium', 'das Aquarium', 'r', 'lakwarjomm'], ['le parc aquatique', 'das Spaßbad', 'r', 'lö park akwatik'], ['l’atelier', 'die Werkstatt', 'r', 'latöljeh'], ['le barbecue', 'das Grillen', 'r', 'lö barbökjü'], ['bénévole', 'ehrenamtlich', 'r', 'benewoll'], ['bisous', 'Küsschen (Gruß)', 'r', 'bisu'],
+ ['le bonnet de bain', 'die Badekappe', 'r', 'lö bonä dö bäng'], ['le boulanger', 'der Bäcker', 'r', 'lö bulangsheh'], ['la bouteille', 'die Flasche', 'r', 'la butäj'], ['le bureau', 'das Büro, der Schreibtisch', 'r', 'lö büro'], ['le cabinet médical', 'die Arztpraxis', 'r', 'lö kabinä medikal'], ['la cafétéria', 'die Cafeteria', 'r', 'la kafeterja'], ['la carafe d’eau', 'die Karaffe Wasser', 'r', 'la karaf do'],
+ ['cassé / cassée', 'kaputt', 'r', 'kasseh'], ['la catastrophe', 'die Katastrophe', 'r', 'la katastrof'], ['Et avec ceci ?', 'Darf es sonst noch etwas sein?', 'r', 'e awek ssössi'], ['le rez-de-chaussée', 'das Erdgeschoss', 'r', 'lö reh dö schosseh'], ['le colis', 'das Paket', 'r', 'lö koli'], ['le collégien', 'der Schüler (Collège)', 'r', 'lö kolleshjäng'], ['coucou', 'hallo (unter Freunden)', 'r', 'kuku'],
+ ['la cuisson', 'die Garstufe', 'r', 'la küissong'], ['décorer', 'schmücken', 'r', 'dekoreh'], ['le défi', 'die Herausforderung', 'r', 'lö defi'], ['déménager', 'umziehen', 'r', 'demenasheh'], ['la destination', 'das Reiseziel', 'r', 'la destinassjong'], ['à domicile', 'zu Hause (Heimspiel)', 'r', 'a domisil'], ['l’éducateur', 'der Erzieher, Trainer', 'r', 'ledükatör'],
+ ['l’embarquement', 'das Einsteigen (Flugzeug)', 'r', 'langbarkömang'], ['embarquer', 'einsteigen (Flugzeug)', 'r', 'angbarkeh'], ['l’émission', 'die Sendung', 'r', 'lemissjong'], ['emmener', 'mitnehmen (jemanden)', 'r', 'angmöneh'], ['l’équitation', 'das Reiten', 'r', 'lekitassjong'], ['l’escalier', 'die Treppe', 'r', 'leskaljeh'], ['l’espace', 'der Bereich, Raum', 'r', 'lespass'],
+ ['exceptionnellement', 'ausnahmsweise', 'r', 'eksepssjonällmang'], ['s’excuser', 'sich entschuldigen', 'r', 'ssekssküseh'], ['exiger', 'verlangen', 'r', 'egsisheh'], ['le flash', 'der Blitz (Foto)', 'r', 'lö flasch'], ['le garage', 'die Autowerkstatt', 'r', 'lö garash'], ['le gaspillage', 'die Verschwendung', 'r', 'lö gaspijash'], ['la grippe', 'die Grippe', 'r', 'la grip'],
+ ['la guerre', 'der Krieg', 'r', 'la gär'], ['le gymnase', 'die Turnhalle', 'r', 'lö shimnas'], ['l’habitant', 'der Einwohner', 'r', 'labitang'], ['idéal / idéale', 'ideal', 'r', 'ideal'], ['s’inscrire', 'sich anmelden', 'r', 'ssängskrir'], ['jeter', 'wegwerfen', 'r', 'shöteh'], ['le kayak', 'das Kajak', 'r', 'lö kajak'], ['lancer', 'starten (ein Projekt)', 'r', 'langsseh'],
+ ['les lasagnes', 'die Lasagne', 'r', 'le lasanj'], ['les lunettes', 'die Brille', 'r', 'le lünätt'], ['le mari', 'der Ehemann', 'r', 'lö mari'], ['le mécanicien', 'der Mechaniker', 'r', 'lö mekanissjäng'], ['les meubles', 'die Möbel', 'r', 'le möbl'], ['mondial / mondiale', 'Welt- (weltweit)', 'r', 'mongdjal'], ['nerveux / nerveuse', 'nervös', 'r', 'närwö'],
+ ['la salade niçoise', 'Salat nach Art von Nizza', 'r', 'la ssalad nissoas'], ['nocturne', 'nächtlich, abends', 'r', 'noktürn'], ['la nourriture', 'das Essen, die Nahrung', 'r', 'la nurritür'], ['nuageux', 'bewölkt', 'r', 'nüashö'], ['la paire', 'das Paar', 'r', 'la pär'], ['le passager', 'der Fluggast', 'r', 'lö passasheh'], ['payant / payante', 'kostenpflichtig', 'r', 'pejang'],
+ ['la photocopie', 'die Kopie', 'r', 'la fotokopi'], ['plein / pleine', 'voll', 'r', 'pläng / plän'], ['le pneu', 'der Reifen', 'r', 'lö pnö'], ['la porte', 'die Tür, das Gate', 'r', 'la port'], ['Nous vous prions de …', 'Wir bitten Sie, …', 'r', 'nu wu prijong dö'], ['progresser', 'Fortschritte machen', 'r', 'progresseh'], ['la promotion', 'das Sonderangebot', 'r', 'la promossjong'],
+ ['la prudence', 'die Vorsicht', 'r', 'la prüdangs'], ['quatrième', 'vierte(r)', 'r', 'katrijämm'], ['la randonnée', 'die Wanderung', 'r', 'la rangdoneh'], ['le rayon', 'die Abteilung (im Laden)', 'r', 'lö rejong'], ['retourner', 'zurückkehren', 'r', 'röturneh'], ['le roi', 'der König', 'r', 'lö roa'], ['la scène', 'die Bühne', 'r', 'la ssän'], ['sec / sèche', 'trocken', 'r', 'ssek / ssäsch'],
+ ['se sentir', 'sich fühlen', 'r', 'ssö ssangtir'], ['social / sociale', 'sozial', 'r', 'ssossjal'], ['souffler', 'wehen, blasen', 'r', 'ssufleh'], ['suivre', 'folgen', 'r', 'ssüiwr'], ['le surf', 'das Surfen', 'r', 'lö ssörf'], ['la surprise', 'die Überraschung', 'r', 'la ssürpris'], ['la tarte', 'der Kuchen (Obstkuchen)', 'r', 'la tart'], ['la température', 'die Temperatur', 'r', 'la tangperatür'],
+ ['le thème', 'das Thema', 'r', 'lö tämm'], ['le toit', 'das Dach', 'r', 'lö toa'], ['toucher', 'berühren', 'r', 'tuscheh'], ['les travaux', 'die Bauarbeiten', 'r', 'le trawo'], ['se tromper', 'sich irren', 'r', 'ssö trongpeh'], ['le tuteur / la tutrice', 'der Betreuer / die Betreuerin', 'r', 'lö tütör / la tütriss'], ['l’usine', 'die Fabrik', 'r', 'lüsin'],
+ ['la violence', 'die Gewalt', 'r', 'la wjolangs'], ['la poubelle', 'der Mülleimer', 'r', 'la pubäll'], ['la voile', 'das Segeln', 'r', 'la woal'], ['le vol', 'der Flug', 'r', 'lö woll'], ['Mesdames et messieurs', 'Meine Damen und Herren', 'r', 'medamm e messjö'],
+];
+// Eigennamen und deutsche Wörter, die in Aufgaben absichtlich vorkommen – müssen nicht gelernt werden
+const GLOSS_FREE = new Set(['lucas', 'lea', 'hugo', 'chloe', 'tim', 'mia', 'jonas', 'arthur', 'weber', 'max', 'paris', 'lyon', 'annecy', 'stuttgart', 'ulm', 'heilbronn', 'karlsruhe', 'freiburg', 'peugeot', 'youtube', 'samsung', 'openai', 'mistral', 'chatgpt', 'vibe', 'dark', 'gestern', 'rathaus', 'rechenzentrum', 'web', 'de', 'durand', 'paul', 'tom', 'sylvie', 'marseille', 'strasbourg', 'colmar', 'bretagne', 'alpes', 'quebec', 'stromae', 'louvre', 'lille', 'nice', 'bordeaux', 'toulouse', 'berlin', 'munich', 'allemagne', 'france', 'europe', 'noel', 'mensch', 'spatzle', '1er', 'clara', 'emma', 'julie', 'juliette', 'karim', 'lucie', 'mehdi', 'sarah', 'theo', 'thomas', 'zoe', 'martin', 'marc', 'af', 'chambord', 'nantes', 'jules', 'verne', 'saint', 'malo', 'moulin', 'jean']);
+// unregelmäßige Formen → Grundform (für die Zuordnung zur Lernkarte)
+const GLOSS_FORMS = { connaitre: 'connais connait connaissons connaissez connaissent connu connue', dormir: 'dors dort dormons dormez dorment dormi', ecrire: 'ecris ecrit ecrivons ecrivez ecrivent ecrite', eteindre: 'eteins eteint eteignons eteignez eteignent eteinte', offrir: 'offre offres offrons offrez offrent offert offerte', ennuyer: 'ennuie ennuies ennuyons ennuyez ennuient ennuye', rappeler: 'rappelle rappelles rappellent', reussir: 'reussis reussit reussissons reussissez reussissent reussi', rire: 'ris rit rions riez rient', etre: 'sera serai seras serons serez seront soit soient sois soyons soyez', revenir: 'reviens revient revenons revenez reviennent revenu', recevoir: 'recois recoit recevons recevez recoivent recu', vivre: 'vis vit vivons vivez vivent vecu', vendre: 'vends vend vendons vendez vendent vendu', entendre: 'entends entend entendons entendez entendent entendu', prevenir: 'previens previent prevenons prevenez previennent prevenu', retenir: 'retiens retient retenons retenez retiennent retenu', remettre: 'remets remet remettons remettez remettent remis', pleuvoir: 'pleut plu pleuvra', sentir: 'sens sent sentons sentez sentent senti', suivre: 'suit suivons suivez suivent suivi', jeter: 'jette jettes jettent jete', excuser: 'excuse excuses excusez excusons', tromper: 'trompe trompes trompee trompe' };
+// Aussprachehilfe (deutsch gelesen; ng = Nasal, sh = wie „Schule“, ö = kurzes e)
+const GLOSS_PR = {
+ 'ah': 'a', 'oh': 'o', 'hmm': 'mm', 'bof': 'bof', 'zut': 'süt', 'allô': 'allo', 'salut': 'salü', 'bonsoir': 'bong-soar', 'bienvenue': 'bjäng-wönü', 'voici': 'woassi', 'voilà': 'woala', 'volontiers': 'wolong-tjeh', 'avec plaisir': 'awek pläsir', 'parfait': 'parfä', 'sinon': 'sinong', 'sûrement': 'sürmang', 'partout': 'partu', 'dehors': 'döor', 'longtemps': 'long-tang', 'jusqu’à': 'shüska', 'autour de': 'otur dö', 'autant': 'otang', 'au lieu de': 'o ljö dö', 'au début': 'o debü', 'par rapport à': 'par rappor a', 'ce mois-ci': 'ssö moa-ssi', 'la fois': 'la foa', 'le moment': 'lö momang', 'en ce moment': 'ang ssö momang', 'debout': 'döbu', 'tranquille': 'trangkil', 'pareil / pareille': 'parej',
+ 'Ce n’est pas grave.': 'ssö nä pa graw', 'Ça vaut la peine.': 'ssa wo la pän', 'Ça me dérange.': 'ssa mö derangsh', 'Plus on est de fous, plus on rit.': 'plüs ong nä dö fu, plüs ong ri', 'Ça pose un problème.': 'ssa pos äng problämm', 'bête': 'bät', 'bizarre': 'bisar', 'compliqué / compliquée': 'kongpliké', 'embêtant / embêtante': 'ang-bätang / ang-bätangt', 'stressant / stressante': 'stressang / stressangt', 'fatigant / fatigante': 'fatigang / fatigangt', 'dur / dure': 'dür', 'poli / polie': 'poli', 'gentil / gentille': 'shangti / shangtij', 'mystérieux / mystérieuse': 'misterjö / misterjös',
+ 'curieux / curieuse': 'kürjö / kürjös', 'sportif / sportive': 'sportif / sportiw', 'timide': 'timid', 'furieux / furieuse': 'fürjö / fürjös', 'fâché / fâchée': 'fasché', 'partant / partante': 'partang / partangt', 'pressé / pressée': 'pressé', 'joli / jolie': 'sholi', 'sombre': 'songbr', 'gris / grise': 'gri / gris', 'sain / saine': 'säng / sän', 'positif / positive': 'positif / positiw', 'vide': 'wid', 'principal / principale': 'prängssipal', 'officiel / officielle': 'offissjell', 'spécial / spéciale': 'spessjal', 'final / finale': 'final', 'clair / claire': 'klär', 'électrique': 'elektrik', 'couvert / couverte': 'kuwär / kuwärt', 'mouillé / mouillée': 'mujé',
+ 'épicé / épicée': 'epissé', 'salé / salée': 'salé', 'âgé / âgée': 'ashé', 'belge': 'bälsh', 'italien / italienne': 'italjäng / italjänn', 'génératif / générative': 'sheneratif / sheneratiw', 'long / longue': 'long / longg', 'court / courte': 'kur / kurt', 'le garçon': 'lö garssong', 'la fille': 'la fij', 'le cousin / la cousine': 'lö kusäng / la kusin', 'les gens': 'le shang', 'le professeur': 'lö professör', 'le docteur': 'lö doktör', 'l’infirmière / l’infirmier': 'längfirmjär / längfirmjeh', 'l’entraîneur': 'langträ-nör', 'le client / la cliente': 'lö kliang / la kliangt', 'le voyageur': 'lö woajashör', 'le joueur': 'lö shuör', 'le fondateur': 'lö fongdatör', 'le partenaire': 'lö partönär', 'l’association': 'lassossjassjong', 'la société': 'la ssossjeté',
+ 'la question': 'la kästjong', 'la réponse': 'la repongs', 'la solution': 'la ssolüssjong', 'le problème': 'lö problämm', 'l’erreur': 'lerrör', 'la règle': 'la rägl', 'la conclusion': 'la kongklüsjong', 'les verbes': 'le wärb', 'les dialogues': 'le djalog', 'le dictionnaire': 'lö diksjonär', 'la liste': 'la list', 'la liste d’attente': 'la list dattangt', 'le progrès': 'lö progrä', 'l’examen final': 'legsamäng final', 'l’interview': 'längtärwju', 'l’annonce': 'lanongs', 'l’adresse e-mail': 'ladress imäl', 'un e-mail': 'äng imäl', 'le point': 'lö poäng', 'l’arobase': 'larobas', 'le site (web)': 'lö ssit (wäb)', 'le numéro': 'lö nümero', 'le nom': 'lö nong', 'le code (wifi)': 'lö kod (wifi)', 'le wifi': 'lö wifi', 'le téléphone': 'lö telefonn', 'téléphoner': 'telefoneh', 'la batterie': 'la batri', 'la coque': 'la kock', 'internet': 'ängtärnät',
+ 'l’ordinateur': 'lordinatör', 'l’informatique': 'längformatik', 'l’intelligence artificielle': 'längtellishangs artifissjäll', 'le système': 'lö ssistämm', 'l’image': 'limash', 'le logo': 'lö logo', 'le graphique': 'lö grafik', 'la comparaison': 'la kongparäsong', 'l’entreprise': 'langtröpris', 'la start-up': 'la startöp', 'le modèle': 'lö modäll', 'l’assistant': 'lassistang', 'le chatbot': 'lö tschatbot', 'l’avantage': 'lawangtash', 'l’inconvénient': 'längkongwenjang', 'l’interdiction': 'längtärdiksjong', 'tricher': 'trischeh', 'copier': 'kopjeh', 'voter': 'woteh',
+ 'la langue': 'la langg', 'l’accent': 'laksang', 'la conversation': 'la kongwärsassjong', 'la proposition': 'la propositsjong', 'l’invitation': 'längwitassjong', 'le secret': 'lö ssökrä', 'le malentendu': 'lö malangtangdü', 'le cliché': 'lö klisché', 'l’histoire': 'listoar', 'la vie': 'la wi', 'l’influence': 'längflüangs', 'le truc': 'lö trük', 'le séjour': 'lö sseshur', 'la fin': 'la fäng', 'la séance': 'la sseangs', 'la comédie': 'la komedi', 'le film d’horreur': 'lö film dorrör', 'la science-fiction': 'la ssjangs-fiksjong', 'la bande-annonce': 'la bangd-anongs', 'l’action': 'laksjong',
+ 'la douche': 'la dusch', 'prendre sa douche': 'prangdr ssa dusch', 'la fenêtre': 'la fönätr', 'le couloir': 'lö kuloar', 'l’étage': 'letash', 'le chauffage': 'lö schofash', 'la lumière': 'la lümjär', 'le bruit': 'lö brüi', 'le bâtiment': 'lö batimang', 'la cabane': 'la kabann', 'le papier': 'lö papjeh', 'le verre': 'lö wär', 'l’assiette': 'lassjätt', 'le tablier': 'lö tablijeh', 'le paquet': 'lö pakä', 'le paquet cadeau': 'lö pakä kado', 'les fleurs': 'le flör', 'la casquette': 'la kaskätt', 'le maillot de bain': 'lö majo dö bäng', 'le casque': 'lö kask', 'la cabine': 'la kabin',
+ 'la carte postale': 'la kart postal', 'le coin': 'lö koäng', 'le panneau': 'lö pano', 'les bouchons': 'le buschong', 'l’essence': 'lessangs', 'le taxi': 'lö taksi', 'le TGV': 'lö teshewe', 'le trajet': 'lö trashä', 'le chemin': 'lö schmäng', 'la ligne': 'la linj', 'le guichet': 'lö gischä', 'le distributeur': 'lö distribütör', 'le kilomètre': 'lö kilomätr', 'le bateau': 'lö bato', 'la promenade': 'la promönad', 'la grève': 'la gräw', 'le lac': 'lö lak', 'le nord': 'lö nor', 'le sud': 'lö ssüd', 'l’Atlantique': 'latlangtik', 'les nuages': 'le nüash', 'le degré': 'lö dögre', 'pleuvoir – il pleut': 'plöwoar – il plö',
+ 'l’intérieur': 'längterjör', 'l’activité': 'laktiwité', 'la bibliothèque': 'la bibljotäk', 'le stade': 'lö stad', 'la pause': 'la pos', 'la quinzaine': 'la kängsän', 'le kilo': 'lö kilo', 'la hauteur': 'la otör', 'la peur': 'la pör', 'avoir peur': 'awoar pör', 'la chance': 'la schangs', 'l’accident': 'laksidang', 'la fièvre': 'la fjäwr', 'les pastilles': 'le pastij', 'l’ordonnance': 'lordonangs', 'tousser': 'tusseh', 'monter': 'mongteh', 'avoir faim': 'awoar fäng', 'avoir soif': 'awoar ssoaf',
+ 'le chocolat chaud': 'lö schokola scho', 'le jus d’orange': 'lö shü dorangsh', 'la confiture': 'la kongfitür', 'le beurre': 'lö bör', 'les œufs': 'le sö', 'la farine': 'la farin', 'les oignons': 'le sonjong', 'la tomate': 'la tomat', 'la carotte': 'la karott', 'la banane': 'la banann', 'la salade': 'la ssalad', 'la sauce': 'la ssoss', 'le steak': 'lö stäk', 'le burger': 'lö börgör', 'le plat': 'lö pla', 'la mousse au chocolat': 'la muss o schokola', 'le camembert': 'lö kamangbär', 'le comté': 'lö kongteh', 'la ratatouille': 'la ratatuj', 'la dinde': 'la dängd', 'les huîtres': 'le süitr', 'la bûche de Noël': 'la büsch dö noäll', 'les Käsespätzle': 'le käsespätzle', 'allergique': 'allärshik', 'cuisiner': 'küisineh',
+ 'le karaoké': 'lö karaokeh', 'le bowling': 'lö buling', 'le badminton': 'lö badminton', 'le tennis': 'lö tenis', 'le jogging': 'lö dshoging', 'l’escalade': 'läskalad', 'l’entraînement': 'langträn-mang', 'la compétition': 'la kongpetissjong', 'la médaille': 'la medaj', 'le shopping': 'lö schopping', 'l’uniforme': 'lünifor',
+ 'dormir': 'dormir', 'nager': 'nasheh', 'skier': 'skijeh', 'danser': 'dangsseh', 'bouger': 'busheh', 'fumer': 'fümeh', 'louer': 'lueh', 'vivre': 'wiwr', 'ranger': 'rangsheh', 'laisser': 'lässeh', 'apporter': 'aporteh', 'offrir': 'ofrir', 'éteindre': 'etängdr', 'quitter': 'kiteh', 'trier': 'trijeh', 'consommer': 'kongssomeh', 'recevoir': 'rössöwoar', 'rappeler': 'raplé', 'renseigner': 'rangssenjeh', 'prévenir': 'prewönir', 'informer': 'ängformeh', 'retenir': 'rötönir', 'poser une question': 'poseh ün kästjong',
+ 'accompagner': 'akongpanjeh', 'remercier': 'römärssjeh', 'revenir': 'röwönir', 'remettre': 'römätr', 'fixer': 'fikseh', 'vendre': 'wangdr', 'ronfler': 'rongfleh', 'rouler': 'ruleh', 'manquer': 'mangkeh', 'se reposer': 'ssö röposeh', 's’ennuyer': 'ssangnüijeh', 's’habituer': 'ssabitüeh', 'se fatiguer': 'ssö fatigeh', 'fêter': 'fäteh', 'connaître': 'konätr', 'conseiller': 'kongssejeh', 'réussir': 'reüssir', 'rencontrer': 'rangkongtreh', 'entendre': 'angtangdr', 'écrire': 'ekrir', 'attirer': 'atireh', 'désirer': 'desireh', 'régulièrement': 'regüljärmang',
+ 'en attendant': 'ang nattangdang', 'attention !': 'atangssjong', 'faire attention': 'fär atangssjong', 'l’application': 'laplikassjong', 'la compréhension': 'la kongpre-angsjong', 'dessus': 'dössü', 'grave': 'graw', 'l’IA': 'li-a', 'le pilier': 'lö piljeh', 'le résultat': 'lö resülta', 'sympathique': 'ssängpatik', 'rire': 'rir', 'particulièrement': 'partiküljärmang', 'la dixième': 'la disjämm', 'le premier (1er) mars': 'lö prömjeh mars', 'le Rathaus = la mairie': 'la märi',
+};
 
 </script>
 <script>
@@ -3038,6 +3179,7 @@ function oralCheck0(target, said, sound) {
   if (!gp.length && !r.d.critExtra.length && r.d.critMiss.length === 1 && r.d.critMiss[0].length >= 4 && !CRIT.has(r.d.critMiss[0]) && ux.length === 1 && !CRIT.has(ux[0]) && words(r.v).length >= 3 && lev(ux[0], r.d.critMiss[0]) <= 2) { /* nur bei einem ähnlich klingenden Ersatzwort – ein fehlendes Wort ist eher eine Wissenslücke (Gesamtprüfung III, 4.2) */ unclear = true; g = 1; note = `Nicht eindeutig: „${r.d.critMiss[0]}“ wurde ${ux.length ? `als „${ux[0]}“ ` : ''}anders erkannt – vielleicht nur ein Fehler der Spracherkennung. Hör dir das Wort an und sag den Satz noch einmal.`; }
   else if (gp.length && g > 0 && !r.d.critExtra.length && !extraW.some(w => !HARMT(w))) { g = 1; note = `Endung prüfen: ${gp.map(([a, b]) => `„${b}“ statt „${a}“`).join(', ')} – männlich und weiblich klingen verschieden.`; }
   else if (r.d.critExtra.length) { g = 0; note = `Zusätzlich gesagt: „${r.d.critExtra.join(' ')}“ – das verändert die Bedeutung (z. B. Verneinung).`; }
+  else if (r.d.critMiss.length && ux.length) { g = 0; note = `Statt „${r.d.critMiss.join(' ')}“ hat das Handy „${ux.join(' ')}“ verstanden. Entweder war es ein anderes Wort oder das Handy hat dich nicht richtig verstanden. Hör dir „${r.d.critMiss.join(' ')}“ unten langsam an und sag den Satz noch einmal deutlich.`; } /* Ersatzwort statt „zusätzlich gesagt“ (Rückmeldung 12.12.) */
   else if (r.d.extraW.some(w => !HARMT(w))) { const u = r.d.extraW.filter(w => !HARMT(w)); g = 0; note = `Zusätzlich gesagt: „${u.join(' ')}“ – das kann die Aussage verändern oder widersprechen. Bitte genau den Zielsatz sagen; die Karte gilt noch nicht als gekonnt.`; }
   else if (g === 2 && r.d.extraW.some(w => TIMEW.has(w))) { g = 1; note = `Zusätzlich gesagt: „${r.d.extraW.filter(w => TIMEW.has(w)).join(' ')}“ – eine Zeit- oder Häufigkeitsangabe verändert die Aussage. Für diese Karte bitte genau den Zielsatz.`; }
   else if (g === 2 && r.d.extraW.length) { g = 1; note = `Zusätzlich gesagt: „${r.d.extraW.join(' ')}“. Inhaltlich vielleicht passend – für diese Karte bitte genau den Zielsatz.`; }
@@ -3058,6 +3200,25 @@ const INSTR_FR = [
  [/^Hör zu und tippe die Bedeutung an\./, 'Écoute et touche le bon sens.'],
  [/^Das sagst du auf Französisch \(Satz .*\)\. Hör zu und sprich laut nach\./, t => { const m = t.match(/Satz (\d+) von (\d+)/); return `Voici ce que tu dis en français${m ? ` (phrase ${m[1]} sur ${m[2]})` : ''}. Écoute et répète à voix haute.`; }],
  [/^Mach eine Frage daraus\./, 'Transforme-la en question.'],
+ [/^Setz den Satz ins Passé composé\./, 'Mets la phrase au passé composé.'], [/^Setz den Satz ins Futur composé/, 'Mets la phrase au futur proche (aller + infinitif).'], [/^Verneine den Satz\./, 'Mets la phrase à la forme négative.'],
+ [/^Im Gespräch fragt dich jemand:/, 'Quelqu’un te pose une question :'], [/^Tippe alles an, was dir gelungen ist/, 'Touche tout ce que tu as réussi – plusieurs réponses sont possibles. Ensuite, « Enregistrer ».'],
+ [/^Ergänze den Satz auf Französisch\. In Klammern/, 'Complète la phrase en français. Entre parenthèses, tu as en allemand ce qu’il faut mettre.'],
+ [/^Setz den passenden Artikel ein/, 'Mets le bon article : le, la, l’, les, un, une, des ou de.'],
+ [/^Schreib den ganzen Satz verneint/, 'Écris toute la phrase à la forme négative : ne … pas, ne … jamais, ne … plus ou ne … rien.'],
+ [/^Der Satzteil nach dem Verb wird durch ein Pronomen ersetzt/, 'Remplace le groupe après le verbe par un pronom : le, la, l’, les, lui ou leur. Écris seulement le pronom.'],
+ [/^Mach aus dem Satz eine Frage, so wie es vorne steht/, 'Transforme la phrase en question, comme indiqué – ou mets le mot interrogatif.'],
+ [/^Setz das Adjektiv in der richtigen Form ein/, 'Mets l’adjectif à la bonne forme : masculin ou féminin, singulier ou pluriel.'],
+ [/^Setz die fehlende Präposition ein/, 'Mets la préposition qui manque : à, de, au ou de la.'],
+ [/^Vergleiche: Setz die fehlenden Wörter ein/, 'Compare : mets les mots qui manquent – plus … que, moins … que, aussi … que ou meilleur.'],
+ [/^Setz das passende Relativpronomen ein/, 'Mets le bon pronom relatif : qui, que ou où.'],
+ [/^Setz das Verb aus der Klammer in der richtigen Form ein\. In der Klammer steht auch die Zeit/, 'Mets le verbe entre parenthèses à la bonne forme. Le temps est aussi indiqué.'],
+ [/^Setz den passenden Begleiter ein/, 'Mets le bon déterminant possessif : mon, ma, mes, notre, nos, leur, leurs …'],
+ [/^Setz die fehlende Mengenangabe ein/, 'Mets l’expression de quantité qui manque. Après beaucoup, trop et assez, on met seulement de ou d’.'],
+ [/^Setz das Verb in der Befehlsform/, 'Mets le verbe à l’impératif.'],
+ [/^Setz das Verb aus der Klammer in der passenden Zeit ein/, 'Mets le verbe entre parenthèses au bon temps.'],
+ [/^Hör den kurzen Text zwei- bis dreimal an/, 'Écoute le petit texte deux ou trois fois. Tu vois le texte seulement à la fin.'],
+ [/^Kreuz an, was du verstanden hast/, 'Coche ce que tu as compris. Tu peux réécouter.'],
+ [/^Hör sie an, sprich sie nach und lies die Bedeutung/, 'Écoute les mots, répète-les et lis le sens – ensuite, on commence.'],
  [/^Hör zu\. Was bedeutet das\?/, 'Écoute. Qu’est-ce que ça veut dire ?'],
  [/^Sag auf Französisch: /, 'Dis-le en français.'],
  [/^Bilde den Satz auf Französisch: /, 'Fais la phrase en français.'],
@@ -3369,9 +3530,10 @@ function startRound(fresh0) {
   for (let i = tasks.length - 1; i > 0; i--) { const j = Math.max(0, i - 1 - Math.floor(Math.random() * 3)); [tasks[i], tasks[j]] = [tasks[j], tasks[i]]; }
   const nN = Math.min(pl.newToday, ST.set.roundNew || 10), FI = focusIds();
   // Nachtraining zuerst: was in Simulation oder Rückfragen gefehlt hat, kommt als erstes neu dran
-  const fpool = DATA.filter(x => FI.has(x.id) && !seen(x.id) && !items.includes(x));
+  const UN = upcomingNeed(); /* Wörter der nächsten Aufgaben zuerst (Auftrag 11.12.) */
+  const fpool = DATA.filter(x => (FI.has(x.id) || UN.has(x.id)) && !seen(x.id) && !items.includes(x));
   const nm0 = ST.set.newMode || 'auto', introOK = !oralDone(today()) && (nm0 === 'auto' || +nm0 > 0); /* Nachtraining: nicht bei „0 neue Karten“ und nicht nach der mündlichen Prüfung; im Endspurt als gekennzeichnete Ausnahme (Analyse IX, 6.2) */
-  const fresh = fpool.concat(items.filter(x => !seen(x.id))).sort((a, b) => (FI.has(b.id) ? 1 : 0) - (FI.has(a.id) ? 1 : 0) || a.o - b.o).slice(0, Math.max(nN, introOK ? Math.min(3, DATA.filter(x => FI.has(x.id) && !seen(x.id)).length) : 0));
+  const fresh = fpool.concat(items.filter(x => !seen(x.id))).sort((a, b) => (FI.has(b.id) ? 1 : 0) - (FI.has(a.id) ? 1 : 0) || (UN.has(b.id) ? 1 : 0) - (UN.has(a.id) ? 1 : 0) || a.o - b.o).slice(0, Math.max(nN, introOK ? Math.min(3, DATA.filter(x => FI.has(x.id) && !seen(x.id)).length) : 0));
   const ends = [];
   fresh.forEach((x, i) => {
     const pos = Math.min(tasks.length, i * 3);
@@ -3510,11 +3672,12 @@ const SITU = () => CHAINS.flatMap(c => c.q.map(q => ({ fr: q.fr, de: q.de, p: c.
 const keyWords = x => { const ws = words(x.fr.replace(/\([^)]*\)/g, '').replace(/\.\.\.|…/g, '')), k = ws.filter(w => w.length > 2 && !STOP.has(w)); return k.length ? k : ws.filter(w => /[a-zàâçéèêëîïôûùüÿœ]/.test(w)); }; /* kurze Kernwörter (je, et, qui, oui, non …) haben sonst keine Schlüsselwörter (Analyse 4.12. V3, 8) */
 // Anfang: einfache Alltagsfrage passend zur Wendung; Prüferfragen zur KI erst, wenn genug Wörter sicher sind (Rückmeldung 3.12.)
 const easyMode = () => { try { return !ST.set.rueck || plan().phase === 'P1' || DATA.filter(y => seen(y.id)).length < 200; } catch (e) { return true; } }; /* ohne Rückfragen in der Prüfung: Alltagsfragen statt KI-Prüferfragen (4.12.) */
-function applyCard(A, x) {
-  const kw = keyWords(x); let sit = easyMode() ? easySit(x) : null;
+function applyCard(A, x, sit0) {
+  const kw = keyWords(x); let sit = sit0 || (easyMode() ? easySit(x) : null);
   if (!sit) { const S = SITU(); const K = KNOWN(); const S2 = S.filter(q => knownRatio(q.fr, K) >= 0.8); if (S2.length) S.splice(0, S.length, ...S2); const rel = S.filter(q => kw.some(k => words(q.fr).includes(k))); sit = rel.length && Math.random() < .5 ? rel[Math.floor(Math.random() * rel.length)] : S[Math.floor(Math.random() * S.length)]; if (easyMode() && !rel.length) sit = { fr: 'Dis une phrase simple avec ce mot.', de: 'Sag einen einfachen Satz mit diesem Wort.', p: 'Alltag', model: (x.l || []).map(i => BYID[i]).filter(p => p && words(p.fr).length <= 8).map(p => p.fr)[0] || '', mde: '' }; }
+  { const m = needMissing(sit.fr + ' ' + (sit.model || '')); if (m.length) return preTeach(A, [], () => applyCard(A, x, sit), 'In der nächsten Frage', m); } /* Wörter der Frage vorher einführen (Auftrag 11.12.) */
   CUR = { t: Date.now(), kind: 'task', xk: x.k };
-  A.innerHTML = rprog() + `<div class="card">${metaW(x, 'Anwenden: neue Situation')}<div class="qsub">Der Prüfer fragt (${esc(sit.p)}):</div><div class="row" style="gap:12px;align-items:flex-start"><div class="q" style="flex:1">${esc(sit.fr)}</div>${spkBtns(sit.fr)}</div><div class="small">${esc(sit.de)}</div>
+  A.innerHTML = rprog() + `<div class="card">${metaW(x, 'Anwenden: neue Situation')}<div class="qsub">${/Alltag/.test(sit.p || '') ? 'Im Gespräch fragt dich jemand:' : `Im Gespräch fragt man dich (${esc(sit.p)}):`}</div><div class="row" style="gap:12px;align-items:flex-start"><div class="q" style="flex:1">${esc(sit.fr)}</div>${spkBtns(sit.fr)}</div><div class="small">${esc(sit.de)}</div>
    <div class="note"><b>Antworte in 1–2 Sätzen und benutze dabei:</b> ${esc(x.fr)} <span class="small">– ${esc(x.de)}</span><div class="small" lang="fr" style="margin-top:4px">🇫🇷 <i>Réponds en une ou deux phrases et utilise : ${esc(x.fr)}</i></div></div>
    ${speakBox('ap')}<div class="actions"><button class="btn ghost sm" id="apNo">Nur laut gesprochen</button></div><div id="fb"></div></div>`;
   speak(sit.fr, false, true);
@@ -3565,6 +3728,7 @@ function place(x, lvl) {
 }
 function endPlace() { ST.placeDone = true; placeSave(); save(); placeMode = false; PORDER = null; RQ = []; go('words'); }
 
+function greetOnce() { if (ST.greet === today()) return; ST.greet = today(); const h = new Date().getHours(); sayFirst(pick(h < 12 ? ['Bonjour ! On commence ?', 'Bonjour ! Allez, c’est parti !'] : h < 18 ? ['Salut ! C’est parti !', 'Bonjour ! On y va ?'] : ['Bonsoir ! On commence ?', 'Bonsoir ! Allez, c’est parti !'])); } /* Begrüßung beim Start – Vorlesen geht erst nach dem ersten Tippen (Rückmeldung 12.12.) */
 /* ---------- Heute: Countdown, Phase, Tagesprogramm (Phasen nach Machbarkeitsanalyse) ---------- */
 const PHASE = {
   P1: ['1 · Sprachliches Fundament', 'bis 6.12.', 'Ausgangsniveau feststellen, wichtigste Verben, elementare Wörter, Satzbau, Aussprache, universelle Wendungen.'],
@@ -3737,7 +3901,7 @@ function showTodaySimple() {
     <div class="actions" style="justify-content:center;margin-top:18px"><button class="btn ghost sm" id="repSend">Bericht an Eltern senden</button></div><p class="small" id="repMsg"></p>
   </div>
   <p style="text-align:center"><button class="btn ghost sm" id="expertOn" style="opacity:.75">Eltern &amp; Einstellungen</button></p>`;
-  $('#flowGo').onclick = () => { if (allDone) return bonusStart(true); if (started) { ST.flow.on = true; save(); flowEnter(flowCur()); } else flowStart(); };
+  $('#flowGo').onclick = () => { greetOnce(); if (allDone) return bonusStart(true); if (started) { ST.flow.on = true; save(); flowEnter(flowCur()); } else flowStart(); };
   if ($('#bonusGo')) $('#bonusGo').onclick = bonusStart;
   $('#repSend').onclick = () => sendReport($('#repMsg'));
   $('#expertOn').onclick = () => askPin(() => { ST.set.expert = true; save(); applyMode(); showToday(); });
@@ -3773,7 +3937,7 @@ function showToday() {
     <div class="lbl">Kommunikationsprüfung</div><div class="row"><label class="chip"><input type="checkbox" id="rueck" ${ST.set.rueck ? 'checked' : ''}>Rückfragen nach der Präsentation mitüben</label></div><p class="small">Laut Prüferin gibt es keine Rückfragen – dann bleibt das aus, und die Zeit geht in den Dialog.</p><div class="lbl">Lernfreie Tage bis ${fmtDate(INTRO_END)}</div><div class="row"><label class="chip"><input type="checkbox" id="sunOff" ${ST.set.sunOff ? 'checked' : ''}>sonntags frei</label><select id="extraOff">${[0, 2, 4, 6, 8, 10].map(n => `<option value="${n}" ${+(ST.set.extraOff || 0) === n ? 'selected' : ''}>${n} weitere freie Tage</option>`).join('')}</select></div>
     <p style="margin:14px 0 0">${pl.tg.length.toLocaleString('de-DE')} Karten im Lernziel, davon noch neu: <b>${pl.rem}</b>. Heute eingeführt: ${pl.doneToday} von ${pl.quota}.</p>
     <p class="note">Der Prüfungskern hat Vorrang: Er wird aktiv gelernt (Hören, Sprechen, schriftlich nur wenn eingestellt), der übrige Grundwortschatz mündlich, Stufe 3 nur zum Verstehen. Im Automatikmodus wächst das Lernziel über den Kern hinaus, wenn dein gemessenes Tempo es erlaubt. Mit der Einstufung zählt, was du schon kannst, gleich mit. Dazu möglichst zweimal pro Woche ein Gespräch mit jemandem, der Französisch spricht. Das Lernziel umfasst die wichtigsten Einträge in Lernreihenfolge; der übrige Wortschatz bleibt zum Nachschlagen in der Liste. Was er schon kann, überspringt die Einstufung. Ab ${fmtDate(SPURT)} kommen keine neuen Karten mehr.</p></div>`;
-  if ($('#flowGo')) $('#flowGo').onclick = () => { if (ST.flow && ST.flow.d === today()) { ST.flow.on = true; save(); flowEnter(flowCur()); } else flowStart(); };
+  if ($('#flowGo')) $('#flowGo').onclick = () => { greetOnce(); if (ST.flow && ST.flow.d === today()) { ST.flow.on = true; save(); flowEnter(flowCur()); } else flowStart(); };
   if ($('#rtToday')) $('#rtToday').onclick = () => { go('exam', 'chain'); showRetry(); };
   $('#expertOff').onclick = () => { PINOK = 0; ST.set.expert = false; save(); applyMode(); showToday(); };
   $('#goal').onchange = e => { ST.set.goal = e.target.value; TGC = {}; save(); showToday(); };
@@ -3891,11 +4055,12 @@ function pickSentence() {
   const K = knownWords(), R = recentWords(), SEEN = satzSeen();
   const pool0 = sentPool(), pool1 = pool0.filter(x => !SEEN.has(x.fr));
   const sc = (pool1.length >= 8 ? pool1 : pool0).map(x => { const c = words(x.fr).filter(w => w.length > 2 && !STOP.has(w)); const k = c.length ? c.filter(w => K.has(w)).length / c.length : 1; const r = c.some(w => R.has(w)) ? 1 : 0; return { x, k, r }; });
-  let ok = sc.filter(o => o.k >= .75); if (ok.length < 5) ok = sc.sort((a, b) => b.k - a.k).slice(0, 20);
+  sc.forEach(o => { o.m = needMissing(o.x.fr).length; }); let ok = sc.filter(o => o.m === 0); if (ok.length < 5) ok = sc.sort((a, b) => a.m - b.m || b.k - a.k).slice(0, 10); /* nur Sätze mit schon eingeführten Wörtern – fehlende kommen vorher (Auftrag 11.12.) */
   const rec = ok.filter(o => o.r); const x = pick(rec.length && Math.random() < .6 ? rec : ok).x; satzMark(x.fr); return x;
 }
-function satzOrder() {
-  const x = pickSentence(), toks = x.fr.replace(/\s([?!:;])/g, ' $1').split(' '), sh = shuffle(toks.map((t, i) => ({ t, i })));
+function satzOrder(x0) {
+  const x = x0 || pickSentence(); { const m = needMissing(x.fr); if (m.length) return preTeach($('#satzCard'), m, () => satzOrder(x), 'Im nächsten Satz'); }
+  const toks = x.fr.replace(/\s([?!:;])/g, ' $1').split(' '), sh = shuffle(toks.map((t, i) => ({ t, i })));
   let built = [];
   $('#satzCard').innerHTML = `<div class="card"><div class="qsub">Bring die Satzteile in die richtige Reihenfolge.</div><div style="font-size:19px">${esc(x.de)}</div><div class="zone" id="zone"></div><div class="row" id="pool">${sh.map((o, k) => `<button class="tok" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="actions"><button class="btn ghost sm" id="undo">Zurück</button><button class="btn" id="ok">Prüfen</button></div><div id="sfb"></div></div>`;
   const draw = () => { $('#zone').innerHTML = built.map(k => `<span class="tok">${esc(sh[k].t)}</span>`).join(''); $$('#pool .tok').forEach(b => b.disabled = built.includes(+b.dataset.k)); };
@@ -3904,8 +4069,9 @@ function satzOrder() {
   $('#ok').onclick = () => { const s = built.map(k => sh[k].t).join(' '); satzDone(s === toks.join(' ') ? 2 : 0, null, x.fr); };
 }
 // Lücke nur mit einem Wort, das schon eingeführt (gelernt) wurde (Rückmeldung 4.12.)
-function satzGap(tries = 0) {
-  const K = knownWords(), x = pickSentence(), w = x.fr.split(' '), cand = w.map((t, i) => ({ t: t.replace(/[.,?!:;»…]+$/, ''), i })).filter(o => o.t.length > 3 && !STOP.has(noAcc(o.t.toLowerCase().replace(/^[a-z]'/, ''))) && words(o.t).every(ww => K.has(ww)));
+function satzGap(tries = 0, x0) {
+  const K = knownWords(), x = x0 || pickSentence(); { const m = needMissing(x.fr); if (m.length) return preTeach($('#satzCard'), m, () => satzGap(tries, x), 'Im nächsten Satz'); }
+  const w = x.fr.split(' '), cand = w.map((t, i) => ({ t: t.replace(/[.,?!:;»…]+$/, ''), i })).filter(o => o.t.length > 3 && !STOP.has(noAcc(o.t.toLowerCase().replace(/^[a-z]'/, ''))) && words(o.t).every(ww => K.has(ww)));
   if (!cand.length) return tries < 25 ? satzGap(tries + 1) : satzOrder();
   const g = pick(cand), shown = w.map((t, i) => i === g.i ? t.replace(g.t, '_____') : t).join(' ');
   $('#satzCard').innerHTML = `<div class="card"><div class="qsub">Setz das fehlende Wort ein.</div><div style="font-size:19px">${esc(x.de)}</div><div class="q" style="font-size:24px">${esc(shown)}</div><form id="gf" class="row" style="flex-wrap:nowrap"><input type="text" id="gi" lang="fr" autocomplete="off" autocapitalize="off"><button class="btn">Prüfen</button></form><div id="sfb"></div></div>`;
@@ -3917,20 +4083,21 @@ let VF = null; // Wortform -> Verb, Person, Zeit (Präsens)
 function verbForms() { if (VF) return VF; VF = {}; VERBS.forEach(v => { const { inf, refl } = CONJ.parse(v.v); if (refl) return; [0, 1, 2, 3, 4, 5].forEach(k => { const f = CONJ.form(v.v, 'pres', k); if (!f) return; const w = f.alts[0].split(' ').slice(1).join(' ').replace(/^'/, ''); const last = f.alts[0].replace(/^(je|tu|il|nous|vous|ils) /, '').replace(/^j'/, ''); if (!last.includes(' ') && last.length > 2) VF[last] = VF[last] || { inf: CONJ.parse(v.v).inf + (CONJ.parse(v.v).tail || ''), k }; }); }); return VF; }
 // ganzer Satz statt nur des fehlenden Worts geschrieben: zählt, wenn das Wort darin richtig steht – mit klarem Hinweis
 function gapWhole(v, t) { const ws = base(v).split(/[\s']+/).filter(Boolean); if (ws.length < 3) return null; const tt = noAcc(base(t)); return ws.some(w => noAcc(w) === tt) ? { g: 2, msg: `Richtig: „${t}“. Tipp: In die Lücke gehört nur das fehlende Wort – den ganzen Satz musst du nicht schreiben.` } : null; }
-function satzVerb() {
+function satzVerb(c0) {
   const vf = verbForms(); const cands = []; const KV = new Set(DATA.filter(y => seen(y.id)).map(y => verbOf(y.fr)).filter(Boolean).map(v => v.v).concat(Object.keys(ST.vb || {}).map(k => k.split('|')[0]))); /* nur Verben, die schon eingeführt oder im Verbtraining geübt wurden */
   const SEEN = satzSeen();
   sentPool().forEach(x => { x.fr.split(' ').forEach((t, i) => { const c = t.replace(/[.,?!:;»…]+$/, ''); const key = c.toLowerCase().replace(/^[jlmnstcd]'/, ''); if (/^pla[iî]t$/.test(noAcc(key)) || key === 'plait') return; /* „s'il vous plaît“ ist eine feste Wendung, keine Verbübung */ if (vf[key] && KV.has(vf[key].inf) && !['est', 'a', 'ai', 'as', 'ont', 'sont', 'va', 'vais'].includes(key)) cands.push({ x, i, form: key, inf: vf[key].inf, full: c }); }); });
-  if (!cands.length) return satzOrder(); /* noch kein passendes bekanntes Verb */
-  const fresh = cands.filter(o => !SEEN.has(o.x.fr)); const c = pick(fresh.length >= 5 ? fresh : cands); satzMark(c.x.fr); const w = c.x.fr.split(' ');
+  { const ok = cands.filter(o => !needMissing(o.x.fr).length); if (ok.length >= 8) cands.splice(0, cands.length, ...ok); } /* möglichst Sätze mit eingeführten Wörtern, sonst vorher einführen */
+  if (!cands.length && !c0) return satzOrder(); /* noch kein passendes bekanntes Verb */
+  const fresh = cands.filter(o => !SEEN.has(o.x.fr)); const c = c0 || pick(fresh.length >= 5 ? fresh : cands); { const m = needMissing(c.x.fr); if (m.length) return preTeach($('#satzCard'), m, () => satzVerb(c), 'Im nächsten Satz'); } satzMark(c.x.fr); const w = c.x.fr.split(' ');
   const shown = w.map((t, i) => i === c.i ? t.replace(new RegExp(c.form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[.,?!:;»…]*$)', 'i'), `_____ (${c.inf})`) : t).join(' ');
   if (!shown.includes('_____')) return satzGap(); /* nie einen Satz ohne Lücke zeigen */
   $('#satzCard').innerHTML = `<div class="card"><div class="qsub">Setz das Verb in der richtigen Form ein (Präsens).</div><div style="font-size:19px">${esc(c.x.de)}</div><div class="q" style="font-size:24px">${esc(shown)}</div><form id="gf" class="row" style="flex-wrap:nowrap"><input type="text" id="gi" lang="fr" autocomplete="off" autocapitalize="off"><button class="btn">Prüfen</button></form><div id="sfb"></div></div>`;
   $('#gi').focus({ preventScroll: true });
   $('#gf').onsubmit = e => { e.preventDefault(); const v = $('#gi').value.trim(); if (!v) { $('#gi').focus(); return; } const whole = gapWhole(v, c.form); let r = whole || check(v, c.form); if (r.g < 2) { const vb = verbOf(c.inf); const k = vb ? [0, 1, 2, 3, 4, 5].find(j => { const f = CONJ.form(vb.v, 'pres', j); return f && f.alts.some(x => base(x).split(' ').pop() === base(c.form)); }) : -1; const ex = vb && k >= 0 ? explainVerb(v, vb.v, 'pres', k) : ''; if (ex) r = { g: r.g, msg: ex }; } satzDone(r.g, r.msg ? `<h3>${r.g === 2 ? 'Richtig!' : r.g ? 'Fast!' : 'Noch nicht.'}</h3><div>${esc(r.msg)}</div>` : null, c.x.fr); };
 }
-function satzFrame() {
-  const x = pick(DATA.filter(y => y.r && y.s <= 2));
+function satzFrame(x0) {
+  const known = DATA.filter(y => y.r && y.s <= 2 && seen(y.id)), x = x0 || pick(known.length ? known : DATA.filter(y => y.r && y.s <= 2)); /* Satzanfänge, die schon eingeführt sind */ { const m = needMissing(x.fr); if (m.length) return preTeach($('#satzCard'), m, () => satzFrame(x), 'Im Satzanfang'); }
   const frame = x.fr.split(' / ')[0].replace(/…\s*$/, '').trim();
   $('#satzCard').innerHTML = `<div class="card"><div class="qsub">Ergänze den Satzanfang zu einem eigenen, sinnvollen Satz.</div><div class="q">${esc(x.fr)}</div><div class="small">${esc(x.de)}</div><div class="note"><b>Regel:</b> ${esc(x.r)}</div>
    <div class="lbl">Schreib oder sprich deinen Satz</div><form id="gf"><input type="text" id="gi" lang="fr" autocomplete="off" value="${esc(frame)} "><div class="actions"><button class="btn">Fertig</button></div></form><div id="sfb"></div></div>`;
@@ -3944,8 +4111,8 @@ function satzFrame() {
   };
 }
 const UMFT = { n: 'Verneine den Satz.', q: 'Mach eine Frage daraus.', pc: 'Setz den Satz ins Passé composé.', fp: 'Setz den Satz ins Futur composé (aller + Infinitiv).' };
-function satzUmf() {
-  const u = pick(UMF);
+function satzUmf(u0) {
+  const u = u0 || pick(UMF); { const m = needMissing(u.s + ' ' + u.a[0]); if (m.length) return preTeach($('#satzCard'), m, () => satzUmf(u), 'In der Satzaufgabe'); }
   $('#satzCard').innerHTML = `<div class="card"><div class="qsub">${UMFT[u.t]}</div><div class="q" style="font-size:26px">${esc(u.s)}</div><form id="gf" class="row" style="flex-wrap:nowrap"><input type="text" id="gi" lang="fr" autocomplete="off" autocapitalize="off"><button class="btn">Prüfen</button></form><div id="sfb"></div></div>`;
   $('#gi').focus({ preventScroll: true });
   $('#gf').onsubmit = e => { e.preventDefault(); const r = check($('#gi').value, u.a[0], u.a); satzDone(r.g, r.msg ? `<h3>${r.g ? 'Fast!' : 'Noch nicht.'}</h3><div>${esc(r.msg)}</div>${r.diff ? `<div class="diff small">${r.diff}</div>` : ''}` : null, u.a[0]); };
@@ -3961,14 +4128,14 @@ function freeResult(a, aspects, model, note) {
    <div class="lbl">Selbstcheck: Meine Antwort ist …</div>${['verständlich', 'inhaltlich passend', 'ein ganzer Satz mit Verb'].map(c => `<label class="chip" style="margin:4px 4px 0 0"><input type="checkbox" class="sc">${c}</label>`).join('')}<div class="actions"><button class="btn" id="snext">Weiter</button></div>`;
   speak(model); $('#snext').onclick = () => { const n = $$('.sc:checked').length; trAdd('satz', satzLvl, n === 3 ? 2 : n ? 1 : 0); showSatz(); };
 }
-function satzGed() {
-  const t = pick(GED);
+function satzGed(t0) {
+  const t = t0 || pick(GED); { const m = needMissing(t.m); if (m.length) return preTeach($('#satzCard'), m, () => satzGed(t), 'Für diese Aufgabe'); }
   freeTask('Formuliere den Gedanken selbst auf Französisch. Es gibt viele richtige Lösungen.', esc(t.de), '', a => {
     const ok = kwCheck(a, t.k); freeResult(a, t.k.map((k, i) => [k.join(' / '), ok[i]]), t.m, 'Gezählt werden nur Stichwörter – eine gute Antwort kann auch andere Wörter benutzen.');
   });
 }
-function satzCon() {
-  const t = pick(VERB);
+function satzCon(t0) {
+  const t = t0 || pick(VERB); { const m = needMissing(t.s.join(' ') + ' ' + t.m); if (m.length) return preTeach($('#satzCard'), m, () => satzCon(t), 'In der Satzaufgabe'); }
   freeTask('Verbinde die Sätze zu einer Antwort mit einem passenden Verbindungswort.', t.s.map(esc).join('<br>'), `<div class="small">Mögliche Verbindungswörter: ${esc(t.c.join(', '))}</div>`, a => {
     const con = kwCheck(a, [t.c])[0], parts = t.s.map(s => { const w = words(s).filter(x => x.length > 3 && !STOP.has(x)); return w.length ? w.filter(x => words(a).includes(x)).length / w.length >= .5 : true; });
     freeResult(a, [['ein Verbindungswort', con], ...parts.map((p, i) => [`Inhalt von Satz ${i + 1}`, p])], t.m, '');
@@ -3980,8 +4147,9 @@ function showGram() {
   const o = tr('gram');
   if (!gramId) { $('#sentArea').innerHTML = `<div class="panel"><h2>Sprachbaukasten</h2><p class="small">Kurze Regeln mit Beispielen und Übungen – die Grundlage für eigene Sätze.</p>${GRAM.map(g => `<div class="todo" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(g.t)}</b><div class="small">${o[g.id] ? `${o[g.id].r} von ${o[g.id].n} richtig` : 'noch nicht geübt'}</div></div><button class="btn sm" data-gr="${g.id}">Öffnen</button></div>`).join('')}</div>`; $$('[data-gr]').forEach(b => b.onclick = () => { gramId = b.dataset.gr; gramI = 0; showGram(); }); return; }
   const g = GRAM.find(x => x.id === gramId), q = g.q[gramI % g.q.length];
+  { const m = needMissing(q.p + ' ' + (q.a || [])[0]), r = needMissing(g.ex.join(' ')); if (m.length || r.length) return preTeach($('#sentArea'), m, showGram, 'In dieser Grammatikübung', r); }
   $('#sentArea').innerHTML = `<div class="panel"><button class="btn ghost sm" id="gback">← Alle Themen</button><h2 style="margin-top:10px">${esc(g.t)}</h2><p>${esc(g.de)}</p>${g.ex.map(e => `<div class="row"><button class="btn ghost ico" style="width:36px;height:36px" data-say="${esc(e.split(' → ').pop().replace(/\(.*\)/, ''))}" aria-label="Vorsprechen">${ICON.spk}</button><span>${esc(e)}</span></div>`).join('')}</div>
-   <div class="card"><div class="meta"><span>Übung ${gramI % g.q.length + 1} von ${g.q.length}</span></div><div class="q" style="font-size:24px">${esc(q.p)}</div><form id="gf" class="row" style="flex-wrap:nowrap"><input type="text" id="gi" lang="fr" autocomplete="off" autocapitalize="off"><button class="btn">Prüfen</button></form><div id="sfb"></div></div>`;
+   <div class="card"><div class="meta"><span>Übung ${gramI % g.q.length + 1} von ${g.q.length}</span></div>${GRAMHOW[g.id] ? `<div class="qsub">${esc(GRAMHOW[g.id])}</div>` : ''}<div class="q" style="font-size:24px">${esc(q.p)}</div><form id="gf" class="row" style="flex-wrap:nowrap"><input type="text" id="gi" lang="fr" autocomplete="off" autocapitalize="off"><button class="btn">Prüfen</button></form><div id="sfb"></div></div>`;
   $('#gback').onclick = () => { gramId = null; showGram(); };
   $('#gi').focus({ preventScroll: true });
   $('#gf').onsubmit = e => {
@@ -4107,15 +4275,16 @@ function showReal() {
 
 /* ---------- Hörtext der Woche (Wunsch 4.12., Version 6.26): kurzer, leichter Alltagstext statt KI-Beiträgen ---------- */
 let hoerSel = null, hoerSt = null;
-function hoerPick() { const H = tr('hoer'); const open = HOER.map((x, i) => i).filter(i => !(H[i] || {}).d); return open.length ? open[0] : HOER.map((x, i) => i).sort((a, b) => ((H[a] || {}).d || '').localeCompare((H[b] || {}).d || ''))[0]; }
+function hoerPick() { const H = tr('hoer'); const open = HOER.map((x, i) => i).filter(i => !(H[i] || {}).d); if (open.length) { const ms = open.map(i => needMissing(HOER[i].fr).length), mm = Math.min(...ms); return open[ms.indexOf(mm)]; } /* Text mit den wenigsten neuen Wörtern zuerst */ return open.length ? open[0] : HOER.map((x, i) => i).sort((a, b) => ((H[a] || {}).d || '').localeCompare((H[b] || {}).d || ''))[0]; }
 function showHoer() {
   const H = tr('hoer'), i = hoerSel ?? hoerPick(), x = HOER[i];
   if (!hoerSt || hoerSt.i !== i) hoerSt = { i, st: 1, plays: 0, t0: Date.now(), ans: [], ord: x.q.map(q => shuffle(q[1].map((o, j) => j))) }; /* Antworten jedes Mal neu gemischt (Analyse 7.12., 10.2) */
   const S = hoerSt, done = realThisWeek();
+  if (S.st === 1 && !S.pre) { const m = needMissing(x.fr); if (m.length) { S.pre = 1; return preTeach($('#sentArea'), [], showHoer, 'Im Hörtext', m); } }
   const head = `<div class="meta"><span><b>Hörtext der Woche</b></span><span>${esc(x.th)}</span></div><h2 style="margin:6px 0">${esc(x.t)}</h2>`;
   let html = '';
-  if (S.st === 1) html = `<div class="card">${head}<p>Hör den kurzen Text zwei- bis dreimal an. Den Text siehst du erst am Ende.</p><div class="actions"><button class="btn" id="hplay" style="flex:1">${ICON.spk} Anhören</button><button class="btn ghost" id="hslow">${ICON.slow} Langsam</button></div><p class="small" id="hpl">${S.plays ? S.plays + '× gehört' : 'Noch nicht gehört'}</p><div class="actions"><button class="btn" id="hnext" style="flex:1" ${S.plays ? '' : 'disabled'}>Zu den Fragen</button></div>${done ? '<p class="small">Der Hörtext dieser Woche ist schon geschafft – das hier ist freiwillig.</p>' : ''}</div>`;
-  if (S.st === 2) html = `<div class="card">${head}<p>Kreuz an, was du verstanden hast. Du darfst noch einmal hören.</p><div class="actions"><button class="btn ghost sm" id="hplay">${ICON.spk} Noch einmal</button><button class="btn ghost sm" id="hslow">${ICON.slow} Langsam</button></div>${x.q.map((q, k) => `<div class="lbl" style="margin-top:12px">${k + 1}. ${esc(q[0])}</div><div class="row">${S.ord[k].map(j => `<label class="chip"><input type="radio" name="hq${k}" value="${j}"> ${esc(q[1][j])}</label>`).join('')}</div>`).join('')}<div class="actions"><button class="btn" id="hcheck" style="flex:1">Prüfen</button></div></div>`;
+  if (S.st === 1) html = `<div class="card">${head}<div class="qsub">Hör den kurzen Text zwei- bis dreimal an. Den Text siehst du erst am Ende.</div><div class="actions"><button class="btn" id="hplay" style="flex:1">${ICON.spk} Anhören</button><button class="btn ghost" id="hslow">${ICON.slow} Langsam</button></div><p class="small" id="hpl">${S.plays ? S.plays + '× gehört' : 'Noch nicht gehört'}</p><div class="actions"><button class="btn" id="hnext" style="flex:1" ${S.plays ? '' : 'disabled'}>Zu den Fragen</button></div>${done ? '<p class="small">Der Hörtext dieser Woche ist schon geschafft – das hier ist freiwillig.</p>' : ''}</div>`;
+  if (S.st === 2) html = `<div class="card">${head}<div class="qsub">Kreuz an, was du verstanden hast. Du darfst noch einmal hören.</div><div class="actions"><button class="btn ghost sm" id="hplay">${ICON.spk} Noch einmal</button><button class="btn ghost sm" id="hslow">${ICON.slow} Langsam</button></div>${x.q.map((q, k) => `<div class="lbl" style="margin-top:12px">${k + 1}. ${esc(q[0])}</div><div class="row">${S.ord[k].map(j => `<label class="chip"><input type="radio" name="hq${k}" value="${j}"> ${esc(q[1][j])}</label>`).join('')}</div>`).join('')}<div class="actions"><button class="btn" id="hcheck" style="flex:1">Prüfen</button></div></div>`;
   if (S.st === 3) { const ok = x.q.filter((q, k) => S.ans[k] === q[2]).length;
     html = `<div class="card">${head}<p><b>${ok} von ${x.q.length} richtig.</b> ${ok === x.q.length ? 'Super!' : 'Schau dir die Lösung an und hör noch einmal mit dem Text.'}</p>${x.q.map((q, k) => `<div class="small" style="margin:4px 0">${S.ans[k] === q[2] ? '✓' : '✗'} ${esc(q[0])} – <b>${esc(q[1][q[2]])}</b></div>`).join('')}<div class="lbl" style="margin-top:12px">Der Text</div><div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:8px">${spkBtns(x.fr)}<p lang="fr" style="margin:0">${esc(x.fr)}</p></div><details style="margin-top:8px"><summary>Übersetzung</summary><p class="small">${esc(x.de)}</p></details><div class="actions"><button class="btn" id="hdone" style="flex:1">Fertig</button></div></div>`; }
   $('#sentArea').innerHTML = html + `<div class="panel flowHide"><h3>Alle Hörtexte</h3>${HOER.map((y, j) => `<div class="todo" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(y.t)}</b><div class="small">${esc(y.th)} · ${H[j] && H[j].d ? 'gehört ' + fmtDate(H[j].d) + ' (' + H[j].ok + '/' + y.q.length + ')' : 'offen'}</div></div><button class="btn sm ghost" data-hl="${j}">Wählen</button></div>`).join('')}</div>`;
@@ -4451,11 +4620,11 @@ let DREPLAN = 0, dRep = false, dT0 = 0; let dI = -1, dT = 0, dLines = null, dHel
 function dlg() { const D = ST.dlg = ST.dlg && typeof ST.dlg === 'object' ? ST.dlg : { s: 1, ok: [], f: 0 }; D.s = Math.min(5, Math.max(1, Math.round(+D.s) || 1)); if (!Array.isArray(D.ok)) D.ok = []; return D; }
 const dlgKnown = i => { const OU = ST.ou || {}; return !!((tr('dia')[i] || {}).n) || !!((OU.d || {})[i]) || !!((OU.s || {})[i]); }; /* geübt, in Stufe 5 gespielt oder in einer Simulation gestellt (Analyse XI, 4) */
 const dlgFreshLeft = () => DIAX().filter(i => !dlgKnown(i) && !DRESS.has(i)).length;
-function dlgPick() { if (DEASYNEXT && MINIX().length) return pick(MINIX()); const o = tr('dia'), S = DSTUFE[dlg().s], DF = tr('diafocus'), fits = i => !!DIA[i] && (S.mini ? isMini(i) : !isMini(i)) && (!isRes(i) || dlgKnown(i) || (S.fresh && DRES5.has(i))); /* Reserve auch über Tagesziel und Fokus nicht vorzeitig (Analyse 4.12. V4, 4) */ /* Stufe 1: Kurzgespräche aus dem Kommunikationskern, ab Stufe 2 die großen Situationen (Analyse XI, 3) */ { const L = ST.log[today()] || {}, g = L.goal; if (!S.fresh && g && g.k === 'dia' && !L.goalOk && fits(g.id) && dI !== g.id) return g.id; } /* Stufe 5: immer eine noch unbekannte Situation (Analyse X, 6.2) */
+function dlgPick(prev) { if (DEASYNEXT && MINIX().length) return prev ? MINIX()[0] : pick(MINIX()); const o = tr('dia'), S = DSTUFE[dlg().s], DF = tr('diafocus'), fits = i => !!DIA[i] && (S.mini ? isMini(i) : !isMini(i)) && (!isRes(i) || dlgKnown(i) || (S.fresh && DRES5.has(i))); /* Reserve auch über Tagesziel und Fokus nicht vorzeitig (Analyse 4.12. V4, 4) */ /* Stufe 1: Kurzgespräche aus dem Kommunikationskern, ab Stufe 2 die großen Situationen (Analyse XI, 3) */ { const L = ST.log[today()] || {}, g = L.goal; if (!S.fresh && g && g.k === 'dia' && !L.goalOk && fits(g.id) && dI !== g.id) return g.id; } /* Stufe 5: immer eine noch unbekannte Situation (Analyse X, 6.2) */
   const fx = Object.keys(DF).map(Number).filter(i => DF[i] && fits(i)); if (fx.length && !S.fresh) return pick(fx);
   let pool = S.mini ? MINIX() : DIAX().filter(i => S.fresh ? !DRESS.has(i) : !isRes(i)); /* Reserve: 6 Situationen erst ab Stufe 5, 6 nur für Simulationen */ if (S.fresh) { const un = pool.filter(i => !dlgKnown(i)); if (un.length) pool = un; }
   else if (dlg().s === 2) { const easy = pool.filter(i => DIA[i].l.every(l => words(l[0]).length <= 12)); if (easy.length) pool = easy; } /* am Anfang kurze, einfache Sätze */
-  const w = pool.map(i => o[i] ? o[i].n : 0), mn = Math.min(...w); return pick(pool.filter((i, k) => w[k] === mn)); }
+  const w = pool.map(i => o[i] ? o[i].n : 0), mn = Math.min(...w); let cand = pool.filter((i, k) => w[k] === mn); const ms = cand.map(i => needMissing(dlgText(DIA[i])).length), mm = Math.min(...ms); cand = cand.filter((i, k) => ms[k] <= mm + 2); /* Gespräche mit bekannten Wörtern zuerst (Auftrag 11.12.) */ return prev ? cand[0] : pick(cand); }
 function dlgResult(n, helpUsed) { const D = dlg(), S = DSTUFE[D.s], okk = n >= S.pass && !helpUsed;
   if (okk) { D.ok.push(today()); D.f = 0; if (D.s < 5 && D.ok.length >= 3 && new Set(D.ok).size >= 2) { D.s++; D.ok = []; return `Stark! Du bist jetzt auf Dialog-Stufe ${D.s}: ${DSTUFE[D.s].n}.`; } return `Gelungen! Noch ${Math.max(0, 3 - D.ok.length)} solche Gespräche bis zur nächsten Stufe${new Set(D.ok).size < 2 && D.ok.length >= 2 ? ' (an einem weiteren Tag)' : ''}.`; }
   D.f = (D.f || 0) + 1; if (D.f >= 2 && D.s > 1) { D.s--; D.ok = []; D.f = 0; return `Kein Problem – wir üben noch etwas auf Stufe ${D.s}: ${DSTUFE[D.s].n}.`; } return helpUsed ? (S.fresh ? 'Gut geübt! Für Stufe 5 zählen aber nur neue Situationen ohne Hilfen.' : 'Mit Hilfen geschafft – für die nächste Stufe zählt es ohne Hilfen.') : 'Weiter so – beim nächsten Gespräch klappt es besser.'; }
@@ -4476,7 +4645,7 @@ function showDia() {
       <details><summary>Gesprächsgerüst</summary><table>${GERUEST.map(g => `<tr><td class="small">${g[0]}</td><td>${esc(g[1])}</td></tr>`).join('')}</table></details><div class="actions"><button class="btn" id="dr">Zufällige Situation</button></div></div>
       <div class="panel">${DIA.map((d, i) => isRes(i) && !dlgKnown(i) ? '' : `<div class="todo" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(d.t)}</b><div class="small">${o[i] ? `${o[i].n}× geübt${(tr('diaok')[i] || 0) ? ' · ohne Hilfen geschafft' : ''}` : 'noch nicht geübt'}</div></div><button class="btn sm" data-di="${i}">Spielen</button></div>`).join('')}</div>`;
     $('#dh').onchange = e => { dHelp = dHelpUser = e.target.checked; }; $('#dop').onchange = e => { dOpen = dOpenUser = e.target.checked; };
-    const start = i => { const S = DSTUFE[dlg().s]; DLOG = []; DEASYCUR = DEASYNEXT; DEASYNEXT = false; DHINT = 0; DREPLAN = 0; dHelp = S.help || dHelpUser || DEASYCUR; dOpen = (S.open || dOpenUser) && !DEASYCUR; dI = i; dT0 = Date.now(); dRep = !!S.fresh && dlgKnown(i); dT = dOpen ? -1 : 0; let L = fillMini(DIA[i]); if (S.lines) L = L.slice(0, S.lines); if (!DEASYCUR && Math.random() < S.twist) { const tw = pick(twistsFor(DIA[i])); const pos = 1 + Math.floor(Math.random() * (L.length - 1)); L.splice(pos, 0, [tw[0], tw[1], 'Auf die neue Lage reagieren', tw[2]]); } dLines = L; showDia(); };
+    const start = i => { const S = DSTUFE[dlg().s]; DLOG = []; DEASYCUR = DEASYNEXT; DEASYNEXT = false; DHINT = 0; DREPLAN = 0; dHelp = S.help || dHelpUser || DEASYCUR; dOpen = (S.open || dOpenUser) && !DEASYCUR; dI = i; dT0 = Date.now(); dRep = !!S.fresh && dlgKnown(i); dT = dOpen ? -1 : 0; let L = fillMini(DIA[i]); if (S.lines) L = L.slice(0, S.lines); if (!DEASYCUR && Math.random() < S.twist) { const tw = pick(twistsFor(DIA[i])); const pos = 1 + Math.floor(Math.random() * (L.length - 1)); L.splice(pos, 0, [tw[0], tw[1], 'Auf die neue Lage reagieren', tw[2]]); } dLines = L; const prod = needMissing(L.map(l => l[3]).join(' ')), rec = needMissing(L.map(l => l[0]).join(' ')); if (prod.length || rec.length) return preTeach($('#examArea'), prod, () => { dT0 = Date.now(); showDia(); }, `Im Gespräch „${DIA[i].t}“`, rec); /* Wörter vor dem Gespräch (Auftrag 11.12.) */ showDia(); };
     $$('[data-di]').forEach(b => b.onclick = () => start(+b.dataset.di));
     $('#dr').onclick = () => start(dlgPick());
     if (flowOn() && !DLGPANEL) return start(dlgPick()); /* im Tagesprogramm direkt ein Gespräch der aktuellen Stufe */
@@ -4485,7 +4654,7 @@ function showDia() {
   const D = DIA[dI], L = dLines;
   if (dT >= L.length) {
     const dSec = Math.round((Date.now() - (dT0 || Date.now())) / 1000), DMIN = DSTUFE[dlg().s].fresh ? 90 : 0;
-    $('#examArea').innerHTML = `<div class="card"><h2>${esc(D.t)} – geschafft</h2><div class="small">Gesprächsdauer: ${Math.floor(dSec / 60)}:${String(dSec % 60).padStart(2, '0')} Min.${DMIN && dSec < DMIN ? ' – für das Prüfungstraining zählt ein Gespräch erst ab 1,5 Minuten.' : ''}</div>${DLOG.length && !dHelp ? `<details style="margin:10px 0"><summary><b>Rückblick: deine Antworten und Musterantworten</b></summary>${DLOG.map((z, k) => `<div style="margin:10px 0;padding-top:8px;border-top:1px solid var(--line,#334)"><div class="small">Zug ${k + 1} · ${esc(z.cue)}</div><div class="small">Gegenüber: ${esc(z.p)}</div><div class="small">Erkannt: ${z.t ? '„' + esc(z.t) + '“' : '–'}</div><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center">${spkBtns(z.m)}<span class="ans" style="margin:0">${esc(z.m)}</span></div></div>`).join('')}</details>` : ''}<div class="lbl">Bewertung nach den Prüfungsmaßstäben (selbst oder mit einem Elternteil)</div>${['Situation erfasst und passend reagiert', 'Gespräch am Laufen gehalten und Partner einbezogen (nachgefragt, „Et toi ?“)', dlgCrit(D), 'Verständlich gesprochen'].map(c => `<label class="chip" style="margin:4px 4px 0 0"><input type="checkbox" class="dr">${c}</label>`).join('')}<div class="actions"><button class="btn" id="dsave">Speichern</button></div></div>`;
+    $('#examArea').innerHTML = `<div class="card"><h2>${esc(D.t)} – geschafft</h2><div class="small">Gesprächsdauer: ${Math.floor(dSec / 60)}:${String(dSec % 60).padStart(2, '0')} Min.${DMIN && dSec < DMIN ? ' – für das Prüfungstraining zählt ein Gespräch erst ab 1,5 Minuten.' : ''}</div>${DLOG.length && !dHelp ? `<details style="margin:10px 0"><summary><b>Rückblick: deine Antworten und Musterantworten</b></summary>${DLOG.map((z, k) => `<div style="margin:10px 0;padding-top:8px;border-top:1px solid var(--line,#334)"><div class="small">Zug ${k + 1} · ${esc(z.cue)}</div><div class="small">Gegenüber: ${esc(z.p)}</div><div class="small">Erkannt: ${z.t ? '„' + esc(z.t) + '“' : '–'}</div><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center">${spkBtns(z.m)}<span class="ans" style="margin:0">${esc(z.m)}</span></div></div>`).join('')}</details>` : ''}<div class="lbl">Bewertung nach den Prüfungsmaßstäben (selbst oder mit einem Elternteil)</div><div class="qsub">Tippe alles an, was dir gelungen ist – mehrere sind möglich. Danach „Speichern“.</div>${['Situation erfasst und passend reagiert', 'Gespräch am Laufen gehalten und Partner einbezogen (nachgefragt, „Et toi ?“)', dlgCrit(D), 'Verständlich gesprochen'].map(c => `<label class="chip" style="margin:4px 4px 0 0"><input type="checkbox" class="dr">${c}</label>`).join('')}<div class="actions"><button class="btn" id="dsave">Speichern</button></div></div>`;
     $('#dsave').onclick = () => { const n = $$('.dr:checked').length; if (n >= 3) delete tr('diafocus')[dI]; trAdd('dia', dI, n >= 3 ? 2 : 1); const S0 = DSTUFE[dlg().s], tooShort = S0.fresh && dSec < DMIN; if (!DEASYCUR && !dHelp && DHINT === 0 && n >= 3 && !tooShort && !(S0.fresh && dRep)) tr('diaok')[dI] = (tr('diaok')[dI] || 0) + 1; /* „ohne Hilfen“ nur ohne aufgedeckte Hilfe und nicht bei zu kurzen Gesprächen in Stufe 5 (Analyse 4.12. V4, 6) */ const msg = DEASYCUR ? 'Leichteres Gespräch geschafft – gut geübt! Es zählt nicht für die Dialog-Stufe.' : S0.fresh && dRep ? 'Wiederholung geschafft – gute Übung! Für Stufe 5 zählen nur neue Situationen, deshalb zählt diese nicht mit.' : tooShort ? 'Gut geübt! Für das Prüfungstraining zählt ein Gespräch erst ab 1,5 Minuten – sprich beim nächsten Mal ausführlicher.' : dlgResult(n, !S0.help && (dHelp || DHINT > 0)); /* nachvollziehbare Dauer in Stufe 5 (Analyse 4.12. V3, 12) */ if (S0.fresh && !dRep && !DEASYCUR) { const OU = ST.ou = ST.ou || { q: {}, d: {} }; OU.d = OU.d || {}; OU.d[dI] = today(); } if (!tooShort && (n >= DSTUFE[dlg().s].pass || n >= 2)) setGoalHit('dia', dI); dI = -1; DEASYCUR = false; logAct('dia'); save(); if (msg) toast(msg); showDia(); }; return;
   }
   if (dT === -1) {
@@ -4513,6 +4682,7 @@ function showDia() {
       <div class="small" style="margin-top:10px">So kannst du antworten („${esc(cue)}“):</div><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:flex-start">${spkBtns(m)}<span class="ans" style="margin:0">${esc(m)}</span></div>
       <p style="margin:12px 0 6px"><b>Hast du etwas Passendes gesagt?</b> Es muss nicht genau so sein.</p>
       <div class="actions"><button class="btn" id="dyes" style="flex:1">Ja, passt</button><button class="btn ghost" id="dno" style="flex:1">Nein, nicht geschafft</button></div><div id="dagain"></div></div>`;
+    if (ST.set.auto !== false) speak(m); /* Musterantwort vorlesen (Rückmeldung 12.12.) */
     const next = () => { dT++; if (mv && (mv === 'prop' || mv === 'no') && !DREPLAN && PLANTH.has(DIATH[D.t]) && dLines.length - dT >= 2) { DREPLAN = 1; dLines = dLines.slice(0, dT).concat(replanFor(t)); toast('Dein Gegenüber geht auf deinen Vorschlag ein.'); } logAct('dia'); showDia(); };
     $('#dyes').onclick = next;
     $('#dno').onclick = () => { DHINT++; /* nicht geschafft zählt wie eine Hilfe: das Gespräch gilt dann nicht als „ohne Hilfen“ */ $('#dyes').disabled = $('#dno').disabled = true;
@@ -4979,6 +5149,7 @@ async function reportMsg() { const R = report(), code = await encodeReport(R), t
     `📅 Diese Woche: an ${(n => n === 1 ? 'einem Tag' : n + ' Tagen')(wk.filter(d => d.min >= 5).length)} geübt, ${wk.reduce((a, d) => a + d.min, 0)} Minuten`,
     `🗣️ Echte Gespräche diese Woche: ${talkWeek()} von ${TALKW}`,
     skp.length ? `– Heute ausgelassen: ${skp.join(', ')}` : '', '',
+    ...(() => { const U = (ST.unclear || []).filter(u => !u.ok && Date.now() - u.t < 14 * DAY); return U.length ? [`❓ Als unklar markiert (${U.length}):`, ...U.map(u => `• ${new Date(u.t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} · ${HARDN[u.a] || u.a}${u.info ? ' · ' + u.info : ''}\n  „${u.txt.slice(0, 400)}“`), ''] : []; })(),
     '— Ab hier nur für die App (nicht lesen nötig) —', code];
   const pack = await packState(); if (pack && pack.length < 60000) { lines.push('', 'Sicherung des Lernstands – zum Wiederherstellen diese ganze Nachricht kopieren und in der App unter „Eltern & Einstellungen“ → „Lernstand wiederherstellen“ einfügen:', pack); REPPACK = true; } else REPPACK = false;
   return lines.filter((l, i) => l !== '' || (i > 0 && lines[i - 1] !== '')).join('\n'); }
@@ -5037,7 +5208,8 @@ async function showParent() {
   if (!R) { V.innerHTML = '<div class="card"><div class="empty">Noch kein Bericht empfangen.</div></div>'; return; }
   const lastHere = ST.days.slice().sort().at(-1);
   const here = parentSrc === 'here' && (latest || !lastHere || lastHere < dstr(new Date(Date.now() - 2 * DAY))) ? `<div class="warn" style="margin-bottom:12px"><b>Achtung: Das ist der Stand auf diesem Gerät</b>${lastHere ? ` (hier zuletzt geübt am ${fmtDate(lastHere)})` : ''} – nicht automatisch der Stand Ihres Sohnes. Er übt auf seinem eigenen Handy; seinen aktuellen Stand sehen Sie hier nur über „Bericht einfügen“.${latest ? `<div style="margin-top:6px">Neuester empfangener Bericht vom ${new Date(latest.t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}: ${latest.intro} Karten eingeführt. <button class="btn sm" id="prep">Bericht anzeigen</button></div>` : ''}</div>` : '';
-  V.innerHTML = here + parentHTML(R, parentSrc === 'rep'); if ($('#prep')) $('#prep').onclick = () => { parentSrc = 'rep'; showParent(); };
+  const UO = parentSrc === 'here' ? (ST.unclear || []).filter(u => !u.ok) : []; const uncl = UO.length ? `<div class="panel"><h3>❓ Als unklar markierte Aufgaben (${UO.length})</h3><p class="small">Diese Stellen stehen auch im „Stand“. Schicken Sie sie an Claude zum Umformulieren und haken Sie sie danach ab.</p>${UO.map(u => `<div class="todo" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(HARDN[u.a] || u.a)}</b> · ${new Date(u.t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${u.info ? `<div class="small">${esc(u.info)}</div>` : ''}<div class="small">„${esc(u.txt.slice(0, 300))}“</div></div><button class="btn sm ghost" data-uok="${u.t}">Erledigt</button></div>`).join('')}</div>` : '';
+  V.innerHTML = here + uncl + parentHTML(R, parentSrc === 'rep'); $$('[data-uok]').forEach(b => b.onclick = () => { const u = (ST.unclear || []).find(z => String(z.t) === b.dataset.uok); if (u) u.ok = 1; save(); showParent(); }); if ($('#prep')) $('#prep').onclick = () => { parentSrc = 'rep'; showParent(); };
   $('#ptr').onclick = () => { const d = today(); if (parentSrc === 'rep') { if (!PST.partner.includes(d)) PST.partner.push(d); psave(); } else { const p = tr('partner'); p.d = p.d || []; if (!p.d.includes(d)) p.d.push(d); save(); } showParent(); };
   $$('[data-mg]').forEach(c => c.onchange = () => { if (parentSrc === 'rep') { PST.goals[c.dataset.mg] = c.checked; psave(); } else { tr('goals')[c.dataset.mg] = c.checked; save(); } showParent(); });
 }
@@ -5117,7 +5289,8 @@ const schOn = (d = today()) => d >= WSTART;
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 const half = x => Math.round(x * 2) / 2;
 const nextBtn = (label = 'Weiter') => `<div class="actions"><button class="btn" id="schn">${esc(label)}</button></div>`;
-const stepHead = (n, of, head) => `<div class="meta"><span id="schStep">Schritt ${n} von ${of}</span></div><div class="qsub" style="font-size:18px" id="schHead">${esc(head)}</div>`;
+const DICTNOTE = '<div class="note small" style="margin:6px 0">📖 <b>Wörterbuch erlaubt:</b> Unbekannte Wörter schlägst du im Wörterbuch nach – so ist es auch in der Prüfung in den Teilen B bis E (Französisch–Deutsch / Deutsch–Französisch).</div>';
+const stepHead = (n, of, head) => `<div class="meta"><span id="schStep">Schritt ${n} von ${of}</span></div><div class="qsub" style="font-size:18px" id="schHead">${esc(head)}</div>${['lv', 'gr', 'tx', 'sm'].includes(schrView) && n === 1 ? DICTNOTE : ''}`; /* Teil B–E: Wörterbuch statt Vorentlastung (Wunsch 11.12.) */
 function schPick(list, rec) { const r = rec || {}, ph = phaseOf(today()), lvl = { S1: 1, S2: 2, S3: 3, S4: 3 }[ph] || 2, maxPr = { S1: 1, S2: 2 }[ph] || 3; const L = list.filter(x => !RESERVE.has(x.id)); return L.slice().sort((a, b) => ((a.pr || 1) > maxPr) - ((b.pr || 1) > maxPr) || ((r[a.id] || {}).n || 0) - ((r[b.id] || {}).n || 0) || (a.pr || 1) - (b.pr || 1) || Math.abs((a.lvl || 2) - lvl) - Math.abs((b.lvl || 2) - lvl))[0]; }
 const stratHTML = qs => { const k = [...new Set(qs.map(q => q.st).filter(Boolean))]; return k.length ? `<details class="helps"><summary>Strategie: ${k.map(x => STRAT[x][0]).join(', ')}</summary>${k.map(x => `<div class="small"><b>${STRAT[x][0]}:</b> ${esc(STRAT[x][1])}</div>`).join('')}</details>` : ''; };
 // Hörtexte: im Februar etwas langsamer, ab März normales Tempo wie in der Prüfung (Prüfung des schriftlichen Teils, 4.12.)
@@ -5223,8 +5396,10 @@ function fillOk(q, v) { const a = noAcc(base(v)); /* Zielwort in längerer Antwo
 function qOk(q, v) { if (v == null || v === '') return false; if (q.k === 'vf') return (v === '1') === q.a; if (q.k === 'qcm') return +v === q.a; if (q.k === 'rep') return repOk(q, v); return fillOk(q, v); } /* freie Antwort (rep) über Schlüsselwörter, auch im Hörverstehen (Analyse 4.12. V3, 1) */
 function qSol(q) { return q.k === 'vf' ? (q.a ? 'vrai' : 'faux') : q.k === 'qcm' ? q.o[q.a] : q.k === 'rep' ? (q.m || (q.kw || []).join(', ')) : (q.a || [''])[0]; }
 const qKw = q => q.k === 'fill' || q.k === 'rep'; // Stichwort-Prüfung: nur vorläufig
+const schPre = (A, txt, again) => { if (ST.set.schrPre === false) return false; const m = needMissing(txt); if (!m.length) return false; preTeach(A, [], again, 'In dieser Aufgabe', m); return true; }; /* Wörter vor der Aufgabe (Auftrag 11.12.) */
 function showHV(item, onDone, exam) {
   const S = SC(), h = item || HVC || (HVC = schPick(HV, S.hv)); HVC = h; SCHCUR = h.id; const A = $('#schrArea'); let heard = 0;
+  if (!exam && schPre(A, (h.L || []).map(l => l[1]).join(' ') + ' ' + JSON.stringify(h.q).replace(/"[a-z]{1,3}":/g, ' '), () => showHV(h, onDone, exam))) return;
   const s1 = () => { A.innerHTML = `<div class="card">${stepHead(1, 3, 'Lies zuerst die Situation und die Aufgaben. Dann weißt du, worauf du achten musst.')}<div class="note"><b>${esc(h.t)}</b> – ${esc(h.sit)}</div>${stratHTML(h.q)}<div id="hq">${h.q.map((q, i) => qHTML(q, i, 'hq')).join('')}</div><div class="actions"><button class="btn" id="hp">Zum ersten Mal hören</button></div></div>`; $$('#hq input').forEach(i => i.disabled = true); $('#hp').onclick = s2; };
   const s2 = () => { heard++; A.innerHTML = `<div class="card">${stepHead(2, 3, heard === 1 ? 'Erstes Hören: Kreuze an, was du schon weißt.' : 'Zweites Hören: Ergänze und überprüfe.')}<div class="row">${exam ? '' : `<button class="btn red ico" id="hpl" aria-label="Abspielen">${ICON.spk}</button>`}<span class="small" id="hst">läuft …</span></div><div id="hq">${h.q.map((q, i) => qHTML(q, i, 'hq')).join('')}</div><div class="actions">${heard === 1 ? '<button class="btn" id="h2">Zum zweiten Mal hören</button>' : ''}<button class="btn ${heard === 1 ? 'ghost' : ''}" id="hc">Auswerten</button></div></div>`;
     const keep = s2.vals || {}; h.q.forEach((q, i) => { const v = keep[i]; if (v == null) return; if (qKw(q)) { const el = document.querySelector(`[name="hq${i}"]`); if (el) el.value = v; } else { const r = document.querySelector(`[name="hq${i}"][value="${v}"]`); if (r) r.checked = true; } });
@@ -5661,6 +5836,7 @@ function showBasis(id, onDone) {
     logAct('basis'); if (ok) setGoalHit('basis', b.id); else markGoalTried('basis', b.id); save();
     card(N, ok ? 'Geschafft!' : 'Bearbeitet – noch nicht ganz sicher.', `<div class="fb ${ok ? 'ok' : 'info'}" style="font-size:17px">${ok ? `Heute hast du geübt: ${esc(b.goal)}.` : !hearOk ? 'Beim Hören war es noch schwierig. Morgen kommt der Block noch einmal.' : 'Morgen wiederholst du den Block kurz.'}</div><p class="small">Die Wörter dieses Blocks kommen jetzt in dein Wörtertraining.</p><div class="actions"><button class="btn" id="next">Weiter</button></div>`);
     $('#next').onclick = () => onDone ? onDone() : showBasis(); };
+  { const taught = new Set((b.w || []).flatMap(w => words(w[0]))); const txt = (b.ex || []).concat(b.h || []).map(e => e[0]).concat((b.b || []).flat().filter(z => typeof z === 'string')).concat([b.q || '']).join(' '); const rest = words(txt).filter(w => !taught.has(w)).join(' '), restB = words((b.b || []).flat().filter(z => typeof z === 'string').join(' ')).filter(w => !taught.has(w)).join(' '); const m = needMissing(restB), r = needMissing(rest); if ((m.length || r.length) && !b._pre) { b._pre = 1; return preTeach(A, m, () => showBasis(b.id, onDone), 'Zusätzlich zu den Wörtern dieses Lernblocks', r); } } /* alle Wörter des Blocks vorher (Auftrag 11.12.) */
   s1();
 }
 
@@ -5687,7 +5863,7 @@ function helpMenu() {
   const o = ovShow(`<h2>Hilfe</h2><div class="actions" style="flex-direction:column;align-items:stretch">
     <button class="btn ghost" id="hxE">Noch einmal erklären</button>
     <button class="btn ghost" id="hxS">${ST.set.slow ? 'Wieder normal schnell sprechen' : 'Langsamer sprechen'}</button>
-    <button class="btn ghost" id="hxH">Das ist zu schwer – andere Aufgabe</button>
+    <button class="btn ghost" id="hxH">Das ist zu schwer – andere Aufgabe</button><button class="btn ghost" id="hxU">Aufgabe unklar?</button>
     <button class="btn ghost" id="hxK">Das kann ich bereits</button>
     <button class="btn ghost" id="hxW">Meine schwierigen Wörter</button>
     <button class="btn ghost" id="hxP">Präsentation noch einmal üben</button>
@@ -5699,6 +5875,7 @@ function helpMenu() {
   $('#hxE').onclick = () => { $('#hxO').innerHTML = `<div class="note">${esc(EXPLAIN[cur] || EXPLAIN[view === 'words' ? 'words' : view === 'schr' ? schrView : 'hear'] || 'Mach die Aufgabe Schritt für Schritt. Wenn du nicht weiterkommst: „Das war zu schwer“.')}</div>`; };
   $('#hxS').onclick = () => { ST.set.slow = !ST.set.slow; save(); toast(ST.set.slow ? 'Die App spricht jetzt langsamer.' : 'Normale Geschwindigkeit.'); hideOv(); };
   $('#hxH').onclick = () => { tooHard(); hideOv(); };
+  if ($('#hxU')) $('#hxU').onclick = () => { hideOv(); unclearMark(); };
   $('#hxK').onclick = () => { knowIt(); hideOv(); };
   $('#hxW').onclick = () => { const L = hardWords(); $('#hxO').innerHTML = L.length ? L.map(x => `<div class="row" style="flex-wrap:nowrap;margin:4px 0"><button class="btn ghost ico" style="width:36px;height:36px;flex:none" data-say="${esc(x.fr)}">${ICON.spk}</button><div><b>${esc(x.fr)}</b><div class="small">${esc(x.de)}</div></div></div>`).join('') : '<p class="small">Noch keine schwierigen Wörter.</p>'; };
   $('#hxP').onclick = () => { hideOv(); go('exam', 'pres'); };
@@ -5713,8 +5890,19 @@ let HARDLAST = null, DEASYNEXT = false, DEASYCUR = false, SCHCUR = null;
 function hardArea() { if (view === 'words') return 'words'; if (view === 'sent') return sentView === 'real' ? 'real' : 'sent'; if (view === 'exam') return examView === 'chain' ? 'chain' : examView; if (view === 'schr') return schrView; return 'other'; }
 function hardNext(a) { HARDLAST = null; if (flowOn()) { if (ST.flow.bonus) bonusEnter(); else flowSkip(); toast('Jetzt ein anderer Bereich – das zählt nicht als Fehler.'); } else { go('today'); toast('Gemerkt – das zählt nicht als Fehler. Such dir etwas anderes aus.'); } }
 function schEasier(list, rec) { const r = rec || {}; const L = list.filter(x => !RESERVE.has(x.id) && x.id !== SCHCUR); return L.slice().sort((a, b) => (a.lvl || 2) - (b.lvl || 2) || (a.pr || 1) - (b.pr || 1) || ((r[a.id] || {}).n || 0) - ((r[b.id] || {}).n || 0))[0]; }
+// „Aufgabe unklar?“ (Wunsch 12.12.): merkt sich die Aufgabe genau so, wie sie auf dem Bildschirm stand – erscheint im „Stand“ für die Eltern
+function unclearInfo() { const a = hardArea(); let info = '';
+  try { if (view === 'words' && RQ[RI]) info = 'Karte: ' + (RQ[RI].x || RQ[RI]).fr + ' (' + (RQ[RI].kind || '') + ')';
+    else if (view === 'exam' && examView === 'dia' && dI >= 0) info = DIA[dI].t + ', Zug ' + (dT + 1) + (dLines[dT] ? ' – Rollenkarte: ' + cueOf(dLines[dT]) : '');
+    else if (view === 'schr' && SCHCUR) info = 'Aufgabe ' + SCHCUR;
+    else if (view === 'sent') info = 'Bereich ' + (sentView || '') + (sentView === 'gram' ? ' ' + gramId + ' Nr. ' + (gramI + 1) : ''); } catch (e) {}
+  const card = document.querySelector('#flowOv .card, #satzCard, #wordArea .card, #sentArea .card, #examArea .card, #schrArea .card, main .card');
+  const txt = card ? card.innerText.replace(/\s+/g, ' ').trim().slice(0, 700) : '';
+  return { a, info, txt }; }
+function unclearMark() { const U = ST.unclear = Array.isArray(ST.unclear) ? ST.unclear : []; const z = unclearInfo(); U.push(Object.assign({ t: Date.now(), d: today() }, z)); if (U.length > 60) U.splice(0, U.length - 60); save();
+  toast('Danke! Die Aufgabe ist gemerkt und erscheint im „Stand“ für deine Eltern. Kommst du nicht weiter: „Zu schwer – andere Aufgabe“.'); }
 function hardFab() { let b = document.getElementById('hardFab'); const on = !flowOn() && ['words', 'sent', 'exam', 'schr'].includes(view) && !(view === 'schr' && ['home', 'probe'].includes(schrView)) && !(view === 'words' && placeMode);
-  if (!on) { if (b) b.remove(); return; } if (!b) { b = document.createElement('button'); b.id = 'hardFab'; b.type = 'button'; b.className = 'btn ghost'; b.textContent = 'Zu schwer – andere Aufgabe'; b.onclick = tooHard; document.body.appendChild(b); } }
+  if (!on) { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'hardFab'; b.style.cssText = 'display:flex;gap:6px'; b.innerHTML = '<button type="button" class="btn ghost sm" id="unclFab">Aufgabe unklar?</button><button type="button" class="btn ghost sm" id="hardFabB">Zu schwer – andere Aufgabe</button>'; document.body.appendChild(b); b.querySelector('#hardFabB').onclick = tooHard; b.querySelector('#unclFab').onclick = unclearMark; } }
 function tooHard() {
   const a = hardArea(), L = ST.log[today()] = ST.log[today()] || {}; L.hard = (L.hard || 0) + 1; L.hardK = L.hardK || {}; L.hardK[a] = (L.hardK[a] || 0) + 1; save();
   if (HARDLAST && HARDLAST.a === a && Date.now() - HARDLAST.t < 5 * 60000) return hardNext(a);
@@ -5894,6 +6082,64 @@ function compHTML() {
   return `<div class="panel"><h2>Kompetenzziele</h2><table><tbody><tr><td><b>Ziel</b></td><td><b>in der App geübt</b></td><td><b>zuletzt von einer Person beurteilt</b></td></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2] === '–' ? 'noch zu prüfen' : r[2]}</td></tr>`).join('')}</tbody></table><p class="small">Üben ist noch kein Können. Bestätigt wird nur durch eine Person: im echten Gespräch, über die fachkundige Rückmeldung oder in einer bewerteten Simulation. Texte bitte über „Texte (schriftlich) kopieren“ an eine Lehrkraft schicken.</p></div>`;
 }
 
+/* ---------- Wortschatz vor der Aufgabe (Auftrag 11.12., Version 6.31) ----------
+   Jede Aufgabe (Dialog, Hörtext, Satz-, Grammatik-, Grundlagen-, Anwendungs- und schriftliche Aufgaben) braucht Wörter.
+   Die App ordnet jedem Wort eine Lernkarte zu. Ist eine nötige Karte noch nicht eingeführt, kommt vor der Aufgabe „Erst die Wörter“:
+   Wörter ansehen, anhören, Bedeutung lesen – danach sind sie eingeführt und werden wie alle Karten wiederholt.
+   Zusätzlich holt die Wörter-Runde die Karten für die nächsten Aufgaben nach vorn, damit sie meist schon vorher gelernt sind. */
+const NEED_STOP = new Set(('le la les l un une des de du d ce cet cette ces a au aux et ou en y se s me m te t c ca cela est que qu qui il elle on je j tu nous vous ils elles ai as mon ma mes ton ta tes son sa ses pour par sur avec dans ne n pas oui non moi toi lui eux leur leurs notre nos votre vos ' +
+  'zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt trente quarante cinquante soixante cent mille premier premiere h euro euros').split(' '));
+const NEEDKI = /Präsentation|KI|Mistral/;
+let VLEXC = null;
+function needVariants(w) { const v = new Set([w]); const add = x => v.add(x);
+  add(w + 's'); add(w + 'e'); add(w + 'es'); add(w + 'x');
+  if (/al$/.test(w)) add(w.slice(0, -2) + 'aux'); if (/if$/.test(w)) { add(w.slice(0, -1) + 've'); add(w.slice(0, -1) + 'ves'); }
+  if (/eux$/.test(w)) { add(w.slice(0, -1) + 'se'); add(w.slice(0, -1) + 'ses'); } if (/er$/.test(w)) { add(w.slice(0, -2) + 'ere'); add(w.slice(0, -2) + 'eres'); }
+  if (/(on|en|el|et)$/.test(w)) { add(w + w.slice(-1) + 'e'); add(w + w.slice(-1) + 'es'); }
+  if (/e$/.test(w)) { add(w.slice(0, -1)); add(w.slice(0, -1) + 's'); } if (/s$/.test(w)) add(w.slice(0, -1));
+  return v; }
+function needVerbForms(inf) { const out = new Set(); try { for (const T of CONJ.TENSES) for (let k = 0; k < 6; k++) { const f = CONJ.form(inf, T.id, k); if (f) f.alts.forEach(a => words(a).forEach(t => out.add(t))); } } catch (e) {} return out; }
+// Lernbare Karten: kurz (höchstens 4 Wörter je Variante), keine Präsentations-/KI-Sätze; Vorrang: Kern, kurz, frühe Reihenfolge
+function VLEX() { if (VLEXC) return VLEXC; const L = new Map(), VC = {};
+  const ok = c => !c.multi && !NEEDKI.test(c.c || '') && Math.max(...String(c.fr).split('/').map(a => words(a).length)) <= 4;
+  const cards = DATA.filter(ok).sort((a, b) => (b.core ? 1 : 0) - (a.core ? 1 : 0) || words(a.fr).length - words(b.fr).length || a.o - b.o);
+  for (const c of cards) for (const t of words(String(c.fr).replace(/\//g, ' '))) { for (const v of needVariants(t)) if (!L.has(v)) L.set(v, c.id);
+    if (/(er|ir|re|oir)$/.test(t) && t.length > 3) { const vf = VC[t] || (VC[t] = needVerbForms(t)); if (vf.size > 8) for (const f of vf) for (const v of needVariants(f)) if (!L.has(v)) L.set(v, c.id); } }
+  if (typeof GLOSS_FORMS !== 'undefined') for (const [lem, fs] of Object.entries(GLOSS_FORMS)) { const id = L.get(lem); if (id != null) fs.split(' ').forEach(f => { if (!L.has(f)) L.set(f, id); }); }
+  return VLEXC = L; }
+const needNames = s => { const out = new Set(); String(s || '').replace(/(?<![.!?]\s|^|«\s|"|—\s|–\s)\b([A-ZÉÈÀ][a-zéèêëàâîïôûç]+)/g, (m, w) => { out.add(noAcc(w.toLowerCase())); }); return out; };
+// Karten, die ein Text braucht (ohne kleine Wörter, Zahlen, Namen)
+function needIds(txt) { const L = VLEX(), pn = needNames(txt), out = new Set();
+  for (const w of new Set(words(String(txt || '').replace(/\//g, ' ').replace(/_{2,}/g, ' ')))) { if (NEED_STOP.has(w) || pn.has(w) || /^\d+$/.test(w) || w.length < 2 || (typeof GLOSS_FREE !== 'undefined' && GLOSS_FREE.has(w))) continue; const id = L.get(w); if (id != null) out.add(id); }
+  return [...out]; }
+const NEEDSKIP = new Set(); /* in dieser Sitzung schon gezeigt */
+const needMissing = txt => needIds(txt).filter(id => !seen(id) && BYID[id] && !NEEDSKIP.has(id));
+// „Erst die Wörter“: zeigt fehlende Wörter vor der Aufgabe.
+// prod = Wörter, die man in der Aufgabe selbst sagen/schreiben muss → werden als Lernkarte eingeführt.
+// rec = Wörter, die man nur verstehen muss → Bedeutung vorher ansehen; als Lernkarte erst, wenn sie in einer zweiten Aufgabe wieder vorkommen.
+function preTeach(A, prod, onDone, what, rec) {
+  prod = [...new Set(prod)].filter(id => BYID[id] && !seen(id)); const P = new Set(prod);
+  rec = [...new Set(rec || [])].filter(id => BYID[id] && !seen(id) && !P.has(id));
+  const all = prod.concat(rec); if (!all.length) return onDone(); all.forEach(id => NEEDSKIP.add(id)); if (window.__TEST && !window.__PRE) return onDone(); /* ältere Tests ohne diesen Schritt */
+  const RV = ST.recv = ST.recv || {}, again = rec.filter(id => (RV[id] || 0) >= 1), learn = prod.concat(again);
+  const row = x => `<div class="row" style="flex-wrap:nowrap;gap:10px;align-items:center;margin:6px 0;padding:6px 0;border-top:1px solid var(--line,#334)">${spkBtns(x.fr)}<div style="flex:1"><div lang="fr" style="font-size:19px;font-weight:600">${esc(x.fr)}</div><div class="small">${esc(x.de)}</div></div></div>`;
+  const recOnly = rec.filter(id => !again.includes(id));
+  A.innerHTML = `<div class="card"><div class="meta"><span><b>Erst die Wörter</b></span><span>${all.length} neu</span></div><p>${esc(what || 'In der nächsten Aufgabe')} kommen diese Wörter vor.</p><div class="qsub">Hör sie an, sprich sie nach und lies die Bedeutung – dann geht es los.</div>
+    ${learn.length ? `<div class="lbl">Zum Sagen – kommen ab jetzt auch in deinen Wiederholungen</div>${learn.map(id => row(BYID[id])).join('')}` : ''}
+    ${recOnly.length ? `<div class="lbl" style="margin-top:10px">Nur zum Verstehen</div>${recOnly.map(id => row(BYID[id])).join('')}` : ''}
+    <div class="actions"><button class="btn ghost" id="ptAll">Alle anhören</button><button class="btn" id="ptGo" style="flex:1">Wörter angesehen – los geht's</button></div></div>`;
+  $('#ptAll').onclick = async () => { for (const id of all) { await speak(BYID[id].fr); await new Promise(r => setTimeout(r, 400)); } };
+  $('#ptGo').onclick = () => { learn.forEach(id => introduce(id)); recOnly.forEach(id => { RV[id] = (RV[id] || 0) + 1; }); const L = ST.log[today()] = ST.log[today()] || {}; L.pre = (L.pre || 0) + all.length; save(); onDone(); };
+}
+// Wörter für die nächsten Aufgaben (für die Reihenfolge in der Wörter-Runde)
+function upcomingNeed() { const s = new Set(); try {
+    if (typeof dlgPick === 'function' && typeof DIA !== 'undefined') { const i = dlgPick(true); if (i != null && DIA[i]) needMissing((DIA[i].sl ? fillMini(DIA[i]) : DIA[i].l).map(l => l[3]).join(' ')).forEach(id => s.add(id)); } /* nur was man selbst sagt */
+    
+  } catch (e) {} return s; }
+const dlgText = D => (D.sl ? fillMini(D) : D.l).map(l => l[0] + ' ' + l[3]).join(' ');
+// Prüfhilfe: Wörter ohne Lernkarte (für Tests und die Elternansicht)
+function needUnmapped(txt) { const L = VLEX(), pn = needNames(txt); return [...new Set(words(String(txt || '').replace(/\//g, ' ').replace(/_{2,}/g, ' ')))].filter(w => !NEED_STOP.has(w) && !pn.has(w) && !/^\d+$/.test(w) && w.length >= 2 && !(typeof GLOSS_FREE !== 'undefined' && GLOSS_FREE.has(w)) && !L.has(w)); }
+
 /* ---------- Tagesprogramm: einmal starten, die App führt durch alle Punkte, am Ende eine Geschafft-Nachricht ---------- */
 const FLOWNAME = { retry: 'Nachtraining', place: 'Einstufung', words: 'Wörter und Wendungen', hear: 'Fragen verstehen', sent: 'Satzbau und Grammatik', free: 'Frei sprechen', pres: 'Präsentation', dia: 'Dialog', sim: 'Prüfungssimulation', real: 'Hörtext der Woche', sw: 'Wortschatz schriftlich', hv: 'Hörverstehen', lv: 'Leseverstehen', gr: 'Grammatik im Text', tx: 'Text schreiben', sm: 'Sprachmittlung', probe: 'Probeprüfung', oral: 'Mündlich frisch halten', basis: 'Grundlagen-Block', etest: 'Eingangstest', gesamt: 'Gesamtprüfung' };
 let FLOWAUTO = null;
@@ -5989,7 +6235,7 @@ function flowBetween(doneStep) {
 }
 // Abschluss mit aufmunternder Nachricht
 function flowFinish() {
-  const L = ST.log[today()] = ST.log[today()] || {}; ST.flow.on = false; ST.flow.done = true; L.flowDone = 1;
+  const L = ST.log[today()] = ST.log[today()] || {}; ST.flow.on = false; ST.flow.done = true; L.flowDone = 1; sayFirst(pick(['Bravo ! C’est fini pour aujourd’hui. À demain !', 'Super travail ! À demain !'])); /* Abschied (Rückmeldung 12.12.) */
   try { DMC = {}; const st = dayStatus(today()), fin = ST.flow.fin || [], it = st.items.filter(i => !i.opt); L.sum = { total: it.length, done: it.filter(i => !i.skp && (i.done || fin.includes(i.k))).length, skp: it.filter(i => i.skp).length, min: st.min, goal: !!L.goalOk, it: st.items.map(i => [i.n, !i.skp && (i.done || fin.includes(i.k)) ? 1 : i.skp ? 2 : i.opt ? 3 : 0]) }; } catch (e) {} /* unveränderliche Tageszusammenfassung (Analyse IX, 8.1) */
   save(); try { SNAP.take(true); } catch (e) {} flowBar();
   const st = dayStatus(today()), min = st.min, pl = plan();
@@ -6025,14 +6271,14 @@ function flowBar() {
   flowFocus(); try { hardFab(); } catch (e) {}
   let b = $('#flowBar');
   const mk = () => { if (!b) { b = document.createElement('div'); b.id = 'flowBar'; document.body.appendChild(b); document.body.classList.add('hasFlow'); } setTimeout(() => { try { if (b && b.isConnected) document.documentElement.style.setProperty('--fbh', b.offsetHeight + 'px'); } catch (e) {} }, 0); };
-  if (flowOn() && ST.flow.extra) { mk(); const B = ST.flow.bonus || {}, br = B.free ? null : bonusCheck(), x = ST.flow.xt, what = x ? (x.k === 'words' ? 'Neue Wörter und Wendungen' : FLOWNAME[x.k] || x.k) : ''; b.innerHTML = `<div class="fbTxt"><b>${B.free ? 'Freiwillig üben' : '⭐ Extra-Runde (freiwillig)'}:</b> ${esc(what)}${B.free ? '' : br ? ` · noch ${br} Min. bis zum Abzeichen` : ' · geschafft!'}</div>${ST.flow.bxp ? '<button class="btn sm" id="fbNext">Nächster Bereich ›</button>' : ''}<button class="btn ghost sm fbHard" id="fbHard">Zu schwer – andere Aufgabe</button><button class="btn ghost sm" id="fbPause">Beenden</button>`; $('#fbHard').onclick = tooHard; if ($('#fbNext')) $('#fbNext').onclick = bonusEnter; $('#fbPause').onclick = flowPause; return; }
+  if (flowOn() && ST.flow.extra) { mk(); const B = ST.flow.bonus || {}, br = B.free ? null : bonusCheck(), x = ST.flow.xt, what = x ? (x.k === 'words' ? 'Neue Wörter und Wendungen' : FLOWNAME[x.k] || x.k) : ''; b.innerHTML = `<div class="fbTxt"><b>${B.free ? 'Freiwillig üben' : '⭐ Extra-Runde (freiwillig)'}:</b> ${esc(what)}${B.free ? '' : br ? ` · noch ${br} Min. bis zum Abzeichen` : ' · geschafft!'}</div>${ST.flow.bxp ? '<button class="btn sm" id="fbNext">Nächster Bereich ›</button>' : ''}<button class="btn ghost sm fbHard" id="fbHard">Zu schwer – andere Aufgabe</button><button class="btn ghost sm" id="fbUncl">Unklar?</button><button class="btn ghost sm" id="fbPause">Beenden</button>`; $('#fbHard').onclick = tooHard; $('#fbUncl').onclick = unclearMark; if ($('#fbNext')) $('#fbNext').onclick = bonusEnter; $('#fbPause').onclick = flowPause; return; }
   const cur = flowOn() ? (FLOWPEND || flowCur()) : null;
   if (!cur) { if (b) b.remove(); document.body.classList.remove('hasFlow'); hardFab(); return; }
   mk(); const stT = dayStatus(today()), tot = Math.min(100, Math.round(100 * stT.min / stT.tmin)), rest = Math.max(0, stT.tmin - stT.min);
   if (FLOWPEND) { b.innerHTML = `<div class="fbTxt"><b>✓ ${esc(FLOWNAME[FLOWPEND.k] || FLOWPEND.n)} erledigt.</b> Mach die Aufgabe in Ruhe fertig – danach geht es weiter (noch ${rest} Min.).</div><button class="btn sm" id="fbGo">Weiter ›</button>`; $('#fbGo').onclick = () => { const p = FLOWPEND; FLOWPEND = null; flowBetween(p); }; return; }
   const what = cur.extra ? `<b>${esc(cur.n)}</b>` : `<b>${esc(FLOWNAME[cur.k] || cur.n)}</b>`;
-  b.innerHTML = `<div class="fbTxt">${what} · noch ${rest} Min. bis zum Tagesziel<div class="prog" style="margin:4px 0 0"><i style="width:${tot}%"></i></div></div><button class="btn ghost sm fbHard" id="fbHard">Zu schwer – andere Aufgabe</button><button class="btn ghost sm" id="fbHelp">Hilfe</button>${cur.extra ? '' : '<button class="btn ghost sm" id="fbSkip">Später</button>'}<button class="btn ghost sm" id="fbPause">Pause</button>`;
-  $('#fbHard').onclick = tooHard; if ($('#fbSkip')) $('#fbSkip').onclick = flowSkip; $('#fbPause').onclick = flowPause; $('#fbHelp').onclick = helpMenu;
+  b.innerHTML = `<div class="fbTxt">${what} · noch ${rest} Min. bis zum Tagesziel<div class="prog" style="margin:4px 0 0"><i style="width:${tot}%"></i></div></div><button class="btn ghost sm fbHard" id="fbHard">Zu schwer – andere Aufgabe</button><button class="btn ghost sm" id="fbUncl">Unklar?</button><button class="btn ghost sm" id="fbHelp">Hilfe</button>${cur.extra ? '' : '<button class="btn ghost sm" id="fbSkip">Später</button>'}<button class="btn ghost sm" id="fbPause">Pause</button>`;
+  $('#fbHard').onclick = tooHard; $('#fbUncl').onclick = unclearMark; if ($('#fbSkip')) $('#fbSkip').onclick = flowSkip; $('#fbPause').onclick = flowPause; $('#fbHelp').onclick = helpMenu;
 }
 // Prüfen: Punkt geschafft? Dann an der nächsten natürlichen Pause (nach „Weiter“) zum nächsten Punkt
 let FLOWPEND = null;
@@ -6217,7 +6463,7 @@ $$('nav button').forEach(b => b.onclick = () => go(b.dataset.t));
 document.addEventListener('click', e => { const b = e.target.closest('[data-reveal]'); if (b) { const el = document.getElementById(b.dataset.reveal); if (el) el.hidden = false; } });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const a = document.activeElement; if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !a.disabled) return; const n = ['#next', '#snext', '#vnext', '#gn'].map(s => $(s)).find(b => b && b.offsetParent); if (n) { e.preventDefault(); n.click(); } });
 (window.__DATA ? Promise.resolve(window.__DATA) : fetch('data.json').then(r => r.json())).then(d => {
-  DATA = d.items; VERBS = d.verbs; DATA.forEach(x => { BYID[x.id] = x; });
+  DATA = d.items; VERBS = d.verbs; if (typeof GLOSS !== 'undefined') GLOSS.forEach((g, i) => DATA.push({ id: 9000 + i, fr: g[0], de: g[1], act: g[2], k: 'w', c: 'Aufgabenwortschatz', u: 'Wörter aus den Aufgaben', o: 5000 + i, s: 2, pr: g[3] || (typeof GLOSS_PR !== 'undefined' && GLOSS_PR[g[0]]) || '', gloss: 1 })); /* Aufgabenwortschatz: nur anhängen, nie umsortieren – die Nummern sind im Lernstand gespeichert */ DATA.forEach(x => { BYID[x.id] = x; });
   // dort weitermachen, wo die App verlassen wurde
   const ui = ST.ui; try { history.replaceState({ v: 'today', s: '' }, ''); } catch (e) {}
   try { applyMode(); } catch (e) {} setTimeout(() => { try { flowBar(); } catch (e) {} }, 300);
