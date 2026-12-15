@@ -5836,7 +5836,10 @@ const basNext = () => BASIS.find(b => !basDone(b.id));
 const basOpen = () => !!basNext() && readiness() < 120;
 function showBasis(id, onDone) {
   const b = id ? BASIS.find(x => x.id === id) : basNext(), A = $('#sentArea');
-  if (!b) { A.innerHTML = `<div class="panel"><h2>Grundlagen geschafft</h2><p>Alle 10 Lernblöcke sind erledigt. Du kannst sie jederzeit wiederholen:</p>${BASIS.map(x => `<button class="btn ghost" data-bb="${x.id}" style="display:block;width:100%;text-align:left;margin:6px 0">${esc(x.t)}</button>`).join('')}</div>`; $$('[data-bb]').forEach(x => x.onclick = () => showBasis(x.dataset.bb)); return; }
+  if (!b) { /* keine Auswahlliste für den Schüler (Rückmeldung 15.12.): Die Blöcke werden über die Wörter automatisch wiederholt – im Tagesprogramm geht es sofort weiter */
+    A.innerHTML = `<div class="panel"><h2>Grundlagen geschafft</h2><p>Alle 10 Lernblöcke sind erledigt. Die Wörter daraus wiederholt die App automatisch im Wörtertraining.</p><div class="actions"><button class="btn" id="bsDoneGo">Weiter</button></div></div>`;
+    $('#bsDoneGo').onclick = () => { if (onDone) return onDone(); if (flowOn()) { FLOWPEND = null; flowNext(); } else go('today'); };
+    if (flowOn() && !onDone) setTimeout(() => { if ($('#bsDoneGo') && !$('#flowOv')) $('#bsDoneGo').click(); }, 1200); return; }
   const N = 6, card = (n, head, html) => { A.innerHTML = `<div class="card"><div class="meta"><span><b>Lernblock ${BASIS.indexOf(b) + 1} von 10</b> · ${esc(b.t)}</span><span id="bsStep">Schritt ${n} von ${N}</span></div><div class="qsub" style="font-size:18px">${esc(head)}</div>${html}</div>`; try { A.scrollIntoView({ block: 'start' }); } catch (e) {} };
   let wi = 0, hi = 0, hOk = 0, built = '';
   const s1 = () => { card(1, `Ziel: Danach kannst du ${b.goal}.`, `<p class="small">Du brauchst keine Vorkenntnisse. Erst lernst du ein paar Wörter, dann eine kleine Regel, dann baust du selbst einen Satz und benutzt ihn in einem Mini-Gespräch.</p><div class="actions"><button class="btn" id="bs1">Los geht’s</button></div>`); $('#bs1').onclick = s2; };
@@ -6313,7 +6316,7 @@ let FLOWPEND = null;
 function flowCheck() {
   if (!flowOn()) return; if (ST.flow.extra) { if (ST.flow.bonus && ST.flow.xt && bxDone() && !ST.flow.bxp) { ST.flow.bxp = 1; save(); } return flowBar(); } /* Bereich geschafft: an der nächsten natürlichen Pause weiter */
   const cur = ST.flow.cur, id = ST.flow.curId || cur, steps = flowSteps();
-  const done = id && id[0] === 'x' ? xtDone() : (steps.find(x => x.k === cur) || { done: false }).done;
+  const done = id && id[0] === 'x' ? xtDone() : (steps.find(x => x.k === cur) || { done: !!cur }).done; /* Abschnitt ist aus dem Tagesplan verschwunden (z. B. letzter Grundlagen-Block geschafft): als erledigt behandeln, sonst hängt das Programm (Rückmeldung 15.12.) */
   if (cur && done && ST.flow.shown !== id && !FLOWPEND) FLOWPEND = { k: cur, n: FLOWNAME[cur] || cur, id, extra: id[0] === 'x' };
   flowBar(); if (!FLOWPEND) flowAutoStart();
   if (!steps.some(x => !x.done) && minsDone() && !ST.flow.done && !$('#flowOv') && !FLOWPEND) flowFinish();
