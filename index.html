@@ -3779,8 +3779,8 @@ const MIX = { // Schwerpunkt Dialog und allgemeiner Wortschatz; Präsentation nu
 };
 // mit Rückfragen (Einstellung „Rückfragen mitüben“): bisherige Gewichtung
 const MIXR = {
-  P1: [['place', 'Einstufung: Bekanntes überspringen', 0], ['words', 'Wörter und Wendungen', .44], ['hear', 'Hören: Prüferfragen verstehen', .18], ['sent', 'Satzbau, Grammatik, Aussprache', .16], ['free', 'Frei sprechen: Präsentation oder Dialog', .22]],
-  P2: [['words', 'Wörter und Wendungen', .38], ['hear', 'Hören: Prüferfragen verstehen', .18], ['sent', 'Satzbau und Grammatik', .16], ['free', 'Frei sprechen: Präsentation oder Dialog', .28]],
+  P1: [['place', 'Einstufung: Bekanntes überspringen', 0], ['words', 'Wörter und Wendungen', .44], ['hear', 'Hören: Prüferfragen verstehen', .18], ['sent', 'Satzbau, Grammatik, Aussprache', .16], ['free', 'Frei sprechen: Dialog', .22]],
+  P2: [['words', 'Wörter und Wendungen', .38], ['hear', 'Hören: Prüferfragen verstehen', .18], ['sent', 'Satzbau und Grammatik', .16], ['free', 'Frei sprechen: Dialog', .28]],
   P3: [['words', 'Wörter und Wendungen', .31], ['hear', 'Hören: Prüferfragen verstehen', .18], ['sent', 'Satzbau und Grammatik', .16], ['pres', 'Präsentation abschnittsweise', .35]],
   P4: [['words', 'Wörter und Wendungen', .22], ['hear', 'Rückfragen und Einwände', .18], ['sent', 'Freie Satzbildung', .16], ['dia', 'Dialog mit Überraschung', .2], ['pres', 'Präsentation', .24]],
   P5: [['words', 'Lücken schließen', .16], ['hear', 'Rückfragen', .16], ['sent', 'Satzbau', .09], ['sim', 'Prüfungssimulation', .3], ['pres', 'Präsentation', .15], ['dia', 'Dialog', .14]],
@@ -3840,6 +3840,8 @@ function dayMix(d, L = ST.log[d] || {}, minsO) {
   const etd = etDueOn(d);
   if (/^P/.test(ph) && d > today()) { const rw = Math.min(.3, (ST.set.rueck ? 12 : 7) / (7 * (minsO || L.mt || ST.set.mins || 30))); mix = mix.map(m => [m[0], m[1], m[2] * (1 - rw)]); } // Prognose: Wochenauftrag als Wochenanteil
   else if (/^P/.test(ph) && ((L.real || 0) > 0 || (!etd && !realThisWeek(d, true)))) { const rf = Math.min(.5, (ST.set.rueck ? 12 : 7) / (minsO || L.mt || ST.set.mins || 30)); mix = mix.map(m => [m[0], m[1], m[2] * (1 - rf)]).concat([['real', ST.set.rueck ? 'Echtes Französisch (Wochenauftrag, 10–15 Min.)' : 'Hörtext der Woche (5–8 Min.)', rf]]); } // Analyse V4, 10: eigener Zeitblock statt halber Hörzeit
+  // Präsentation ganz aus dem Tagesprogramm (Elternentscheidung 17.12.): ihre Zeit und die der Simulation (enthält die Präsentation) geht an den Dialog; freiwillig bleibt sie unter „Prüfung“
+  { const NOP = ['pres', 'sim'], w = mix.filter(m => NOP.includes(m[0])).reduce((a, m) => a + m[2], 0); if (w > 0) { mix = mix.filter(m => !NOP.includes(m[0])); const dm = mix.find(m => m[0] === 'dia'); if (dm) mix = mix.map(m => m === dm ? [m[0], m[1], m[2] + w] : m); else mix = mix.concat([['dia', 'Dialog in Alltagssituationen', w]]); } }
   const tm = dayMins(d, L, minsO);
   if (!tm) return DMC[key] = { mix: [], tm: 0, ph };
   // Einstufung bekommt eigene Zeit (Analyse V6.2, 10.1), nicht am Testtag
@@ -4695,8 +4697,7 @@ function showDia() {
     $('#dsk').disabled = true; $('#dturn').hidden = true; const t = said && String(said).trim() ? String(said).trim() : '';
     const mv = t ? moveOf(t) : null; if (mv) { const RC = tr('moves'); RC[mv] = (RC[mv] || 0) + 1; DMV = mv; }
     DLOG.push({ cue, p, t, m, mde });
-    if (!dHelp) { /* ohne Hilfen: keine Musterantworten zwischendurch – Rückblick erst am Ende (Analyse 7.12., 8.1) */
-      dT++; if (mv && (mv === 'prop' || mv === 'no') && !DREPLAN && PLANTH.has(DIATH[D.t]) && dLines.length - dT >= 2) { DREPLAN = 1; dLines = dLines.slice(0, dT).concat(replanFor(t)); } logAct('dia'); showDia(); return; }
+    /* Musterantwort nach jedem Zug – auch ohne Hilfen (Elternwunsch 17.12.: Lösungen sofort, nicht erst am Ende) */
     $('#dmod').innerHTML = `<div class="fb info"><div class="small">Dein Gegenüber hat gesagt:</div><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:flex-start">${spkBtns(p)}<span>${esc(p)}${dHelp ? `<div class="small">${esc(de)}</div>` : ''}</span></div>
       ${t ? `<div class="small" style="margin-top:10px">Erkannt hat das Handy: „${esc(t)}“</div>` : ''}
       <div class="small" style="margin-top:10px">So kannst du antworten („${esc(cue)}“):</div><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:flex-start">${spkBtns(m)}<span class="ans" style="margin:0">${esc(m)}${deHTML(m, mde)}</span></div>
@@ -6186,10 +6187,10 @@ function flowSteps() {
 }
 // Tagesziel ist die Lernzeit: Sind alle Punkte vor Ablauf der Minuten erledigt, folgen Zusatzrunden in den Bereichen mit dem größten Rückstand
 const minsDone = () => { const st = dayStatus(today()); return st.min >= st.tmin; };
-const EXTRA_K = ['basis', 'words', 'hear', 'sent', 'free', 'pres', 'dia', 'sw', 'hv', 'lv', 'gr', 'tx', 'sm'];
+const EXTRA_K = ['basis', 'words', 'hear', 'sent', 'free', 'dia', 'sw', 'hv', 'lv', 'gr', 'tx', 'sm'];
 function xtDone() { const x = ST.flow && ST.flow.xt; if (!x) return true; const L = ST.log[today()] || {}; return T_(L, ...(AREAK[x.k] || [x.k])) >= x.until || minsDone(); }
 const xtStep = () => { const x = ST.flow.xt; return { k: x.k, n: x.k === 'words' ? 'Neue Wörter und Wendungen' : x.k === 'sw' ? 'Neue Wörter schriftlich' : (FLOWNAME[x.k] || x.k), plan: 3, used: 0, done: false, extra: true, id: 'x' + x.n }; };
-function lastNeed() { const t = today(), r = (ST.retry || []).filter(x => x.t0 === t || (x.h || []).some(h => h[0] === t)).pop(); if (!r) return null; return { q: 'hear', w: 'words', v: 'sent', s: 'sent', c: 'hear', a: 'hear', p: 'pres', g: 'free', t: 'words' }[r.cause] || null; }
+function lastNeed() { const t = today(), r = (ST.retry || []).filter(x => x.t0 === t || (x.h || []).some(h => h[0] === t)).pop(); if (!r) return null; return { q: 'hear', w: 'words', v: 'sent', s: 'sent', c: 'hear', a: 'hear', p: 'dia', g: 'free', t: 'words' }[r.cause] || null; }
 function flowExtra() {
   if (!ST.flow || minsDone()) return null; if (ST.flow.xt && !xtDone()) return xtStep();
   // Restzeit = neue Wörter und Wendungen von den nächsten Tagen vorziehen; nichts von heute wiederholen (Gesamtkonzept 30.11.)
@@ -6197,7 +6198,7 @@ function flowExtra() {
   ST.flow.xn = (ST.flow.xn || 0) + 1; ST.flow.xt = { k, until: 1e9, n: ST.flow.xn }; save(); return xtStep();
 }
 // Extra-Runde und „Freiwillig weiterüben“: eigener Ablauf über mehrere Bereiche, nie ein leerer Bildschirm (Prüfung 4.12., Punkt 1)
-const BONUSAREAS = () => ((ST.log[today()] || {}).hard || 0) >= 3 ? (isW(phaseOf(today())) ? ['sw', 'hv'] : ['words', 'pres']) : isW(phaseOf(today())) ? ['sw', 'gr', 'hv', 'dia', 'lv'] : today() <= INTRO_END ? ['words', 'dia', 'pres', 'sent'] : ['dia', 'pres', 'sent', 'words'];
+const BONUSAREAS = () => ((ST.log[today()] || {}).hard || 0) >= 3 ? (isW(phaseOf(today())) ? ['sw', 'hv'] : ['words', 'dia']) : isW(phaseOf(today())) ? ['sw', 'gr', 'hv', 'dia', 'lv'] : today() <= INTRO_END ? ['words', 'dia', 'sent'] : ['dia', 'sent', 'words'];
 const bxDone = () => { const x = ST.flow && ST.flow.xt; if (!x) return true; const L = ST.log[today()] || {}; return x.until === 0 || T_(L, ...(AREAK[x.k] || [x.k])) >= x.until; };
 function bonusCur() { if (!ST.flow.xt) bonusNext(); return xtStep(); } /* ohne Nebenwirkung: weiter geht es nur über bonusNext() */
 function bonusEnter() { bonusNext(); flowEnter(xtStep()); }
@@ -6211,9 +6212,9 @@ function flowEnter(s) {
     if (ST.set.instrSay !== false && !(window.__TEST && !window.__INSTRTEST)) { const p = Promise.resolve().then(() => speakRaw(fr)); INSTRP = p; p.then(() => { if (INSTRP === p) INSTRP = null; }); } }
   window.__ORALONLY = s.k === 'oral'; // mündlicher Wortblock: nur Hören und Sprechen, kein Schreiben (Analyse V6.2, 14.2)
   if (s.k === 'retry') { go('exam', 'chain'); showRetry(); }
-  else if (s.k === 'free') { const L = ST.log[today()] || {}; if (readiness() < READY.dia || (L.t_pres || 0) <= (L.t_dia || 0)) go('exam', 'pres'); else go('exam', 'dia'); }
+  else if (s.k === 'free' || s.k === 'pres') go('exam', 'dia'); /* Präsentation nicht im Tagesprogramm (17.12.) */
   else if (s.k === 'hear') go('exam', ST.set.rueck ? 'chain' : 'dia');
-  else if (s.k === 'oral') { const L = ST.log[today()] || {}; if (dueTasks(DATA.filter(x => seen(x.id)), true).length) go('words'); else go('exam', (L.t_dia || 0) <= (L.t_pres || 0) ? 'dia' : 'pres'); }
+  else if (s.k === 'oral') { const L = ST.log[today()] || {}; if (dueTasks(DATA.filter(x => seen(x.id)), true).length) go('words'); else go('exam', 'dia'); }
   else if (s.k === 'sent') { const L = ST.log[today()] || {}; // Freitag bis Sonntag einmal pro Woche: Wochentext statt Verbformen; sonst erst einige Verbformen, dann Satzbau
     if (ktDue() && [5, 6, 0].includes(new Date().getDay()) && !L.ktLater) { go('sent', 'satz'); setTimeout(ktOpen, 50); }
     else go('sent', (L.verb || 0) < VDAY ? 'verb' : 'satz'); }
@@ -6244,7 +6245,7 @@ function flowPause() { if (ST.flow) ST.flow.on = false; save(); flowBar(); hideO
 function pullOK() { try { const t = today(); if (t > INTRO_END || oralDone(t)) return false; const nm = ST.set.newMode || 'auto'; if (nm !== 'auto' && !(+nm > 0)) return false; const lim = Date.now() + DAY, tm = dstr(new Date(lim)); const due = DATA.filter(x => seen(x.id)).reduce((a, x) => { const e = ST.p[x.id]; return a + needOf(x).filter(sk => e[sk] && e[sk].d <= lim).length; }, 0); return due * tmA('task') < .7 * dayBudget(tm, ST.set.mins || 30); } catch (e) { return false; } }
 function wordsAvail() { try { const p = plan(); return !!(p.newToday || (p.rem && pullOK()) || dueTasks(wpool()).length); } catch (e) { return true; } }
 // sonst: Bekanntes anwenden – ein Bereich, der heute noch nicht erledigt ist
-function applyK() { const fin = (ST.flow && ST.flow.fin) || [], prev = ST.flow && ST.flow.xt && ST.flow.xt.k; const c = (isW(phaseOf(today())) ? ['gr', 'lv', 'hv', 'sm', 'sent'] : ['sent', 'free', 'dia', 'pres']).filter(k => k !== prev); return c.find(k => !fin.includes(k)) || c[0]; }
+function applyK() { const fin = (ST.flow && ST.flow.fin) || [], prev = ST.flow && ST.flow.xt && ST.flow.xt.k; const c = (isW(phaseOf(today())) ? ['gr', 'lv', 'hv', 'sm', 'sent'] : ['sent', 'dia']).filter(k => k !== prev); return c.find(k => !fin.includes(k)) || c[0]; }
 // Bereich hat gerade nichts zu tun: ohne Klick direkt zum nächsten Teil (Tagesprogramm bleibt 30 Minuten)
 function flowNothing() { if (ST.flow && ST.flow.bonus) return bonusEnter(); /* nichts zu tun: sofort der nächste Bereich */ const s = flowCur(); if (!s) return; FLOWPEND = null; if (s.extra) ST.flow.xt.until = 0; else ST.flow.skip = (ST.flow.skip || []).concat([s.k]); save(); flowNext(true); }
 function flowSkip() { const s = flowCur(); if (!s) return; FLOWPEND = null;
